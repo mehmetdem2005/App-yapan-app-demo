@@ -8,7 +8,9 @@ Harita, kazma, el arabası, gemi kargosu, kaynak toplama ve çevrimiçi eşitlem
 
 ## Açılış
 
-Godot 4.7.2 ile bu klasörü içe aktar ve F6 yerine F5 ile çalıştır. GitHub Actions masaüstü paketleri ve Android 64 bit test APK’sı üretir. LAN için oda sahibinin ekrandaki IPv4 adresini diğer oyuncuların **Odaya katıl** alanına yaz. Varsayılan bağlantı UDP 24680 kullanır.
+Godot 4.7.2 ile bu klasörü içe aktar ve F5 ile çalıştır. Şimdilik açılış, Kırılmış Burun üzerinde oyuncu ve mobil kontrolleri gösteren test sahnesidir. GitHub Actions masaüstü paketleri, Android 64 bit test APK’sı ve oyun içi önizleme görüntüsü üretir. LAN için oda sahibinin ekrandaki IPv4 adresini diğer oyuncuların **Odaya katıl** alanına yaz. Varsayılan bağlantı UDP 24680 kullanır.
+
+Test sahnesinde ekrandaki sol çubuk hareket, **KOŞ** düğmesi hızlanma, sağ tarafı sürüklemek kamera kontrolüdür. Bilgisayarda **WASD** veya yön tuşlarıyla yürü, **Shift** ile koş; sol tıklama fareyi kameraya bağlar. Test oyuncusunda Idle, Walk ve Run animasyon klipleri, orman alanında ise bir `MultiMeshInstance3D` ile çizilen 34 düşük poligonlu Halep çamı bulunur. Oyuncu ve ağaç geçicidir; Blender kaynakları `assets/source/` altında.
 
 | Kontrol | İşlev |
 |---|---|

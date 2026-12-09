@@ -53,8 +53,18 @@ jobs:
         run: |
           timeout 45 xvfb-run -a godot --path ada-fethi --audio-driver Dummy --quit-after 90 -- --solo 2>&1 | tee "$RUNNER_TEMP/render.log"
           ! grep -Eq 'SCRIPT ERROR:|SHADER ERROR:|ERROR:' "$RUNNER_TEMP/render.log"
+          mkdir -p dist/preview
+          timeout 45 xvfb-run -a godot --path ada-fethi --audio-driver Dummy --fixed-fps 1 --write-movie "$RUNNER_TEMP/demo.png" --quit-after 2 2>&1 | tee "$RUNNER_TEMP/demo.log"
+          ! grep -Eq 'SCRIPT ERROR:|SHADER ERROR:|ERROR:' "$RUNNER_TEMP/demo.log"
+          cp "$RUNNER_TEMP/demo00000000.png" dist/preview/ada-fethi-mobile-demo.png
+          test -s dist/preview/ada-fethi-mobile-demo.png
           timeout 45 xvfb-run -a godot --path ada-fethi --audio-driver Dummy --quit-after 45 res://maps/kirilmis_burun/preview.tscn 2>&1 | tee "$RUNNER_TEMP/island-render.log"
           ! grep -Eq 'SCRIPT ERROR:|SHADER ERROR:|ERROR:' "$RUNNER_TEMP/island-render.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ada-Fethi-Oyun-Ici-Onizleme
+          path: dist/preview/ada-fethi-mobile-demo.png
+          if-no-files-found: error
       - name: Export desktop builds
         run: |
           mkdir -p "$GITHUB_WORKSPACE/dist/linux" "$GITHUB_WORKSPACE/dist/windows"

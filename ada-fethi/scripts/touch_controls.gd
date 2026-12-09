@@ -1,0 +1,103 @@
+extends Control
+
+signal camera_dragged(delta: Vector2)
+
+var move_vector := Vector2.ZERO
+var sprint_pressed := false
+var demo: Node
+var joy_touch := -1
+var look_touch := -1
+var run_touch := -1
+var joy_center := Vector2.ZERO
+var joy_knob := Vector2.ZERO
+var run_center := Vector2.ZERO
+var _show_hint := true
+
+
+func initialize(owner_demo: Node) -> void:
+	demo = owner_demo
+	queue_redraw()
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	queue_redraw()
+
+
+func _draw() -> void:
+	var size := get_viewport_rect().size
+	joy_center = Vector2(104, size.y - 122)
+	if joy_touch == -1:
+		joy_knob = joy_center
+	run_center = Vector2(size.x - 108, size.y - 126)
+	if _show_hint:
+		_draw_pill(Vector2(20, 18), Vector2(274, 52), Color(0.055,0.09,0.075,0.83))
+		draw_string(ThemeDB.fallback_font, Vector2(36, 39), "ADA TESTİ  •  WASD / SHIFT", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.94,0.91,0.78))
+		draw_string(ThemeDB.fallback_font, Vector2(36, 58), "Sağ tarafı sürükle: kamerayı çevir", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.75,0.81,0.72))
+	_draw_joystick(joy_center, joy_knob, joy_touch >= 0)
+	_draw_run_button(run_center, sprint_pressed)
+	if OS.has_feature("mobile"):
+		draw_string(ThemeDB.fallback_font, Vector2(size.x - 34, 36), "CAMERA", HORIZONTAL_ALIGNMENT_RIGHT, -1, 11, Color(0.9,0.91,0.81,0.7))
+
+
+func _draw_joystick(center: Vector2, knob: Vector2, active: bool) -> void:
+	draw_circle(center, 70, Color(0.025, 0.06, 0.055, 0.26))
+	draw_arc(center, 66, 0, TAU, 64, Color(0.90,0.88,0.76,0.63), 2.2, true)
+	draw_circle(center, 43, Color(0.72,0.79,0.68,0.15))
+	draw_circle(knob, 28, Color(0.91,0.85,0.67,0.82 if active else 0.52))
+	draw_string(ThemeDB.fallback_font, center + Vector2(-21, 93), "HAREKET", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.94,0.92,0.8,0.85))
+
+
+func _draw_run_button(center: Vector2, active: bool) -> void:
+	draw_circle(center, 48, Color(0.05,0.07,0.06,0.35))
+	draw_arc(center, 46, 0, TAU, 56, Color(0.91,0.87,0.75,0.62), 2.2, true)
+	draw_circle(center, 34, Color(0.72,0.49,0.26,0.86 if active else 0.62))
+	draw_string(ThemeDB.fallback_font, center + Vector2(-18, 5), "KOŞ", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1,0.96,0.85))
+
+
+func _draw_pill(position: Vector2, size: Vector2, color: Color) -> void:
+	draw_rect(Rect2(position + Vector2(16, 0), Vector2(size.x - 32, size.y)), color, true)
+	draw_circle(position + Vector2(16, size.y * 0.5), size.y * 0.5, color)
+	draw_circle(position + Vector2(size.x - 16, size.y * 0.5), size.y * 0.5, color)
+
+
+func _input(event: InputEvent) -> void:
+	var size := get_viewport_rect().size
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			if event.position.distance_to(run_center) < 57:
+				run_touch = event.index
+				sprint_pressed = true
+			elif event.position.x < size.x * 0.43 and event.position.y > size.y * 0.52 and joy_touch == -1:
+				joy_touch = event.index
+				joy_center = event.position
+				joy_knob = joy_center
+				_update_joystick(event.position)
+			elif event.position.x >= size.x * 0.43 and look_touch == -1:
+				look_touch = event.index
+		else:
+			if event.index == joy_touch:
+				joy_touch = -1; move_vector = Vector2.ZERO; joy_center = Vector2(104,size.y-122); joy_knob = joy_center
+			if event.index == run_touch:
+				run_touch = -1; sprint_pressed = false
+			if event.index == look_touch:
+				look_touch = -1
+			queue_redraw()
+	elif event is InputEventScreenDrag:
+		if event.index == joy_touch:
+			_update_joystick(event.position)
+		elif event.index == look_touch:
+			if demo != null: demo.apply_camera_drag(event.relative)
+	elif event is InputEventMouseMotion and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and demo != null:
+			demo.apply_camera_drag(event.relative)
+
+
+func _update_joystick(position: Vector2) -> void:
+	var offset := position - joy_center
+	if offset.length() > 62:
+		offset = offset.normalized() * 62
+	joy_knob = joy_center + offset
+	move_vector = offset / 62.0
+	queue_redraw()
