@@ -38,6 +38,10 @@ func _ready() -> void:
 		if child is StaticBody3D:
 			child.collision_layer = TERRAIN_LAYER
 			child.collision_mask = 0
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.34
+	capsule.height = 1.65
+	$Player/CollisionShape3D.shape = capsule
 	player.collision_mask |= TERRAIN_LAYER
 	await get_tree().physics_frame
 	await get_tree().physics_frame
