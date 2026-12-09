@@ -1,0 +1,33 @@
+{
+  "sea_level_m": 0.0,
+  "grid": {
+    "width": 153,
+    "height": 111,
+    "spacing_m": 1.0,
+    "world_x_min_m": -76,
+    "godot_z_first_row_m": -58,
+    "min_height_m": -9.0,
+    "max_height_m": 32.0
+  },
+  "terrain_triangles": 10699,
+  "landmarks": {
+    "sheltered_landing_godot_xz": [
+      19,
+      -5
+    ],
+    "future_rock_zones_godot_xz": [
+      [
+        -51,
+        -17
+      ],
+      [
+        -48,
+        13
+      ],
+      [
+        55,
+        -29
+      ]
+    ]
+  }
+}

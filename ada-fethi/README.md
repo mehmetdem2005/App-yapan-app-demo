@@ -4,6 +4,8 @@ Ada Fethi, küçük hazır takımada haritalarında geçen 3B hızlı fetih oyun
 
 Harita, kazma, el arabası, gemi kargosu, kaynak toplama ve çevrimiçi eşitleme kararları için [mimari karar kaydına](docs/MIMARI-KARARLARI.md) bak.
 
+İlk sabit ada **Kırılmış Burun** işlenmemiş, dokusuz bir arazi olarak incelemeye hazır. [Ada dosyaları ve Godot önizleme sahnesi](maps/kirilmis_burun/README.md).
+
 ## Açılış
 
 Godot 4.7.2 ile bu klasörü içe aktar ve F6 yerine F5 ile çalıştır. GitHub Actions masaüstü paketleri ve Android 64 bit test APK’sı üretir. LAN için oda sahibinin ekrandaki IPv4 adresini diğer oyuncuların **Odaya katıl** alanına yaz. Varsayılan bağlantı UDP 24680 kullanır.
