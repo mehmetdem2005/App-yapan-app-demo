@@ -1,6 +1,6 @@
 # Kırılmış Burun
 
-İlk sabit ada. Elle belirlenen kıyı çizgisi açığa bakan sert batı yamacını, alçak güney kumsalını ve doğuda iki burun arasına çekilen korunaklı koyu birleştirir. Batıdaki yamaçlar ve kuzeydoğu burnu gelecekte kaya yerleşimine ayrıldı. Koyun iç kıyısı kayık çıkarmak için alçak tutuldu.
+İlk sabit ada. Elle belirlenen kıyı çizgisi geniş güney kumsalını, batıda kıyının gerisinde başlayan alçak sırtı ve doğudaki geniş koyu birleştirir. Batıdaki yamaçlar ve kuzeydoğu burnu gelecekte kaya yerleşimine ayrıldı. Koyun iç kıyısı kayık çıkarmak için alçak tutuldu.
 
 - `source/island.blend` Blender’da düzenlenebilir çıplak arazi.
 - `island.glb` Godot’a aktarılmış, sadeleştirilmiş arazi.

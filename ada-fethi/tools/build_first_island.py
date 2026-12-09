@@ -21,12 +21,13 @@ MIN_HEIGHT, MAX_HEIGHT = -9.0, 32.0
 
 # Clockwise shoreline. The sheltered eastern bay sits between two headlands.
 CONTROL = [
-    (-64, -6), (-60, -18), (-46, -29), (-30, -37), (-13, -37),
-    (2, -31), (19, -25), (32, -22), (43, -17), (49, -10),
-    (45, -4), (35, -5), (25, -3), (20, 3), (22, 10), (30, 15),
-    (43, 16), (56, 20), (64, 27), (62, 34), (53, 38), (39, 36),
-    (25, 39), (11, 44), (-4, 44), (-18, 40), (-29, 35),
-    (-42, 31), (-50, 23), (-57, 15), (-62, 6),
+    (-65, -7), (-63, -17), (-53, -27), (-42, -30), (-30, -34),
+    (-19, -37), (-5, -38), (10, -35), (29, -31), (45, -24),
+    (53, -15), (52, -8), (45, -10), (35, -9), (26, -7),
+    (23, 0), (26, 8), (35, 14), (47, 16), (53, 21),
+    (55, 29), (50, 36), (38, 39), (23, 36), (13, 37),
+    (0, 43), (-14, 42), (-26, 36), (-37, 31), (-47, 28),
+    (-56, 20), (-55, 14), (-61, 8), (-63, 2),
 ]
 
 
@@ -70,19 +71,22 @@ def mound(x, y, cx, cy, length, width, angle):
 
 def relief(x, y):
     distance = signed_distance(x, y)
-    exposed = mound(x, y, -54, 10, 26, 16, 1.12)
-    shelter = mound(x, y, 23, 4, 27, 25, 0.0)
+    exposed = mound(x, y, -54, 16, 25, 13, 1.10)
+    shelter = mound(x, y, 29, 0, 31, 27, 0.0)
     if distance <= 0:
-        return max(MIN_HEIGHT, distance * (0.26 + 0.28 * exposed - 0.14 * shelter))
-    ridge = 17.0 * mound(x, y, -21, 15, 35, 16, 0.62)
-    spur = 10.0 * mound(x, y, -37, -1, 23, 10, 0.25)
-    north = 7.0 * mound(x, y, 44, 29, 22, 12, 0.22)
-    gully = 3.6 * mound(x, y, 3, 0.24 * x - 4, 30, 5.5, 0.24)
-    weathering = 0.4 * math.sin(0.34 * x + 0.25 * y) * math.sin(0.26 * y)
-    cliff = 7.8 * exposed * (1.0 - math.exp(-distance / 2.1))
-    interior = (ridge + spur + north - gully + weathering) * (1.0 - math.exp(-distance / 8.0))
-    beach = min(distance, 15.0) * (0.18 - 0.11 * shelter)
-    return max(min(distance * 0.075, 0.5), interior + beach + cliff)
+        return max(MIN_HEIGHT, distance * (0.22 + 0.13 * exposed - 0.10 * shelter))
+    ridge = 10.8 * mound(x, y, -25, 12, 30, 19, 0.54)
+    inland_knoll = 3.6 * mound(x, y, -4, 22, 17, 11, 0.35)
+    north_head = 3.6 * mound(x, y, 36, 27, 18, 10, 0.27)
+    hollow = 2.7 * mound(x, y, -7, 0.13 * x - 8, 29, 7, 0.13)
+    transition = min(distance / 22.0, 1.0)
+    transition = transition * transition * (3.0 - 2.0 * transition)
+    beach = min(distance, 14.0) * (0.15 - 0.075 * shelter)
+    exposed_shoulder = exposed * min(distance, 14.0) * 0.16
+    broad_rise = (ridge + inland_knoll + north_head - hollow) * transition
+    relief_detail = math.sin(x * 0.155 + y * 0.09) * math.sin(y * 0.21) * 0.33 * transition
+    return max(min(distance * 0.045, 0.4), beach + exposed_shoulder + broad_rise + relief_detail)
+
 
 
 def write_heightmap(heights):
@@ -132,10 +136,10 @@ def material(name, color, roughness):
 
 def preview(island):
     scene = bpy.context.scene
-    island.data.materials.append(material("Clay preview", (0.54, 0.48, 0.39), 0.89))
+    island.data.materials.append(material("Clay preview", (0.67, 0.58, 0.43), 0.89))
     bpy.ops.mesh.primitive_plane_add(size=1600, location=(0, 0, SEA))
     bpy.context.object.name = "Preview water"
-    bpy.context.object.data.materials.append(material("Preview water", (0.075, 0.24, 0.28), 0.9))
+    bpy.context.object.data.materials.append(material("Preview water", (0.06, 0.25, 0.31), 0.9))
 
     bpy.ops.object.light_add(type="SUN", rotation=(0.90, -0.75, -0.45))
     bpy.context.object.data.energy = 2.1
@@ -143,7 +147,7 @@ def preview(island):
     scene.world = bpy.data.worlds.new("Preview sky")
     scene.world.use_nodes = True
     scene.world.node_tree.nodes.get("Background").inputs["Color"].default_value = (0.55, 0.64, 0.72, 1)
-    scene.world.node_tree.nodes.get("Background").inputs["Strength"].default_value = 0.24
+    scene.world.node_tree.nodes.get("Background").inputs["Strength"].default_value = 0.38
     bpy.ops.object.camera_add()
     camera = bpy.context.object
     camera.data.type = "ORTHO"
@@ -158,7 +162,7 @@ def preview(island):
     scene.render.image_settings.file_format = "JPEG"
     scene.render.image_settings.quality = 88
     for name, location, scale in [
-        ("kirilmis-burun", (135, -175, 130), 161),
+        ("kirilmis-burun", (125, -190, 65), 155),
         ("kirilmis-burun-kusbakisi", (0, 0, 230), 156),
     ]:
         camera.location = location
