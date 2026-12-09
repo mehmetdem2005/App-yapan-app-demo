@@ -1,8 +1,9 @@
 extends Node3D
 
 const PLAYER_SCENE := preload("res://assets/third_party/KayKit-Rogue.glb")
-const TREE_SCENE := preload("res://assets/third_party/Odin-Textured-Pine.glb")
+const TREE_SCENE := preload("res://assets/third_party/Photo-Conifer.glb")
 const TERRAIN_LAYER := 2
+const START := Vector2(-58, -28)
 var forest_polygon := PackedVector2Array([
 	Vector2(-89, -9), Vector2(-73, -33), Vector2(-39, -48), Vector2(-16, -39),
 	Vector2(-12, -19), Vector2(-27, -3), Vector2(-62, 0)
@@ -45,8 +46,7 @@ func _ready() -> void:
 	player.collision_mask |= TERRAIN_LAYER
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	var start := Vector2(-58, -28)
-	var spawn := _terrain_surface(start)
+	var spawn := _terrain_surface(START)
 	if spawn.is_empty() or spawn.position.y < 1.0:
 		push_error("Oyuncu için kara üzerinde başlangıç bulunamadı.")
 		return
@@ -96,7 +96,7 @@ func _add_trees() -> void:
 	while transforms.size() < 34 and tries < 1800:
 		tries += 1
 		var p := Vector2(rng.randf_range(-91.0, -11.0), rng.randf_range(-50.0, 2.0))
-		if not Geometry2D.is_point_in_polygon(p, forest_polygon):
+		if p.distance_squared_to(START) < 42.25 or not Geometry2D.is_point_in_polygon(p, forest_polygon):
 			continue
 		var surface := _terrain_surface(p)
 		if surface.is_empty():
@@ -104,7 +104,7 @@ func _add_trees() -> void:
 		var root: Vector3 = surface.position
 		if root.y < 1.8 or root.y > 21.0 or surface.normal.y < 0.72:
 			continue
-		var scale := rng.randf_range(0.74, 1.20)
+		var scale := rng.randf_range(0.76, 1.26)
 		var rotation := Basis(Vector3.UP, rng.randf_range(0, TAU))
 		transforms.append(Transform3D(rotation.scaled(Vector3.ONE * scale), root - Vector3.UP * 0.12))
 	multimesh.instance_count = transforms.size()

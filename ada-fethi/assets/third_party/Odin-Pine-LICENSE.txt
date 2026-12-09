@@ -1,7 +1,0 @@
-Textured Low Poly Pine by OdinTdh
-Source: https://opengameart.org/content/textured-low-poly-pine
-License: Creative Commons Attribution 4.0 International
-https://creativecommons.org/licenses/by/4.0/
-
-Adapted for Ada Fethi: normalized scale and ground origin, resized the
-original diffuse texture to 512 pixels, and converted from Blender to GLB.

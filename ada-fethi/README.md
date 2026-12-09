@@ -28,7 +28,7 @@ Test sahnesinde ekrandaki sol çubuk hareket, **KOŞ** düğmesi hızlanma, sağ
 
 Bayrak doğma noktasında dikilir ve minimap anında sahibini gösterir. Eski takımın hayatta kalan üyeleri bayrağı geri alabilir. Ana adası başka takımın elindeyken ölen oyuncu elenir. Tüm adaları kontrol eden ve diğer takımları eleyen takım kazanır.
 
-Test oyuncusu Kay Lousberg’in KayKit Adventurers paketinden alınan CC0 Rogue GLB modelidir; `Idle`, `Walking_A` ve `Running_A` klipleri kullanılır. Orman modeli OdinTdh’in CC BY 4.0 lisanslı Textured Low Poly Pine çalışmasından uyarlanmıştır. Karakter modeli oyuncunun asıl modeli geldiğinde değiştirilebilir. Kara boyama katmanları ortak arazi shader'ında.
+Test oyuncusu Kay Lousberg’in KayKit Adventurers paketinden alınan CC0 Rogue GLB modelidir; `Idle`, `Walking_A` ve `Running_A` klipleri kullanılır. Orman modelinin dalları rubberduck’ın CC0 fotoğraf dokusundan alınmıştır; model 3B gövde ve alfa kesimli dalları tek materyalde birleştirir. Karakter modeli oyuncunun asıl modeli geldiğinde değiştirilebilir. Kara boyama katmanları ortak arazi shader'ında.
 
 ## Yerel doğrulama
 

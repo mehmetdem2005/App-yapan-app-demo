@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b4w5ljxhbnce5"
-path="res://.godot/imported/Odin-Textured-Pine_lowpolypinetexture.jpg-0003e779d57118e4aa50a40eede34865.ctex"
+uid="uid://2o1fx8m5sd0o"
+path="res://.godot/imported/Photo-Conifer_ada-pine-photo-atlas.png-0e101026c2b87b63b54e09c40d7c0c1d.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "bf6d83bd650f467f64cee13d9112276b"
+"md5": "27046f832a13cea5da9d782803758210"
 }
 
 [deps]
 
-source_file="res://assets/third_party/Odin-Textured-Pine_lowpolypinetexture.jpg"
-dest_files=["res://.godot/imported/Odin-Textured-Pine_lowpolypinetexture.jpg-0003e779d57118e4aa50a40eede34865.ctex"]
+source_file="res://assets/third_party/Photo-Conifer_ada-pine-photo-atlas.png"
+dest_files=["res://.godot/imported/Photo-Conifer_ada-pine-photo-atlas.png-0e101026c2b87b63b54e09c40d7c0c1d.ctex"]
 
 [params]
 

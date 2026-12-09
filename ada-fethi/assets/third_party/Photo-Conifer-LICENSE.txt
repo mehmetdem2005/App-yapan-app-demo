@@ -1,0 +1,5 @@
+Conifer foliage photograph cutout by rubberduck, from high-res tree textures.
+https://opengameart.org/content/high-res-tree-textures
+CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+Adapted for Ada Fethi: cropped and resized one conifer from the source atlas,
+adjusted brightness, and added a mesh with intersecting cutouts and a 3D trunk.

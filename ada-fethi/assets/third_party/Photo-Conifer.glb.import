@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://vy5ew807m84q"
-path="res://.godot/imported/Odin-Textured-Pine.glb-17f88e410cd98f97f0b49dafa79f2553.scn"
+uid="uid://4vnc1g3kog5a"
+path="res://.godot/imported/Photo-Conifer.glb-7acca41b59144067baf40e51e2bb3760.scn"
 
 [deps]
 
-source_file="res://assets/third_party/Odin-Textured-Pine.glb"
-dest_files=["res://.godot/imported/Odin-Textured-Pine.glb-17f88e410cd98f97f0b49dafa79f2553.scn"]
+source_file="res://assets/third_party/Photo-Conifer.glb"
+dest_files=["res://.godot/imported/Photo-Conifer.glb-7acca41b59144067baf40e51e2bb3760.scn"]
 
 [params]
 
