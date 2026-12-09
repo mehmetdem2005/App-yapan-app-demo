@@ -53,6 +53,8 @@ jobs:
         run: |
           timeout 45 xvfb-run -a godot --path ada-fethi --audio-driver Dummy --quit-after 90 -- --solo 2>&1 | tee "$RUNNER_TEMP/render.log"
           ! grep -Eq 'SCRIPT ERROR:|SHADER ERROR:|ERROR:' "$RUNNER_TEMP/render.log"
+          timeout 45 xvfb-run -a godot --path ada-fethi --audio-driver Dummy --quit-after 45 res://maps/kirilmis_burun/preview.tscn 2>&1 | tee "$RUNNER_TEMP/island-render.log"
+          ! grep -Eq 'SCRIPT ERROR:|SHADER ERROR:|ERROR:' "$RUNNER_TEMP/island-render.log"
       - name: Export desktop builds
         run: |
           mkdir -p "$GITHUB_WORKSPACE/dist/linux" "$GITHUB_WORKSPACE/dist/windows"

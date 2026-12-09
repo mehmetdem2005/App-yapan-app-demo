@@ -1,8 +1,8 @@
 # Arazi dokuları
 
-Dört adet 512 × 512, dikişsiz RGB renk dokusu. Kum, toprak, çimenli zemin ve kaya için birer Godot StandardMaterial3D hazır. Her materyal tek bir renk dokusu okur ve sabit pürüzlülük kullanır. Yüzeyler için normal, yükseklik ve metalik dokusu gerekmez.
+Dört adet 512 × 512, dikişsiz RGB renk dokusu. Adaların önizleme sahneleri tek ortak arazi shader’ı kullanır. Dört renk dokusunu adanın boya haritasına göre karıştırır. Pürüzlülük sabit yüzey değerlerinden gelir. Kaya için yakın mesafede devreye giren tek bir normal dokusu bulunur.
 
-Materyaller UV koordinatı kullanır. Uygulama aşaması için başlangıç ölçeği bir tekrar başına 4 metredir. Arazi bölgelerine uygun materyal seçilebilir. Şu anda materyaller bağımsız kaynak olarak durur.
+Boyama yerel XZ koordinatlarıyla hizalanır. Renk dokuları yüzeye göre 3,8–5,3 metre aralığında tekrar eder. Her adanın paint.png dosyası kum, toprak ve çimen ağırlıklarını saklar. Geri kalan ağırlık kayaya aittir. Boya haritalarını yeniden üretmek için proje klasöründe python3 tools/paint_islands.py çalıştırılır.
 
 [Dokuları karşılaştır](../../docs/previews/arazi-dokulari.jpg)
 
