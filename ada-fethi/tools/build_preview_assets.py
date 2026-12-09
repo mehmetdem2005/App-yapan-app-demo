@@ -87,6 +87,9 @@ def make_tree():
     tree = bpy.context.object
     tree.name = "AleppoPine_LowPoly"
     tree.location = (0, 0, 0)
+    # Blender's native vertical axis is Z; the generator shapes its tree along Y.
+    # Bake that quarter-turn before glTF export so Godot receives an upright trunk.
+    tree.rotation_euler.x = math.radians(90)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(ASSETS, "aleppo_pine.glb"), export_format='GLB',
                               export_apply=True, export_yup=True, export_materials='EXPORT')
@@ -192,6 +195,9 @@ def make_player():
     gait("Walk",0.42,0.035)
     gait("Run",0.76,0.065)
     make_action("Idle",[1,9,17,25],[("spine",0,[0,0.018,0,-0.018]),("head",0,[0,-0.015,0,0.015])])
+    # Keep the test rig's authored Y-up skeleton upright in the Z-up Blender scene;
+    # glTF export converts it to Y-up for Godot.
+    rig.rotation_euler.x = math.radians(90)
     bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True)
     bpy.context.view_layer.objects.active=rig
     bpy.ops.export_scene.gltf(filepath=os.path.join(ASSETS,"test_survivor.glb"),export_format='GLB',
