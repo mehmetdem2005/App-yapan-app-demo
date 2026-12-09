@@ -1,0 +1,33 @@
+# Ada Fethi
+
+Dört küçük adalı, 3B hızlı fetih prototipi. Her yeni maçın kıyı çizgileri, ada konumları ve palmiyeleri farklı bir seed ile yerleşir. Tek kişilik maçta üç rakip bot vardır. LAN odasında takım başına iki oyuncu aynı adada başlar, takım arkadaşları aynı gemiye binebilir. Rakip oynamak için farklı ada seçilir.
+
+## Açılış
+
+Godot 4.7.2 ile bu klasörü içe aktar ve F6 yerine F5 ile çalıştır. GitHub Actions masaüstü paketlerinde Godot editörü gerekmez. LAN için oda sahibinin ekrandaki IPv4 adresini diğer oyuncuların **Odaya katıl** alanına yaz. Varsayılan bağlantı UDP 24680 kullanır.
+
+| Kontrol | İşlev |
+|---|---|
+| WASD / yön tuşları / ekran okları | Yürü, yüz veya gemiyi sür |
+| Space / Vur | Palmiye kes, demir çıkar, rakibe vur veya toplu geminin topunu ateşle |
+| F / Dal | Palmiyeden uzun dalı topla |
+| E / Etkileş | Gemiye bin, kıyıda in veya rakip doğma noktasına bayrak dik |
+| Q / Kaz | Kıyıdan toprak çıkar veya eski dolguyu sök |
+| R / Doldur | Baktığın sığ suya toprak ekle |
+| 1 | İskelede tomruğu keresteye, lifi ipe, cevheri çiviye işle |
+| 2 / 3 / 4 | Kayık, yelkenli veya toplu geminin sıradaki parçasını ekle |
+| Minimap altındaki ada düğmeleri | İttifak teklif et, kabul et veya ittifakı tek taraflı boz |
+
+İlk kayık için bir uzun palmiye dalı topla ve bir ağacı kes. Malzemeyi tahta iskelede işle, omurgayı ve kürekleri sırayla tak. Sonraki gemiler demir cevherinden üretilen çivileri de ister. İşlenen malzemeler tezgâhta ortaktır. Açıkta yüzmek dayanıklılığı tüketir.
+
+Bayrak doğma noktasında dikilir ve minimap anında sahibini gösterir. Eski takımın hayatta kalan üyeleri bayrağı geri alabilir. Ana adası başka takımın elindeyken ölen oyuncu elenir. Tüm adaları kontrol eden ve diğer takımları eleyen takım kazanır.
+
+Karakter yer tutucuları Godot içinde oluşturuluyor. Blender betiği palmiye ve gemi GLB dosyalarını yeniden üretiyor. Kara ve su dokuları shader üzerinden çalışıyor.
+
+## Yerel doğrulama
+
+```sh
+blender -b --python-exit-code 1 --python tools/build_assets.py
+godot --headless --path . --import
+godot --headless --path . --script res://tests/smoke.gd
+```

@@ -1,0 +1,69 @@
+name: Ada Fethi
+
+on:
+  push:
+    branches: [game/ada-fethi]
+    paths:
+      - 'ada-fethi/**'
+      - '.github/workflows/ada-fethi.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  desktop-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      GODOT_VERSION: 4.7.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and Godot
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y blender xvfb xauth libgl1-mesa-dri
+          release="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          curl --fail --location --retry 4 -o "$RUNNER_TEMP/godot.zip" "$release/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -j "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          printf '%s\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          templates="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$templates"
+          curl --fail --location --retry 4 -o "$RUNNER_TEMP/templates.tpz" "$release/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -j "$RUNNER_TEMP/templates.tpz" 'templates/linux_release.x86_64' 'templates/windows_release_x86_64.exe' -d "$templates"
+      - name: Generate low-poly GLB assets
+        run: blender --background --python-exit-code 1 --python ada-fethi/tools/build_assets.py
+      - name: Import and test
+        run: |
+          godot --headless --path ada-fethi --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+          ! grep -Eq 'SCRIPT ERROR:|ERROR:' "$RUNNER_TEMP/import.log"
+          timeout 35 godot --headless --path ada-fethi --script res://tests/smoke.gd 2>&1 | tee "$RUNNER_TEMP/smoke.log"
+          ! grep -Eq 'SCRIPT ERROR:|ERROR:' "$RUNNER_TEMP/smoke.log"
+      - name: Check rendered scene
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          timeout 45 xvfb-run -a godot --path ada-fethi --audio-driver Dummy --quit-after 90 -- --solo 2>&1 | tee "$RUNNER_TEMP/render.log"
+          ! grep -Eq 'SCRIPT ERROR:|SHADER ERROR:|ERROR:' "$RUNNER_TEMP/render.log"
+      - name: Export desktop builds
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/dist/linux" "$GITHUB_WORKSPACE/dist/windows"
+          godot --headless --path ada-fethi --export-release Linux "$GITHUB_WORKSPACE/dist/linux/Ada-Fethi.x86_64"
+          godot --headless --path ada-fethi --export-release Windows "$GITHUB_WORKSPACE/dist/windows/Ada-Fethi.exe"
+          test -s dist/linux/Ada-Fethi.x86_64
+          test -s dist/windows/Ada-Fethi.exe
+          tar -czf dist/Ada-Fethi-Linux.tar.gz -C dist/linux Ada-Fethi.x86_64
+          (cd dist/windows && zip ../Ada-Fethi-Windows.zip Ada-Fethi.exe)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ada-Fethi-Masaustu
+          path: |
+            dist/Ada-Fethi-Linux.tar.gz
+            dist/Ada-Fethi-Windows.zip
+          if-no-files-found: error
