@@ -1,6 +1,6 @@
 # Kırılmış Burun
 
-İlk sabit ada, yaklaşık 244 × 131 m kara boyutunda. Güneye açılan geniş kumsal alçak batı burnunun arkasında kalır. Kuzey sırtından inen bir vadi koya açılır. Doğu burnunda ve kuzeybatı yamacında gelecekteki kayalıklar için daha sert eğimler hazırlandı.
+İlk sabit ada, yaklaşık 244 × 131 m kara boyutunda. Güneye açılan geniş kumsal alçak batı burnunun arkasında kalır. Kuzey sırtından ayrılan dere kolları güney koyuna açılır. Doğu burnu ile kuzeybatı kıyısındaki aşınmış kaya yüzeyleri araziye işlendi.
 
 - `source/island.blend` Blender’da düzenlenebilir çıplak arazi.
 - `island.glb` Godot’a aktarılmış, sadeleştirilmiş arazi.

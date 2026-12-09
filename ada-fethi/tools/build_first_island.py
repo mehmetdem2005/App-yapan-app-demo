@@ -8,7 +8,7 @@ import zlib
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Vector, noise
 
 PROJECT = Path(__file__).resolve().parents[1]
 MAP = PROJECT / "maps" / "kirilmis_burun"
@@ -79,29 +79,53 @@ def smooth_ramp(value, start, end):
     return t * t * (3 - 2 * t)
 
 
+# Surveyed drainage lines in design metres. Branches join the main
+# south-facing channel instead of producing isolated dips in the ridge.
+CHANNELS = (
+    ((-19, 22), (-12, 14), (-10, 6), (-14, -1), (-19, -11)),
+    ((-37, 19), (-28, 15), (-20, 10), (-10, 6)),
+    ((10, 21), (4, 16), (0, 9), (-6, 4), (-10, 6)),
+    ((-35, 29), (-40, 33), (-44, 37)),
+)
+
+
+def channel_distance(x, y, path):
+    distance_sq = float("inf")
+    for (ax, ay), (bx, by) in zip(path, path[1:]):
+        dx, dy = bx - ax, by - ay
+        along = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+        distance_sq = min(distance_sq, (x - ax - dx * along) ** 2 + (y - ay - dy * along) ** 2)
+    return math.sqrt(distance_sq)
+
+
 def relief(x, y):
-    distance = signed_distance(x, y)
-    beach_zone = mound(x, y, -16, -7, 36, 15, -0.13)
-    headland = mound(x, y, 43, -11, 23, 12, 0.71)
-    outer_coast = mound(x, y, -46, 26, 26, 15, -0.75)
+    beach_zone = mound(x, y, -20, -8, 34, 13, -0.15)
+    headland = mound(x, y, 46, -9, 21, 11, 0.79)
+    outer_coast = mound(x, y, -48, 25, 24, 14, -0.72)
+    rock_strength = max(headland, outer_coast)
+    breakup = noise.noise_vector(Vector((x * 0.18, y * 0.18, 7.2)))
+    retreat = rock_strength * (1 - 0.75 * beach_zone)
+    distance = signed_distance(x + 2.0 * breakup.x * retreat, y + 2.0 * breakup.y * retreat)
     if distance <= 0:
-        slope = 0.22 + 0.23 * headland + 0.20 * outer_coast - 0.13 * beach_zone
+        slope = 0.21 + 0.19 * rock_strength - 0.13 * beach_zone
         return max(MIN_HEIGHT, distance * slope)
 
-    beach = min(distance, 16) * (0.13 - 0.073 * beach_zone)
-    cape = 3.8 * mound(x, y, -59, -14, 14, 7, 0.42) * smooth_ramp(distance, 1, 10)
-    headland_shelf = 8.0 * headland * smooth_ramp(distance, 0.8, 7.5)
-    headland_shelf += 2.8 * mound(x, y, 55, -8, 13, 6, 0.2) * smooth_ramp(distance, 0.7, 4.5)
-    ridge = 13.0 * mound(x, y, -23, 22, 36, 12, -0.15)
-    ridge += 5.2 * mound(x, y, 18, 19, 21, 9, 0.51)
-    rise = smooth_ramp(distance, 2.5, 21)
-    shoulder = 2.9 * outer_coast * smooth_ramp(distance, 0.5, 5.0)
-    valley_axis = -12.0 + 0.31 * y + 3.2 * math.sin((y + 4) * 0.11)
-    valley = 6.4 * math.exp(-((x - valley_axis) / 5.7) ** 2) * smooth_ramp(y, -10, 8)
-    valley *= 1 - smooth_ramp(y, 23, 33)
-    foothills = 0.5 * math.sin(x * 0.24 - y * 0.11) * math.sin(y * 0.25) * (1 - 0.84 * beach_zone)
-    high_ground = beach + cape + headland_shelf + (ridge + foothills - valley) * rise + shoulder
-    return max(min(distance * 0.04, 0.45), high_ground)
+    broad_noise = noise.fractal(Vector((x * 0.055, y * 0.055, 21.5)), 1.05, 2.0, 3)
+    detail = noise.noise(Vector(((x + 0.8 * y) * 0.37, y * 0.29, 9.1)))
+    bank = min(distance, 16) * (0.13 - 0.08 * beach_zone)
+    cape = 3.1 * mound(x, y, -59, -14, 15, 6, 0.27) * smooth_ramp(distance, 1, 13)
+    ledges = (7.0 + 0.9 * detail) * headland * smooth_ramp(distance, 0.8, 7.5)
+    ledges += (3.8 + 0.55 * detail) * outer_coast * smooth_ramp(distance, 0.6, 5.0)
+
+    ridge = 11.6 * mound(x, y, -31, 20, 25, 11, -0.39)
+    ridge += 6.8 * mound(x, y, -21, 19, 24, 10, -0.83)
+    ridge += 7.2 * mound(x, y, 12, 18, 22, 9, 0.48)
+    inland = smooth_ramp(distance, 1.5, 18)
+    cuts = [depth * math.exp(-(channel_distance(x, y, path) / width) ** 2)
+            for path, depth, width in zip(CHANNELS, (6.8, 4.9, 4.1, 2.4), (4.9, 3.3, 3.8, 2.7))]
+    grain = (1.35 * broad_noise + 0.26 * detail) * (1 - 0.84 * beach_zone)
+    height = bank + cape + ledges + (ridge - max(cuts) + grain) * inland
+    return max(min(distance * 0.035, 0.35), height)
 
 
 def write_heightmap(heights):
@@ -177,7 +201,7 @@ def preview(island):
     scene.render.image_settings.file_format = "JPEG"
     scene.render.image_settings.quality = 88
     for name, location, scale in [
-        ("kirilmis-burun", (145, -325, 170), 274),
+        ("kirilmis-burun", (145, -325, 206), 274),
         ("kirilmis-burun-kusbakisi", (0, 0, 415), 281),
     ]:
         camera.location = location
