@@ -87,7 +87,7 @@ func _add_trees() -> void:
 		var scale := rng.randf_range(0.82, 1.12)
 		# The Blender-generated tree mesh is Z-up; this basis turns it into Godot Y-up
 		# while keeping all instances in one batched MultiMesh draw.
-		var upright := Basis(Vector3.RIGHT, -PI * 0.5)
+		var upright := Basis(Vector3.RIGHT, PI * 0.5)
 		var rotation := Basis(Vector3.UP, rng.randf_range(0, TAU)) * upright
 		transforms.append(Transform3D(rotation.scaled(Vector3.ONE * scale), Vector3(p.x, h, p.y)))
 	multimesh.instance_count = transforms.size()
