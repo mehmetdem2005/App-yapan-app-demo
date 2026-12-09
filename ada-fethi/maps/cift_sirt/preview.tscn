@@ -1,0 +1,41 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://maps/cift_sirt/island.glb" id="1_island"]
+
+[sub_resource type="StandardMaterial3D" id="Material_water"]
+albedo_color = Color(0.19, 0.39, 0.43, 1)
+roughness = 0.9
+
+[sub_resource type="PlaneMesh" id="Mesh_water"]
+material = SubResource("Material_water")
+size = Vector2(640, 640)
+
+[sub_resource type="Environment" id="Environment_island"]
+background_mode = 1
+background_color = Color(0.48, 0.63, 0.67, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.75, 0.81, 0.87, 1)
+ambient_light_energy = 0.7
+
+[node name="cift_sirt" type="Node3D"]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_island")
+
+[node name="Island" parent="." instance=ExtResource("1_island")]
+
+[node name="WaterLevel" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_water")
+cast_shadow = 0
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -32, 0)
+light_energy = 1.35
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(145, 170, 325)
+rotation_degrees = Vector3(-26.2, 23.7, 0)
+projection = 1
+size = 220.0
+current = true
+far = 700.0

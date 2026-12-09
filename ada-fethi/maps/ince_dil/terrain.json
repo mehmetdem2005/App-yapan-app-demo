@@ -1,0 +1,69 @@
+{
+  "id": "ince_dil",
+  "name": "İnce Dil",
+  "shape": "Alçak kum dili ve geniş iç kesim",
+  "sea_level_m": 0,
+  "land_extent_m": [
+    250,
+    118
+  ],
+  "highest_point_m": 21.58,
+  "grid": {
+    "width": 287,
+    "height": 153,
+    "spacing_m": 1,
+    "world_x_min_m": -128,
+    "godot_z_first_row_m": -78,
+    "min_height_m": -14.0,
+    "max_height_m": 54.0
+  },
+  "terrain_triangles": 5800,
+  "landmarks": {
+    "sheltered_landing_godot_xz": [
+      57,
+      24
+    ],
+    "future_forest_boundary_godot_xz": [
+      [
+        -30,
+        -16
+      ],
+      [
+        -36,
+        -3
+      ],
+      [
+        -52,
+        5
+      ],
+      [
+        -72,
+        5
+      ],
+      [
+        -88,
+        -3
+      ],
+      [
+        -94,
+        -16
+      ],
+      [
+        -88,
+        -29
+      ],
+      [
+        -72,
+        -37
+      ],
+      [
+        -52,
+        -37
+      ],
+      [
+        -36,
+        -29
+      ]
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "ay_koyu",
+  "name": "Ay Koyu",
+  "shape": "Uzun batı burnunun koruduğu hilal koy",
+  "sea_level_m": 0,
+  "land_extent_m": [
+    280,
+    140
+  ],
+  "highest_point_m": 26.21,
+  "grid": {
+    "width": 315,
+    "height": 175,
+    "spacing_m": 1,
+    "world_x_min_m": -160,
+    "godot_z_first_row_m": -90,
+    "min_height_m": -14.0,
+    "max_height_m": 54.0
+  },
+  "terrain_triangles": 5800,
+  "landmarks": {
+    "sheltered_landing_godot_xz": [
+      27,
+      13
+    ],
+    "future_forest_boundary_godot_xz": [
+      [
+        4,
+        -2
+      ],
+      [
+        -3,
+        7
+      ],
+      [
+        -22,
+        12
+      ],
+      [
+        -46,
+        12
+      ],
+      [
+        -65,
+        7
+      ],
+      [
+        -72,
+        -2
+      ],
+      [
+        -65,
+        -11
+      ],
+      [
+        -46,
+        -16
+      ],
+      [
+        -22,
+        -16
+      ],
+      [
+        -3,
+        -11
+      ]
+    ]
+  }
+}

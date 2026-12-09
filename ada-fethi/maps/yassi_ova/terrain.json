@@ -1,0 +1,69 @@
+{
+  "id": "yassi_ova",
+  "name": "Yassı Ova",
+  "shape": "Geniş kıyı ovası ve içeride aşınmış sırt",
+  "sea_level_m": 0,
+  "land_extent_m": [
+    290,
+    117
+  ],
+  "highest_point_m": 19.82,
+  "grid": {
+    "width": 327,
+    "height": 153,
+    "spacing_m": 1,
+    "world_x_min_m": -164,
+    "godot_z_first_row_m": -72,
+    "min_height_m": -14.0,
+    "max_height_m": 54.0
+  },
+  "terrain_triangles": 5799,
+  "landmarks": {
+    "sheltered_landing_godot_xz": [
+      10,
+      52
+    ],
+    "future_forest_boundary_godot_xz": [
+      [
+        -34,
+        -9
+      ],
+      [
+        -43,
+        1
+      ],
+      [
+        -65,
+        7
+      ],
+      [
+        -93,
+        7
+      ],
+      [
+        -115,
+        1
+      ],
+      [
+        -124,
+        -9
+      ],
+      [
+        -115,
+        -19
+      ],
+      [
+        -93,
+        -25
+      ],
+      [
+        -65,
+        -25
+      ],
+      [
+        -43,
+        -19
+      ]
+    ]
+  }
+}

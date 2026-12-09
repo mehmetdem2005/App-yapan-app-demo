@@ -1,0 +1,69 @@
+{
+  "id": "cift_sirt",
+  "name": "Çift Sırt",
+  "shape": "İki sırt arasında geçit",
+  "sea_level_m": 0,
+  "land_extent_m": [
+    280,
+    117
+  ],
+  "highest_point_m": 29.19,
+  "grid": {
+    "width": 315,
+    "height": 151,
+    "spacing_m": 1,
+    "world_x_min_m": -156,
+    "godot_z_first_row_m": -72,
+    "min_height_m": -14.0,
+    "max_height_m": 54.0
+  },
+  "terrain_triangles": 5799,
+  "landmarks": {
+    "sheltered_landing_godot_xz": [
+      -5,
+      19
+    ],
+    "future_forest_boundary_godot_xz": [
+      [
+        -42,
+        -18
+      ],
+      [
+        -48,
+        -9
+      ],
+      [
+        -65,
+        -3
+      ],
+      [
+        -87,
+        -3
+      ],
+      [
+        -104,
+        -9
+      ],
+      [
+        -110,
+        -18
+      ],
+      [
+        -104,
+        -27
+      ],
+      [
+        -87,
+        -33
+      ],
+      [
+        -65,
+        -33
+      ],
+      [
+        -48,
+        -27
+      ]
+    ]
+  }
+}

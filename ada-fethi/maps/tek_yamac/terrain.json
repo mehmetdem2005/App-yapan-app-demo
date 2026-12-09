@@ -1,0 +1,69 @@
+{
+  "id": "tek_yamac",
+  "name": "Tek Yamaç",
+  "shape": "Kuzeyde yükselen, güneyde denize yayılan ada",
+  "sea_level_m": 0,
+  "land_extent_m": [
+    258,
+    124
+  ],
+  "highest_point_m": 34.21,
+  "grid": {
+    "width": 293,
+    "height": 159,
+    "spacing_m": 1,
+    "world_x_min_m": -142,
+    "godot_z_first_row_m": -76,
+    "min_height_m": -14.0,
+    "max_height_m": 54.0
+  },
+  "terrain_triangles": 5798,
+  "landmarks": {
+    "sheltered_landing_godot_xz": [
+      45,
+      54
+    ],
+    "future_forest_boundary_godot_xz": [
+      [
+        10,
+        3
+      ],
+      [
+        -1,
+        15
+      ],
+      [
+        -28,
+        23
+      ],
+      [
+        -62,
+        23
+      ],
+      [
+        -89,
+        15
+      ],
+      [
+        -100,
+        3
+      ],
+      [
+        -89,
+        -9
+      ],
+      [
+        -62,
+        -17
+      ],
+      [
+        -28,
+        -17
+      ],
+      [
+        -1,
+        -9
+      ]
+    ]
+  }
+}

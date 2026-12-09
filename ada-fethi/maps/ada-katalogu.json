@@ -1,0 +1,623 @@
+[
+  {
+    "id": "cift_sirt",
+    "name": "Çift Sırt",
+    "shape": "İki sırt arasında geçit",
+    "sea_level_m": 0,
+    "land_extent_m": [
+      280,
+      117
+    ],
+    "highest_point_m": 29.19,
+    "grid": {
+      "width": 315,
+      "height": 151,
+      "spacing_m": 1,
+      "world_x_min_m": -156,
+      "godot_z_first_row_m": -72,
+      "min_height_m": -14.0,
+      "max_height_m": 54.0
+    },
+    "terrain_triangles": 5799,
+    "landmarks": {
+      "sheltered_landing_godot_xz": [
+        -5,
+        19
+      ],
+      "future_forest_boundary_godot_xz": [
+        [
+          -42,
+          -18
+        ],
+        [
+          -48,
+          -9
+        ],
+        [
+          -65,
+          -3
+        ],
+        [
+          -87,
+          -3
+        ],
+        [
+          -104,
+          -9
+        ],
+        [
+          -110,
+          -18
+        ],
+        [
+          -104,
+          -27
+        ],
+        [
+          -87,
+          -33
+        ],
+        [
+          -65,
+          -33
+        ],
+        [
+          -48,
+          -27
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ince_dil",
+    "name": "İnce Dil",
+    "shape": "Alçak kum dili ve geniş iç kesim",
+    "sea_level_m": 0,
+    "land_extent_m": [
+      250,
+      118
+    ],
+    "highest_point_m": 21.58,
+    "grid": {
+      "width": 287,
+      "height": 153,
+      "spacing_m": 1,
+      "world_x_min_m": -128,
+      "godot_z_first_row_m": -78,
+      "min_height_m": -14.0,
+      "max_height_m": 54.0
+    },
+    "terrain_triangles": 5800,
+    "landmarks": {
+      "sheltered_landing_godot_xz": [
+        57,
+        24
+      ],
+      "future_forest_boundary_godot_xz": [
+        [
+          -30,
+          -16
+        ],
+        [
+          -36,
+          -3
+        ],
+        [
+          -52,
+          5
+        ],
+        [
+          -72,
+          5
+        ],
+        [
+          -88,
+          -3
+        ],
+        [
+          -94,
+          -16
+        ],
+        [
+          -88,
+          -29
+        ],
+        [
+          -72,
+          -37
+        ],
+        [
+          -52,
+          -37
+        ],
+        [
+          -36,
+          -29
+        ]
+      ]
+    }
+  },
+  {
+    "id": "uc_koy",
+    "name": "Üç Koy",
+    "shape": "Üç ayrı sığınak ve merkezde ormanlık sırt",
+    "sea_level_m": 0,
+    "land_extent_m": [
+      234,
+      148
+    ],
+    "highest_point_m": 33.25,
+    "grid": {
+      "width": 269,
+      "height": 181,
+      "spacing_m": 1,
+      "world_x_min_m": -134,
+      "godot_z_first_row_m": -86,
+      "min_height_m": -14.0,
+      "max_height_m": 54.0
+    },
+    "terrain_triangles": 5799,
+    "landmarks": {
+      "sheltered_landing_godot_xz": [
+        21,
+        34
+      ],
+      "future_forest_boundary_godot_xz": [
+        [
+          -5,
+          -15
+        ],
+        [
+          -11,
+          -2
+        ],
+        [
+          -26,
+          6
+        ],
+        [
+          -44,
+          6
+        ],
+        [
+          -59,
+          -2
+        ],
+        [
+          -65,
+          -15
+        ],
+        [
+          -59,
+          -28
+        ],
+        [
+          -44,
+          -36
+        ],
+        [
+          -26,
+          -36
+        ],
+        [
+          -11,
+          -28
+        ]
+      ]
+    }
+  },
+  {
+    "id": "tek_yamac",
+    "name": "Tek Yamaç",
+    "shape": "Kuzeyde yükselen, güneyde denize yayılan ada",
+    "sea_level_m": 0,
+    "land_extent_m": [
+      258,
+      124
+    ],
+    "highest_point_m": 34.21,
+    "grid": {
+      "width": 293,
+      "height": 159,
+      "spacing_m": 1,
+      "world_x_min_m": -142,
+      "godot_z_first_row_m": -76,
+      "min_height_m": -14.0,
+      "max_height_m": 54.0
+    },
+    "terrain_triangles": 5798,
+    "landmarks": {
+      "sheltered_landing_godot_xz": [
+        45,
+        54
+      ],
+      "future_forest_boundary_godot_xz": [
+        [
+          10,
+          3
+        ],
+        [
+          -1,
+          15
+        ],
+        [
+          -28,
+          23
+        ],
+        [
+          -62,
+          23
+        ],
+        [
+          -89,
+          15
+        ],
+        [
+          -100,
+          3
+        ],
+        [
+          -89,
+          -9
+        ],
+        [
+          -62,
+          -17
+        ],
+        [
+          -28,
+          -17
+        ],
+        [
+          -1,
+          -9
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ay_koyu",
+    "name": "Ay Koyu",
+    "shape": "Uzun batı burnunun koruduğu hilal koy",
+    "sea_level_m": 0,
+    "land_extent_m": [
+      280,
+      140
+    ],
+    "highest_point_m": 26.21,
+    "grid": {
+      "width": 315,
+      "height": 175,
+      "spacing_m": 1,
+      "world_x_min_m": -160,
+      "godot_z_first_row_m": -90,
+      "min_height_m": -14.0,
+      "max_height_m": 54.0
+    },
+    "terrain_triangles": 5800,
+    "landmarks": {
+      "sheltered_landing_godot_xz": [
+        27,
+        13
+      ],
+      "future_forest_boundary_godot_xz": [
+        [
+          4,
+          -2
+        ],
+        [
+          -3,
+          7
+        ],
+        [
+          -22,
+          12
+        ],
+        [
+          -46,
+          12
+        ],
+        [
+          -65,
+          7
+        ],
+        [
+          -72,
+          -2
+        ],
+        [
+          -65,
+          -11
+        ],
+        [
+          -46,
+          -16
+        ],
+        [
+          -22,
+          -16
+        ],
+        [
+          -3,
+          -11
+        ]
+      ]
+    }
+  },
+  {
+    "id": "catalli_burun",
+    "name": "Çatallı Burun",
+    "shape": "İki kara uzantısı arasında dar deniz geçidi",
+    "sea_level_m": 0,
+    "land_extent_m": [
+      243,
+      131
+    ],
+    "highest_point_m": 24.62,
+    "grid": {
+      "width": 277,
+      "height": 167,
+      "spacing_m": 1,
+      "world_x_min_m": -136,
+      "godot_z_first_row_m": -82,
+      "min_height_m": -14.0,
+      "max_height_m": 54.0
+    },
+    "terrain_triangles": 5799,
+    "landmarks": {
+      "sheltered_landing_godot_xz": [
+        21,
+        13
+      ],
+      "future_forest_boundary_godot_xz": [
+        [
+          -23,
+          -14
+        ],
+        [
+          -30,
+          1
+        ],
+        [
+          -48,
+          10
+        ],
+        [
+          -70,
+          10
+        ],
+        [
+          -88,
+          1
+        ],
+        [
+          -95,
+          -14
+        ],
+        [
+          -88,
+          -29
+        ],
+        [
+          -70,
+          -38
+        ],
+        [
+          -48,
+          -38
+        ],
+        [
+          -30,
+          -29
+        ]
+      ]
+    }
+  },
+  {
+    "id": "daginik_sirt",
+    "name": "Dağınık Sırt",
+    "shape": "Düz batı ovası ve doğuda üç alçak yükselti",
+    "sea_level_m": 0,
+    "land_extent_m": [
+      276,
+      128
+    ],
+    "highest_point_m": 27.29,
+    "grid": {
+      "width": 309,
+      "height": 163,
+      "spacing_m": 1,
+      "world_x_min_m": -152,
+      "godot_z_first_row_m": -78,
+      "min_height_m": -14.0,
+      "max_height_m": 54.0
+    },
+    "terrain_triangles": 5800,
+    "landmarks": {
+      "sheltered_landing_godot_xz": [
+        -81,
+        44
+      ],
+      "future_forest_boundary_godot_xz": [
+        [
+          -10,
+          -5
+        ],
+        [
+          -20,
+          11
+        ],
+        [
+          -47,
+          22
+        ],
+        [
+          -79,
+          22
+        ],
+        [
+          -106,
+          11
+        ],
+        [
+          -116,
+          -5
+        ],
+        [
+          -106,
+          -21
+        ],
+        [
+          -79,
+          -32
+        ],
+        [
+          -47,
+          -32
+        ],
+        [
+          -20,
+          -21
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ters_fener",
+    "name": "Ters Fener",
+    "shape": "Kısa falez ve gölgeli kuzey koyu",
+    "sea_level_m": 0,
+    "land_extent_m": [
+      240,
+      138
+    ],
+    "highest_point_m": 29.67,
+    "grid": {
+      "width": 277,
+      "height": 173,
+      "spacing_m": 1,
+      "world_x_min_m": -132,
+      "godot_z_first_row_m": -82,
+      "min_height_m": -14.0,
+      "max_height_m": 54.0
+    },
+    "terrain_triangles": 5800,
+    "landmarks": {
+      "sheltered_landing_godot_xz": [
+        -51,
+        -9
+      ],
+      "future_forest_boundary_godot_xz": [
+        [
+          -25,
+          13
+        ],
+        [
+          -31,
+          24
+        ],
+        [
+          -45,
+          31
+        ],
+        [
+          -63,
+          31
+        ],
+        [
+          -77,
+          24
+        ],
+        [
+          -83,
+          13
+        ],
+        [
+          -77,
+          2
+        ],
+        [
+          -63,
+          -5
+        ],
+        [
+          -45,
+          -5
+        ],
+        [
+          -31,
+          2
+        ]
+      ]
+    }
+  },
+  {
+    "id": "yassi_ova",
+    "name": "Yassı Ova",
+    "shape": "Geniş kıyı ovası ve içeride aşınmış sırt",
+    "sea_level_m": 0,
+    "land_extent_m": [
+      290,
+      117
+    ],
+    "highest_point_m": 19.82,
+    "grid": {
+      "width": 327,
+      "height": 153,
+      "spacing_m": 1,
+      "world_x_min_m": -164,
+      "godot_z_first_row_m": -72,
+      "min_height_m": -14.0,
+      "max_height_m": 54.0
+    },
+    "terrain_triangles": 5799,
+    "landmarks": {
+      "sheltered_landing_godot_xz": [
+        10,
+        52
+      ],
+      "future_forest_boundary_godot_xz": [
+        [
+          -34,
+          -9
+        ],
+        [
+          -43,
+          1
+        ],
+        [
+          -65,
+          7
+        ],
+        [
+          -93,
+          7
+        ],
+        [
+          -115,
+          1
+        ],
+        [
+          -124,
+          -9
+        ],
+        [
+          -115,
+          -19
+        ],
+        [
+          -93,
+          -25
+        ],
+        [
+          -65,
+          -25
+        ],
+        [
+          -43,
+          -19
+        ]
+      ]
+    }
+  }
+]

@@ -4,7 +4,7 @@ Ada Fethi, küçük hazır takımada haritalarında geçen 3B hızlı fetih oyun
 
 Harita, kazma, el arabası, gemi kargosu, kaynak toplama ve çevrimiçi eşitleme kararları için [mimari karar kaydına](docs/MIMARI-KARARLARI.md) bak.
 
-İlk sabit ada **Kırılmış Burun** işlenmemiş, dokusuz bir arazi olarak incelemeye hazır. [Ada dosyaları ve Godot önizleme sahnesi](maps/kirilmis_burun/README.md).
+İlk sabit ada **Kırılmış Burun** ve dokuz yeni arazi ayrı ayrı incelemeye hazır. [Ada kataloğu ve Godot önizleme sahneleri](maps/README.md).
 
 ## Açılış
 

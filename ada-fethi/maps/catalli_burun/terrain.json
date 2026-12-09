@@ -1,0 +1,69 @@
+{
+  "id": "catalli_burun",
+  "name": "Çatallı Burun",
+  "shape": "İki kara uzantısı arasında dar deniz geçidi",
+  "sea_level_m": 0,
+  "land_extent_m": [
+    243,
+    131
+  ],
+  "highest_point_m": 24.62,
+  "grid": {
+    "width": 277,
+    "height": 167,
+    "spacing_m": 1,
+    "world_x_min_m": -136,
+    "godot_z_first_row_m": -82,
+    "min_height_m": -14.0,
+    "max_height_m": 54.0
+  },
+  "terrain_triangles": 5799,
+  "landmarks": {
+    "sheltered_landing_godot_xz": [
+      21,
+      13
+    ],
+    "future_forest_boundary_godot_xz": [
+      [
+        -23,
+        -14
+      ],
+      [
+        -30,
+        1
+      ],
+      [
+        -48,
+        10
+      ],
+      [
+        -70,
+        10
+      ],
+      [
+        -88,
+        1
+      ],
+      [
+        -95,
+        -14
+      ],
+      [
+        -88,
+        -29
+      ],
+      [
+        -70,
+        -38
+      ],
+      [
+        -48,
+        -38
+      ],
+      [
+        -30,
+        -29
+      ]
+    ]
+  }
+}
