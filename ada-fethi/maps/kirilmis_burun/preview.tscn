@@ -33,9 +33,9 @@ rotation_degrees = Vector3(-48, -32, 0)
 light_energy = 1.35
 
 [node name="Camera" type="Camera3D" parent="."]
-position = Vector3(125, 65, 190)
-rotation_degrees = Vector3(-15.9, 33.1, 0)
+position = Vector3(145, 170, 325)
+rotation_degrees = Vector3(-26.2, 23.7, 0)
 projection = 1
-size = 160.0
+size = 220.0
 current = true
 far = 700.0

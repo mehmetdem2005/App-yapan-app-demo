@@ -13,22 +13,27 @@ from mathutils import Vector
 PROJECT = Path(__file__).resolve().parents[1]
 MAP = PROJECT / "maps" / "kirilmis_burun"
 PREVIEWS = PROJECT / "docs" / "previews"
-X_MIN, Y_MIN = -76, -52
-WIDTH, HEIGHT = 153, 111
+X_MIN, Y_MIN = -138, -96
+WIDTH, HEIGHT = 277, 200
+ISLAND_SCALE = 1.8
 STEP = 1.0
 SEA = 0.0
 MIN_HEIGHT, MAX_HEIGHT = -9.0, 32.0
 
-# Clockwise shoreline. The sheltered eastern bay sits between two headlands.
+# South-facing pocket beach below a long ridge. The eastern headland
+# breaks into two short spurs, while the lower western cape shelters the bay.
 CONTROL = [
-    (-65, -7), (-63, -17), (-53, -27), (-42, -30), (-30, -34),
-    (-19, -37), (-5, -38), (10, -35), (29, -31), (45, -24),
-    (53, -15), (52, -8), (45, -10), (35, -9), (26, -7),
-    (23, 0), (26, 8), (35, 14), (47, 16), (53, 21),
-    (55, 29), (50, 36), (38, 39), (23, 36), (13, 37),
-    (0, 43), (-14, 42), (-26, 36), (-37, 31), (-47, 28),
-    (-56, 20), (-55, 14), (-61, 8), (-63, 2),
+    (-65, -21), (-61, -25), (-53, -26), (-44, -21), (-36, -15),
+    (-26, -11), (-17, -10), (-8, -12), (0, -15), (7, -20),
+    (13, -27), (22, -32), (31, -34), (39, -31), (48, -24),
+    (47, -18), (51, -15), (64, -13), (67, -8), (64, -3),
+    (55, 0), (53, 6), (56, 12), (54, 17), (47, 21),
+    (35, 24), (26, 30), (17, 34), (7, 31), (-3, 28),
+    (-13, 29), (-21, 37), (-30, 40), (-39, 37), (-46, 31),
+    (-53, 28), (-60, 21), (-61, 15), (-58, 10), (-63, 6),
+    (-69, -5), (-69, -13),
 ]
+
 
 
 def coastline():
@@ -69,24 +74,34 @@ def mound(x, y, cx, cy, length, width, angle):
     return math.exp(-(u * u + v * v))
 
 
+def smooth_ramp(value, start, end):
+    t = max(0.0, min(1.0, (value - start) / (end - start)))
+    return t * t * (3 - 2 * t)
+
+
 def relief(x, y):
     distance = signed_distance(x, y)
-    exposed = mound(x, y, -54, 16, 25, 13, 1.10)
-    shelter = mound(x, y, 29, 0, 31, 27, 0.0)
+    beach_zone = mound(x, y, -16, -7, 36, 15, -0.13)
+    headland = mound(x, y, 43, -11, 23, 12, 0.71)
+    outer_coast = mound(x, y, -46, 26, 26, 15, -0.75)
     if distance <= 0:
-        return max(MIN_HEIGHT, distance * (0.22 + 0.13 * exposed - 0.10 * shelter))
-    ridge = 10.8 * mound(x, y, -25, 12, 30, 19, 0.54)
-    inland_knoll = 3.6 * mound(x, y, -4, 22, 17, 11, 0.35)
-    north_head = 3.6 * mound(x, y, 36, 27, 18, 10, 0.27)
-    hollow = 2.7 * mound(x, y, -7, 0.13 * x - 8, 29, 7, 0.13)
-    transition = min(distance / 22.0, 1.0)
-    transition = transition * transition * (3.0 - 2.0 * transition)
-    beach = min(distance, 14.0) * (0.15 - 0.075 * shelter)
-    exposed_shoulder = exposed * min(distance, 14.0) * 0.16
-    broad_rise = (ridge + inland_knoll + north_head - hollow) * transition
-    relief_detail = math.sin(x * 0.155 + y * 0.09) * math.sin(y * 0.21) * 0.33 * transition
-    return max(min(distance * 0.045, 0.4), beach + exposed_shoulder + broad_rise + relief_detail)
+        slope = 0.22 + 0.23 * headland + 0.20 * outer_coast - 0.13 * beach_zone
+        return max(MIN_HEIGHT, distance * slope)
 
+    beach = min(distance, 16) * (0.13 - 0.073 * beach_zone)
+    cape = 3.8 * mound(x, y, -59, -14, 14, 7, 0.42) * smooth_ramp(distance, 1, 10)
+    headland_shelf = 8.0 * headland * smooth_ramp(distance, 0.8, 7.5)
+    headland_shelf += 2.8 * mound(x, y, 55, -8, 13, 6, 0.2) * smooth_ramp(distance, 0.7, 4.5)
+    ridge = 13.0 * mound(x, y, -23, 22, 36, 12, -0.15)
+    ridge += 5.2 * mound(x, y, 18, 19, 21, 9, 0.51)
+    rise = smooth_ramp(distance, 2.5, 21)
+    shoulder = 2.9 * outer_coast * smooth_ramp(distance, 0.5, 5.0)
+    valley_axis = -12.0 + 0.31 * y + 3.2 * math.sin((y + 4) * 0.11)
+    valley = 6.4 * math.exp(-((x - valley_axis) / 5.7) ** 2) * smooth_ramp(y, -10, 8)
+    valley *= 1 - smooth_ramp(y, 23, 33)
+    foothills = 0.5 * math.sin(x * 0.24 - y * 0.11) * math.sin(y * 0.25) * (1 - 0.84 * beach_zone)
+    high_ground = beach + cape + headland_shelf + (ridge + foothills - valley) * rise + shoulder
+    return max(min(distance * 0.04, 0.45), high_ground)
 
 
 def write_heightmap(heights):
@@ -162,8 +177,8 @@ def preview(island):
     scene.render.image_settings.file_format = "JPEG"
     scene.render.image_settings.quality = 88
     for name, location, scale in [
-        ("kirilmis-burun", (125, -190, 65), 155),
-        ("kirilmis-burun-kusbakisi", (0, 0, 230), 156),
+        ("kirilmis-burun", (145, -325, 170), 274),
+        ("kirilmis-burun-kusbakisi", (0, 0, 415), 281),
     ]:
         camera.location = location
         camera.data.ortho_scale = scale
@@ -176,13 +191,14 @@ def main():
     (MAP / "source").mkdir(parents=True, exist_ok=True)
     PREVIEWS.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    heights = [relief(X_MIN + x * STEP, Y_MIN + y * STEP)
+    heights = [max(MIN_HEIGHT, relief((X_MIN + x * STEP) / ISLAND_SCALE,
+                                      (Y_MIN + y * STEP) / ISLAND_SCALE) * 1.18)
                for y in range(HEIGHT) for x in range(WIDTH)]
     island = make_terrain(heights)
     bpy.context.view_layer.objects.active = island
     island.select_set(True)
     reduction = island.modifiers.new("Silhouette-preserving reduction", "DECIMATE")
-    reduction.ratio = 0.32
+    reduction.ratio = 13_000 / len(island.data.polygons)
     bpy.ops.object.modifier_apply(modifier=reduction.name)
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(MAP / "source" / "island.blend"), compress=True)
@@ -195,8 +211,13 @@ def main():
                  "min_height_m": MIN_HEIGHT, "max_height_m": MAX_HEIGHT},
         "terrain_triangles": len(island.data.polygons),
         "landmarks": {
-            "sheltered_landing_godot_xz": [19, -5],
-            "future_rock_zones_godot_xz": [[-51, -17], [-48, 13], [55, -29]],
+            "sheltered_landing_godot_xz": [-32, 13],
+            "future_rock_zones_godot_xz": [[-88, -43], [65, 34], [103, 14]],
+            "future_forest_boundary_godot_xz": [[-89, -9], [-73, -33], [-39, -48],
+                                                 [-16, -39], [-12, -19], [-27, -3],
+                                                 [-62, 0]],
+            "future_boar_clearing_godot_xz": [-53, -12],
+            "future_squirrel_grove_godot_xz": [-55, -39],
         },
     }
     (MAP / "terrain.json").write_text(json.dumps(metadata, indent=2) + "\n")
