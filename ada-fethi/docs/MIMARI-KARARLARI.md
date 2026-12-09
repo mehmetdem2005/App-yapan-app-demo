@@ -4,7 +4,7 @@
 
 ## Oyun yönü
 
-- Maçlar rastgele arazi üretmez. Oyuncular elle hazırlanmış, önceden paketlenmiş küçük haritalardan birini seçer.
+- Maçlar rastgele arazi üretmez. Oyuncular elle hazırlanmış, maçtan önce cihaza indirilen küçük haritalardan birini seçer.
 - Her haritanın kıyı, tepe, sığ su, kaynak ve iskele yerleşimi tasarımda belirlenir. Harita seçimi ağ odasından eşleştirilir.
 - Haritanın azami ada sayısı oda kuralıdır ve en çok 20 olabilir. Bir maçta daha az ada da seçilebilir.
 - Görsel hedef stilize gerçekçi low-poly’dir. Yüzey ayrıntısı ortak ve küçük doku setleriyle verilir. Oyun mobilde Godot 4.8 Mobile Renderer için tasarlanır.
@@ -18,13 +18,13 @@ Her adayı iki katmanla temsil et:
 1. **Sabit zemin:** Blender’da tasarlanmış temel arazi mesh’i. Tepeler, kayalık sırtlar ve karakter veren büyük şekiller maç sırasında değişmez.
 2. **Hareketli toprak katmanı:** Haritanın kıyı çevresindeki sınırlı bölgelerinde bulunan yükseklik örnekleri. Suya ayrılmış örnekler de önceden tanımlanır. Toprak dökülünce uygun kıyı veya sığ su örnekleri yükselir ve ada dışarı doğru genişler.
 
-Hareketli katman tek mesh değildir. **16×16 yatay örnekli küçük yamalara** bölünür. Her örnek bir metre aralıklı ve yüksekliği sabit noktalı hassasiyetle saklanır. Bir kazma vuruşu merkez hücresini ve küçük çevre fırçasını yumuşak falloff ile az miktarda indirir. Fırça yarıçapı yaklaşık 1.5–2 metre, her vuruştaki düşüş ilk ayar olarak 0.08–0.12 metre olsun. Birkaç vuruş birikince sığ, kenarlara yayılan bir çukur görünür. Keskin dikey duvar oluşturulmaz.
+Hareketli katman tek mesh değildir. **16×16 hücreli, 17×17 yükseklik örnekli küçük yamalara** bölünür. Her örnek bir metre aralıklı ve yüksekliği sabit noktalı hassasiyetle saklanır. Bir kazma vuruşu merkez hücresini ve küçük çevre fırçasını yumuşak falloff ile az miktarda indirir. Fırça yarıçapı yaklaşık 1.5–2 metre, her vuruştaki düşüş ilk ayar olarak 0.08–0.12 metre olsun. Birkaç vuruş birikince sığ, kenarlara yayılan bir çukur görünür. Keskin dikey duvar oluşturulmaz.
 
-Bir metrelik yatay çözünürlük, hareketli katman ve HeightMapShape3D çarpışmasını aynı veri tabanında tutar. Yükseklik artışı daha küçük hassasiyet adımlarıyla kaydedildiği için yüzey tek hamlede blok blok inmez. Görsel yama aynı örneklerden bir material ile üretilir. Kıyı birleşiminde sabit zeminle dikiş görünmemesi için sabit arazi mesh’i düzenlenebilir halkayla örtüşür ve kenar profili birlikte tasarlanır.
+Bir metrelik yatay çözünürlük, hareketli katman ve HeightMapShape3D çarpışmasını aynı veri tabanında tutar. Yükseklik artışı daha küçük hassasiyet adımlarıyla kaydedildiği için yüzey tek hamlede blok blok inmez. Görsel yama aynı örneklerden bir material ile üretilir. Sabit mesh ve çarpışma düzenlenebilir şeridin sınırında biter. Ortak kenar örnekleri hizalanır ve komşu yamalar sınırdaki yükseklikleri paylaşır. Üçgen düzeni sabit tutulur. Dar çukurlar göz hizasında köşeli görünürse 50 cm örnek aralığı düzenlenebilir alanda karşılaştırılır.
 
 Kazma başına taşınabilir toprak, örneklerin indirdiği yaklaşık hacimden hesaplanır. Kesirli miktar sabit noktalı tutulur, çuvala veya arabaya yalnız belirlenen yük birimine ulaştığında eklenir. Toprağı dökmek aynı hacmi kaynak envanterinden çıkarıp hedef araziye ekler. Böylece tekrarlı kaldırma veya çoğaltma açığı engellenir.
 
-Bir değişiklik yalnız etkilenen yamayı dirty yapar. Komşu yama kenarı değişirse o da dirty olur. Aynı fizik adımında gelen değişiklikler birleştirilir. Bu yamaların render verisi ve collider’ı, çizim/fizik güvenli güncelleme noktasında birlikte değiştirilir. Bütün adanın mesh’i ya da bütün collision sahnesi her kürek vuruşunda üretilmez.
+Bir değişiklik yalnız etkilenen yamayı dirty yapar. Komşu yama kenarı değişirse o da dirty olur. Aynı yamaya gelen kazma ve dolgu işlemleri birleştirilir. Ses ve darbe efekti hemen gösterilir. Çizim verisi ve çarpışma aynı arazi sürümünden, kare başına sınırlı yama bütçesiyle birlikte uygulanır. Bütün adanın mesh’i ya da bütün collision sahnesi her kürek vuruşunda üretilmez.
 
 **İlk sürümde mağara, tünel, overhang ve dikey toprak duvarı yoktur.** Heightmap bu biçimleri taşıyamaz. Gerekirse mağara daha sonra ayrı düşük poligonlu mesh ve kendi basit collider’ı olarak eklenir. Kazma çukurunu da HeightMapShape3D sınırında tutarız. HeightMapShape3D sabit ızgarada zemin çarpışmasına uygundur, ancak mağara ve overhang geometrisi değildir. (Godot belgeleri: https://docs.godotengine.org/en/stable/classes/class_heightmapshape3d.html)
 
@@ -47,22 +47,18 @@ Bir değişiklik yalnız etkilenen yamayı dirty yapar. Komşu yama kenarı değ
 ## CPU ve fizik
 
 - Tek doğruluk kaynağı yükseklik örnekleridir. Görsel mesh ile fizik collider aynı örneklerden oluşturulur.
-- Bir kazma vuruşu yalnız kendi ve sınırı etkilenen komşu yamaları günceller. Güncellemeler tek karede birleştirilir.
+- Bir kazma vuruşu yalnız kendi ve sınırı etkilenen komşu yamaları günceller. Bekleyen yama güncellemeleri birleştirilir ve kare bütçesine göre uygulanır.
 - Grass, palm frond ve küçük çakıl tek tek rigid body veya collider değildir. Etkileşime giren ağaç, kaynak düğümü, karakter, el arabası ve tekne için gereken sade collider’lar kullanılır.
 - Ağ bağlantı kodu terrain mesh üretmez. Sunucu geçerli bir kazma/dökme eylemini doğrulayıp kompakt olay gönderir. İstemciler aynı harita sürümünde aynı yerel yamayı günceller.
 - Tüm oynanış mantığını baştan C++/GDExtension’a taşımak ilk adım değildir. Önce veri modeli ve yamalı güncelleme doğru çalışır. Profil açık bir CPU darboğazı gösterirse yalnız sıcak döngü native koda taşınır.
 
-## Haritayı bellekte tutma ve çevrimiçi oyun
+## Harita indirme, cihaz depolaması ve çevrimiçi oyun
 
-Küçük, sabit haritalarda temel yükseklikler ve harita verisi oyun paketinden CPU RAM’ine yüklenebilir. Bu, her kare tüm arazinin GPU belleğine aktarılması demek değildir.
-
-- Maç başında seçilen haritanın CPU tarafındaki sabit yükseklik/malzeme-kaynak verisi yüklenir.
-- GPU’ya başlangıçta yalnız görünür ana mesh’ler ve aktif oyuncu çevresinin ayrıntıları gönderilir. Uzak adalar basit LOD ile gösterilir.
-- Yalnız kazılabilir yama verisi değiştiğinde küçük yamanın vertex verisi güncellenir. Bütün heightmap her kare GPU’ya yüklenmez.
-- Oda sahibi sunucu rolündeyse, seçilen map_id ve map_version bağlantı başında paylaşılır. Harita verisi her kare ağ üzerinden taşınmaz.
-- Kazma, toprak dökme, bitki toplama, yük taşıma ve bayrak eylemleri sunucu otoritesinde doğrulanır. Ağ mesajı bir eylem ve koordinat/yük miktarı taşır, mesh verisi değil. Aynı harita paketi kullanan istemciler olayı yerel uygular.
-- Geç katılan oyuncuya harita kimliği ve sınırlı güncel terrain fark kayıtları verilir. Fark kayıtları büyürse sunucu yamalı bir snapshot gönderir.
-- Harita paketi sürümü eşleşmiyorsa maç başlatılmaz; yanlış geometrinin aynı odada doğmasının önüne geçilir. Uzak harita indirme ve cache sistemi ilk sürümde gerekmez.
+- Lobide seçilen haritanın kimliği ve sürümü bildirilir. Eksik sürüm maçtan önce indirilir, bütünlüğü doğrulanır ve cihazın kalıcı depolamasına yazılır. Sonraki maçlar ve oyun yeniden açıldığında aynı sürüm diskten kullanılır.
+- Harita paketi önceden hazırlanmış arazi mesh’lerini, uzak görünüm mesh’lerini, dokuları, yükseklik örneklerini ve kaynak konumlarını içerir. Maça girerken temel yükseklikler CPU RAM’ine, gerekli çizim verisi GPU belleğine alınır.
+- Kalıcı depolama dosyaların yeniden indirilmesini ve maçta başlangıç geometrisinin yeniden üretilmesini önler. Kamera hareket ettikçe GPU görünür geometriyi her kare çizer. Yakındaki adalarda detaylı mesh, uzakta sade LOD kullanılır. Kamera dışında kalan parçalar çizimden elenir. Minimap önceden hazırlanmış görsel üzerinde değişen bayrakları ve bölgeleri gösterir.
+- Maç sunucusu kazma, dolgu, kaynak toplama, kargo ve bayrak işlemlerini doğrular. İstemcilere sıralı arazi ve oynanış değişiklikleri gönderilir. Geç katılan oyuncuya güncel yama durumları da verilir.
+- Kazılan arazi ve kargo durumu ilgili maçın sunucu durumunda tutulur. Cihazdaki temel harita paketi sonraki maçların başlangıç verisi olarak kullanılır.
 
 ## Uygulama sırası ve ölçüm
 

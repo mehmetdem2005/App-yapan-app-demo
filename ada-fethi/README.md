@@ -1,6 +1,6 @@
 # Ada Fethi
 
-Ada Fethi, küçük hazır takımada haritalarında geçen 3B hızlı fetih oyunudur. Harita rastgele üretilmez. Oda harita listesinden birini seçer ve maçta en fazla 20 ada bulunabilir. Tasarlanan arazi mimarisinde kıyı toprağı azar azar kazılır, el arabası veya çuvalla taşınır ve başka kıyıya dökülerek adalar büyütülür. Bu arazi mimarisi planı henüz prototipe uygulanmış değildir.
+Ada Fethi, küçük hazır takımada haritalarında geçen 3B hızlı fetih oyunudur. Harita rastgele üretilmez. Oda harita listesinden birini seçer. Seçilen harita sürümü maçtan önce indirilip cihazda saklanır. Maçta en fazla 20 ada bulunabilir. Tasarlanan arazi mimarisinde kıyı toprağı azar azar kazılır, el arabası veya çuvalla taşınır ve başka kıyıya dökülerek adalar büyütülür. Bu arazi mimarisi planı henüz prototipe uygulanmış değildir.
 
 Harita, kazma, el arabası, gemi kargosu, kaynak toplama ve çevrimiçi eşitleme kararları için [mimari karar kaydına](docs/MIMARI-KARARLARI.md) bak.
 
