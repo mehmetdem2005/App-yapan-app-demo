@@ -48,10 +48,17 @@ var coastlines: Array = []
 var people: Dictionary = {}
 var boats: Array = []
 var previous_seed: int = -1
+var frond_mesh: Mesh
 
 
 func _ready() -> void:
 	land_material = _shader(LAND_SHADER)
+	var frond_model: Node3D = Models.crown.instantiate()
+	if frond_model is MeshInstance3D:
+		frond_mesh = frond_model.mesh
+	else:
+		frond_mesh = frond_model.find_children("*", "MeshInstance3D", true, false)[0].mesh
+	frond_model.free()
 	var sea := PlaneMesh.new()
 	sea.size = Vector2(280, 280)
 	_shape(self, sea, Vector3(0, -0.05, 0), _shader(WATER_SHADER))
@@ -95,7 +102,9 @@ func present(state: RefCounted, local_id: int, delta: float) -> void:
 		for palm_index in range(island.palms.size()):
 			var palm: Dictionary = island.palms[palm_index]
 			var tree: Dictionary = trees[index][palm_index]
-			tree.crown.visible = palm.frond
+			if tree.fronds != palm.fronds:
+				_update_fronds(tree.crown, palm.fronds)
+				tree.fronds = palm.fronds
 			tree.hit.visible = palm.hit > state.clock
 			if palm.hp <= 0:
 				var destination := Quaternion(Vector3(0, 1, 0).cross(_world(palm.fall)).normalized(), 1.51)
@@ -162,12 +171,18 @@ func _build(state: RefCounted) -> void:
 			terrain.add_child(root)
 			root.position = _world(palm.p, 0.22)
 			root.add_child(Models.trunk.instantiate())
-			var crown: Node3D = Models.crown.instantiate()
+			var crown := MultiMeshInstance3D.new()
+			crown.multimesh = MultiMesh.new()
+			crown.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+			crown.multimesh.mesh = frond_mesh
+			crown.multimesh.instance_count = Match.FROND_COUNT
+			crown.position = Vector3(0.43, 3.43, -0.08)
 			root.add_child(crown)
+			_update_fronds(crown, palm.fronds)
 			var hit := _box(terrain, _world(palm.p, 1.04), Vector3(0.7, 0.19, 0.66), _material(Color("#ffcf75"), true))
 			hit.rotation_degrees.z = 32.0
 			hit.hide()
-			grove.append({"root": root, "crown": crown, "hit": hit})
+			grove.append({"root": root, "crown": crown, "fronds": palm.fronds, "hit": hit})
 		trees.append(grove)
 		for point in island.mines:
 			var ore := CylinderMesh.new()
@@ -178,6 +193,19 @@ func _build(state: RefCounted) -> void:
 			_shape(terrain, ore, _world(point, 0.66), _material(Color("#556569")))
 			_box(terrain, _world(point, 1.2), Vector3(0.57, 0.11, 0.27), _material(Color("#db8661")))
 		_build_dock(island)
+
+
+func _update_fronds(crown: MultiMeshInstance3D, mask: int) -> void:
+	var count := 0
+	for i in range(Match.FROND_COUNT):
+		if (mask & (1 << i)) == 0:
+			continue
+		var scale_x := 1.0 + 0.11 * sin(i * 2.3)
+		var basis := Basis(Vector3.UP, TAU * i / Match.FROND_COUNT)
+		basis = basis.scaled_local(Vector3(scale_x, 1, 1))
+		crown.multimesh.set_instance_transform(count, Transform3D(basis, Vector3.ZERO))
+		count += 1
+	crown.multimesh.visible_instance_count = count
 
 
 func _island_mesh(island: Dictionary) -> ArrayMesh:

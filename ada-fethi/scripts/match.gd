@@ -5,6 +5,7 @@ const MAX_TEAMS := 4
 const FLAG_RANGE := 3.6
 const CRAFT_RANGE := 4.5
 const WATER_GRACE := 11.0
+const FROND_COUNT := 7
 const HULLS := ["Kayık", "Yelkenli", "Toplu gemi"]
 const COLORS := [Color("#f3ad49"), Color("#fa6d63"), Color("#51dcc9"), Color("#b8a6fb")]
 const RECIPES := [
@@ -48,7 +49,7 @@ func setup(seed_number: int, count: int) -> void:
 		for point in range(7):
 			var direction := Vector2.from_angle(point * TAU / 7.0 + rng.randf_range(-0.23, 0.23))
 			palms.append({"p": center + direction * rng.randf_range(7.1, 9.2), "hp": 3,
-				"frond": true, "fall": Vector2.ZERO, "hit": 0.0})
+				"fronds": (1 << FROND_COUNT) - 1, "fall": Vector2.ZERO, "hit": 0.0})
 		mines.append(center + Vector2(-5.5, -1.5))
 		mines.append(center + Vector2(5.0, 2.0))
 		var shore := (Vector2.ZERO - center).normalized()
@@ -286,11 +287,20 @@ func _fronds(player: Dictionary) -> void:
 	if index < 0:
 		return
 	for palm in islands[index].palms:
-		if palm.frond and player.p.distance_to(palm.p) < 3.9:
-			palm.frond = false
-			player.stock.fiber += 4
-			notice(player, "Bir palmiye dalı toplandı · +4 lif")
-			return
+		if palm.fronds == 0 or player.p.distance_to(palm.p) >= 3.9:
+			continue
+		var toward: Vector2 = palm.p.direction_to(player.p)
+		var best := -1
+		var score := -2.0
+		for i in range(FROND_COUNT):
+			var alignment := toward.dot(Vector2.from_angle(-TAU * i / FROND_COUNT))
+			if palm.fronds & (1 << i) and alignment > score:
+				score = alignment
+				best = i
+		palm.fronds &= ~(1 << best)
+		player.stock.fiber += 2
+		notice(player, "Palmiye dalı toplandı · +2 lif")
+		return
 	notice(player, "Uzun yeşil dalı olan bir palmiyeye yaklaş")
 
 

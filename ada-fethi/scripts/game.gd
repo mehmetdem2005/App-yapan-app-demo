@@ -230,7 +230,7 @@ func _send_state(id: int) -> void:
 	for island in state.islands:
 		var palm_changes: Array = []
 		for palm in island.palms:
-			palm_changes.append([palm.hp, palm.frond, palm.fall, palm.hit])
+			palm_changes.append([palm.hp, palm.fronds, palm.fall, palm.hit])
 		var cuts: Array = []
 		for index in island.cuts:
 			cuts.append([index, island.coast[index]])
@@ -291,7 +291,7 @@ func _snapshot(payload: PackedByteArray) -> void:
 			var palm: Dictionary = island.palms[p]
 			var change: Array = update[3][p]
 			palm.hp = change[0]
-			palm.frond = change[1]
+			palm.fronds = change[1]
 			palm.fall = change[2]
 			palm.hit = change[3]
 

@@ -23,7 +23,6 @@ def material(name, color):
 wood = material("Teak", (0.31, 0.13, 0.062))
 wood_light = material("Cut wood", (0.58, 0.31, 0.13))
 leaf = material("Palm", (0.055, 0.30, 0.16))
-leaf_light = material("Palm sun", (0.14, 0.44, 0.19))
 metal = material("Iron", (0.09, 0.14, 0.17))
 canvas = material("Canvas", (0.93, 0.76, 0.49))
 stripe = material("Red paint", (0.52, 0.10, 0.056))
@@ -88,25 +87,18 @@ for ring in range(6):
          0.222 - ring * 0.015, 0.221 - ring * 0.015, wood)
 export("palm_trunk")
 
-for index in range(7):
-    angle = index * math.tau / 7
-    reach = 2.2 + 0.24 * math.sin(index * 2.3)
-    axis = (math.cos(angle), math.sin(angle))
-    side = (-axis[1], axis[0])
-    vertices = []
-    for distance, width, height in [(0, 0.025, 0), (0.26, 0.24, 0.39), (0.56, 0.35, 0.40),
-                                    (0.82, 0.22, 0.13), (1, 0.02, -0.32)]:
-        for offset in [-width, 0, width]:
-            vertices.append((0.43 + axis[0] * distance * reach + side[0] * offset,
-                             0.08 + axis[1] * distance * reach + side[1] * offset,
-                             3.43 + height + (0.065 if offset == 0 else 0)))
-    faces = []
-    for step in range(4):
-        for side_index in range(2):
-            vertex = step * 3 + side_index
-            face = (vertex, vertex + 3, vertex + 4, vertex + 1)
-            faces.extend([face, tuple(reversed(face))])
-    mesh("Frond", vertices, faces, [leaf_light if index % 2 else leaf])
+vertices = []
+for distance, width, height in [(0, 0.025, 0), (0.26, 0.24, 0.39), (0.56, 0.35, 0.40),
+                                (0.82, 0.22, 0.13), (1, 0.02, -0.32)]:
+    for offset in [-width, 0, width]:
+        vertices.append((2.2 * distance, offset, height + (0.065 if offset == 0 else 0)))
+faces = []
+for step in range(4):
+    for side_index in range(2):
+        vertex = step * 3 + side_index
+        face = (vertex, vertex + 3, vertex + 4, vertex + 1)
+        faces.extend([face, tuple(reversed(face))])
+mesh("Frond", vertices, faces, [leaf])
 export("palm_crown")
 
 for tier, name in enumerate(["rowboat", "sailboat", "cannon_ship"]):

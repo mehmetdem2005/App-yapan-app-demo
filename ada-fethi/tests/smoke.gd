@@ -76,7 +76,7 @@ func _test_crafting() -> void:
 	for i in range(3):
 		game.act(a, "work")
 		game.tick(0.2)
-	_expect(not palm.frond and palm.hp == 0 and game.players[a].stock.log == 4, "Harvest frond separately and fell tree")
+	_expect(palm.fronds > 0 and palm.fronds < (1 << Match.FROND_COUNT) - 1 and palm.hp == 0 and game.players[a].stock.log == 4, "Harvest frond separately and fell tree")
 	game.players[a].p = home.dock
 	game.players[b].p = home.dock
 	game.act(a, "craft", 3)
