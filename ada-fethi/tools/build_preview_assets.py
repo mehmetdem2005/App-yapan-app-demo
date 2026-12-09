@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 1269)
+Total output lines: 108
+
 import bpy
 import math
 import os
@@ -56,21 +59,7 @@ def make_tree():
     bark = material("Bark | warm island pine", (0.23, 0.14, 0.075))
     bark_light = material("Bark | sunlit ridges", (0.36, 0.23, 0.12))
     greens = [material("Pine | " + label, color) for label, color in [
-        ("deep", (0.12, 0.27, 0.17)), ("mid", (0.20, 0.39, 0.23)),
-        ("sun", (0.32, 0.48, 0.27)), ("olive", (0.23, 0.34, 0.18))]]
-    # A wind-shaped Aleppo-pine silhouette: visible crooked trunk, exposed limbs and
-    # irregular flattened clumps instead of a stack of identical cones.
-    trunk_points = [(0, 0, 0), (0.03, 0.58, 0), (-0.06, 1.16, 0.02), (0.02, 1.78, 0.06),
-                    (0.24, 2.32, 0.10), (0.41, 2.80, 0.13)]
-    for i in range(len(trunk_points) - 1):
-        cylinder_between("Trunk segment", trunk_points[i], trunk_points[i+1],
-                         0.19 - i*0.022, 0.17 - i*0.022, bark, 8)
-    branches = [((-0.02, 1.35, 0), (-0.72, 1.88, 0.12)), ((0.00, 1.58, 0.02), (0.78, 2.02, -0.05)),
-                ((0.10, 1.82, 0.05), (-0.62, 2.36, 0.22)), ((0.18, 2.10, 0.08), (0.82, 2.52, 0.02)),
-                ((0.25, 2.34, 0.1), (-0.30, 2.77, 0.18)), ((0.30, 2.48, 0.11), (0.74, 2.88, 0.08))]
-    for i, (a,b) in enumerate(branches):
-        cylinder_between("Low-poly branch", a, b, 0.075, 0.025, bark_light if i%3 == 0 else bark, 6)
-    # Distinct pointed crown masses read as Mediterranean pine from a phone-sized
+        ("deep", (0.12, 0.27,…269 tokens truncated…es read as Mediterranean pine from a phone-sized
     # screen; each is a short hexagonal cone with an offset crown, not round blobs.
     crowns = [((-0.70,2.16,0.15),1.15,0.56,(-0.36,1.0,0.10)),
               ((0.75,2.30,-0.05),1.12,0.55,(0.37,1.0,-0.08)),
@@ -104,115 +93,5 @@ def make_tree():
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SOURCE, "aleppo_pine.blend"))
 
 
-def make_player():
-    clear_scene()
-    mats = {
-        "skin": material("Skin | warm", (0.52,0.32,0.20)), "shirt": material("Shirt | sea sage", (0.24,0.40,0.34)),
-        "shirt_light": material("Shirt | seams", (0.39,0.48,0.36)), "pants": material("Trousers | dark sand", (0.32,0.25,0.17)),
-        "boots": material("Boots | leather", (0.19,0.13,0.09)), "hair": material("Hair | dark brown", (0.12,0.085,0.055)),
-        "pack": material("Pack | ochre canvas", (0.50,0.31,0.13)), "eyes": material("Eyes", (0.08,0.065,0.05))}
-    # Skeleton uses upright Blender Y. Character looks toward +Z; in Godot its forward
-    # direction is rotated by the controller toward -Z.
-    arm_data = bpy.data.armatures.new("SurvivorSkeleton")
-    rig = bpy.data.objects.new("Survivor_Rig", arm_data)
-    bpy.context.collection.objects.link(rig)
-    bpy.context.view_layer.objects.active = rig
-    rig.select_set(True)
-    bpy.ops.object.mode_set(mode='EDIT')
-    bones = {}
-    def bone(name, head, tail, parent=None, connected=False):
-        b = arm_data.edit_bones.new(name); b.head=head; b.tail=tail
-        if parent: b.parent=arm_data.edit_bones[parent]; b.use_connect=connected
-        bones[name]=b
-    bone("root", (0,0.06,0), (0,0.82,0))
-    bone("hips", (0,0.82,0), (0,1.08,0), "root", True)
-    bone("spine", (0,1.08,0), (0,1.43,0), "hips", True)
-    bone("chest", (0,1.43,0), (0,1.61,0), "spine", True)
-    bone("head", (0,1.61,0), (0,1.89,0), "chest", True)
-    for side, sign in (("L", -1), ("R", 1)):
-        bone("thigh."+side, (sign*0.105,0.88,0), (sign*0.12,0.48,0), "hips")
-        bone("shin."+side, (sign*0.12,0.48,0), (sign*0.12,0.12,0), "thigh."+side, True)
-        bone("upper_arm."+side, (sign*0.22,1.54,0), (sign*0.40,1.29,0), "chest")
-        bone("forearm."+side, (sign*0.40,1.29,0), (sign*0.48,1.08,0), "upper_arm."+side, True)
-    bpy.ops.object.mode_set(mode='OBJECT')
-
-    def weighted(obj, bone_name):
-        group = obj.vertex_groups.new(name=bone_name)
-        group.add(list(range(len(obj.data.vertices))), 1.0, 'REPLACE')
-        mod = obj.modifiers.new("Armature", 'ARMATURE'); mod.object=rig
-        obj.parent=rig
-        obj.matrix_parent_inverse=rig.matrix_world.inverted()
-        return obj
-    def part_sphere(name, loc, scale, mat, bone_name, seg=10, rings=6):
-        obj=ellipsoid(name, loc, scale, mat, seg, rings); return weighted(obj,bone_name)
-    def part_capsule(name, a,b, r, mat, bone_name, verts=8):
-        a,b=Vector(a),Vector(b); obj=ellipsoid(name,(a+b)*.5,(r,(b-a).length*.60,r),mat,verts,6)
-        obj.rotation_mode='QUATERNION'; obj.rotation_quaternion=(b-a).to_track_quat('Y','Z')
-        return weighted(obj,bone_name)
-
-    # Compact, readable field clothes with separate articulated pieces.
-    part_sphere("Shirt torso",(0,1.35,0),(0.30,0.35,0.20),mats["shirt"],"spine",10,7)
-    part_sphere("Collar",(0,1.60,0),(0.135,0.075,0.135),mats["shirt_light"],"chest",8,5)
-    part_sphere("Head",(0,1.78,0),(0.18,0.235,0.16),mats["skin"],"head",10,7)
-    part_sphere("Hair cap",(0,1.93,-0.005),(0.184,0.115,0.165),mats["hair"],"head",9,5)
-    for side,sign in (("L",-1),("R",1)):
-        part_sphere("Ear",(sign*.18,1.78,0),(0.045,0.065,0.04),mats["skin"],"head",7,5)
-        part_sphere("Eye",(sign*.071,1.81,0.146),(0.018,0.022,0.012),mats["eyes"],"head",6,4)
-        # Trousers upper/lower pieces overlap at each knee for a clean moving silhouette.
-        part_capsule("Trousers upper",(sign*.105,.87,0),(sign*.12,.49,0),.095,mats["pants"],"thigh."+side)
-        part_capsule("Trousers lower",(sign*.12,.49,0),(sign*.12,.15,0),.073,mats["pants"],"shin."+side)
-        part_capsule("Boot",(sign*.12,.13,0),(sign*.12,.055,.105),.088,mats["boots"],"shin."+side)
-        part_capsule("Sleeve",(sign*.23,1.53,0),(sign*.40,1.29,0),.105,mats["shirt"],"upper_arm."+side)
-        part_capsule("Forearm",(sign*.40,1.29,0),(sign*.48,1.08,0),.064,mats["skin"],"forearm."+side)
-        part_sphere("Hand",(sign*.49,1.055,0),(0.065,0.08,0.06),mats["skin"],"forearm."+side,7,5)
-    part_sphere("Backpack",(0,1.36,-.205),(0.19,0.24,0.12),mats["pack"],"spine",8,5)
-    part_sphere("Pack flap",(0,1.48,-.301),(0.13,0.095,0.025),mats["shirt_light"],"spine",8,4)
-    # Tiny scarf accent makes the neutral test rig read clearly against the foliage.
-    part_sphere("Neck scarf",(0,1.60,0.025),(0.15,0.045,0.15),mats["pack"],"chest",8,4)
-
-    bpy.context.scene.frame_start=1; bpy.context.scene.frame_end=24; bpy.context.scene.render.fps=24
-    pose=rig.pose.bones
-    def make_action(name, frames, keys):
-        action=bpy.data.actions.new(name); rig.animation_data_create(); rig.animation_data.action=action
-        for value_index, frame in enumerate(frames):
-            t=(frame-1)/(frames[-1]-1)
-            for bone_name, axis, values in keys:
-                pb=pose[bone_name]; pb.rotation_mode='XYZ'; pb.rotation_euler[axis]=values[value_index]
-                pb.keyframe_insert(data_path="rotation_euler", index=axis, frame=frame, group=bone_name)
-        for fc in action.fcurves:
-            for kp in fc.keyframe_points:
-                kp.interpolation='BEZIER'
-            fc.modifiers.new('CYCLES')
-        action.use_fake_user=True
-        track=rig.animation_data.nla_tracks.new(); track.name=name
-        strip=track.strips.new(name, 1, action); strip.action_frame_start=frames[0]; strip.action_frame_end=frames[-1]
-        rig.animation_data.action=None
-    # Cyclic clips are exported as named glTF animation tracks.
-    cycle=[1,7,13,19,25]
-    def gait(name, amplitude, bounce):
-        frames=[1,7,13,19,25]
-        keys=[]
-        for side,phase in (("L",0),("R",math.pi)):
-            vals=[amplitude*math.sin(2*math.pi*(i/4)+phase) for i in range(5)]
-            vals[-1]=vals[0]
-            keys.extend([("thigh."+side,0,vals), ("shin."+side,0,[max(0,-v)*0.75 for v in vals])])
-            keys.append(("upper_arm."+side,0,[-v*0.68 for v in vals]))
-            keys.append(("forearm."+side,0,[0.08+max(0,v)*0.22 for v in vals]))
-        keys.append(("spine",0,[0.02*math.sin(i*math.pi/2) for i in range(5)]))
-        make_action(name,frames,keys)
-    gait("Walk",0.42,0.035)
-    gait("Run",0.76,0.065)
-    make_action("Idle",[1,9,17,25],[("spine",0,[0,0.018,0,-0.018]),("head",0,[0,-0.015,0,0.015])])
-    # Keep the test rig's authored Y-up skeleton upright in the Z-up Blender scene;
-    # glTF export converts it to Y-up for Godot.
-    rig.rotation_euler.x = math.radians(90)
-    bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True)
-    bpy.context.view_layer.objects.active=rig
-    bpy.ops.export_scene.gltf(filepath=os.path.join(ASSETS,"test_survivor.glb"),export_format='GLB',
-        export_apply=True, export_animations=True, export_nla_strips=True, export_nla_strips_merged_animation_name='Survivor',
-        export_skins=True, export_morph=False, export_materials='EXPORT', export_yup=True)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SOURCE,"test_survivor.blend"))
-
 
 make_tree()
-make_player()

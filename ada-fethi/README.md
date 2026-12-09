@@ -10,7 +10,7 @@ Harita, kazma, el arabası, gemi kargosu, kaynak toplama ve çevrimiçi eşitlem
 
 Godot 4.7.2 ile bu klasörü içe aktar ve F5 ile çalıştır. Şimdilik açılış, Kırılmış Burun üzerinde oyuncu ve mobil kontrolleri gösteren test sahnesidir. GitHub Actions masaüstü paketleri, Android 64 bit test APK’sı ve oyun içi önizleme görüntüsü üretir. LAN için oda sahibinin ekrandaki IPv4 adresini diğer oyuncuların **Odaya katıl** alanına yaz. Varsayılan bağlantı UDP 24680 kullanır.
 
-Test sahnesinde ekrandaki sol çubuk hareket, **KOŞ** düğmesi hızlanma, sağ tarafı sürüklemek kamera kontrolüdür. Bilgisayarda **WASD** veya yön tuşlarıyla yürü, **Shift** ile koş; sol tıklama fareyi kameraya bağlar. Test oyuncusunda Idle, Walk ve Run animasyon klipleri, orman alanında ise bir `MultiMeshInstance3D` ile çizilen 34 düşük poligonlu Halep çamı bulunur. Oyuncu ve ağaç geçicidir; Blender kaynakları `assets/source/` altında.
+Test sahnesinde ekrandaki sol çubuk hareket, **KOŞ** düğmesi hızlanma, sağ tarafı sürüklemek kamera kontrolüdür. Bilgisayarda **WASD** veya yön tuşlarıyla yürü, **Shift** ile koş; sol tıklama fareyi kameraya bağlar. Test sahnesi, KayKit Adventurers paketindeki Rogue karakterini kullanır: `Idle`, `Walking_A` ve `Running_A` klipleriyle. Model ve lisans bilgisi `assets/third_party/` altındadır. Orman alanındaki 34 düşük poligonlu Halep çamı tek `MultiMeshInstance3D` ile çizilir; ağaç modeli Blender betiğinden üretilir.
 
 | Kontrol | İşlev |
 |---|---|
@@ -28,7 +28,7 @@ Test sahnesinde ekrandaki sol çubuk hareket, **KOŞ** düğmesi hızlanma, sağ
 
 Bayrak doğma noktasında dikilir ve minimap anında sahibini gösterir. Eski takımın hayatta kalan üyeleri bayrağı geri alabilir. Ana adası başka takımın elindeyken ölen oyuncu elenir. Tüm adaları kontrol eden ve diğer takımları eleyen takım kazanır.
 
-Test oyuncusu, yürüme ve koşma dahil Idle/Walk/Run animasyon klipleriyle Blender betiğinden üretiliyor. Test çamı Halep çamı silüetinde; sahnede 34 ağaç MultiMeshInstance3D ile çiziliyor. İki modelin düzenlenebilir Blender kaynakları assets/source/ altında. Asıl karakter modeli geldiğinde geçici oyuncunun yerine takılacak. Kara boyama katmanları ortak arazi shader'ında.
+Test oyuncusu Kay Lousberg’in KayKit Adventurers paketinden alınan CC0 Rogue GLB modelidir; `Idle`, `Walking_A` ve `Running_A` klipleri kullanılır. Test çamı Halep çamı silüetinde; sahnede 34 ağaç MultiMeshInstance3D ile çizilir ve Blender betiğinden üretilir. Karakter modeli oyuncunun asıl modeli geldiğinde değiştirilebilir. Kara boyama katmanları ortak arazi shader'ında.
 
 ## Yerel doğrulama
 

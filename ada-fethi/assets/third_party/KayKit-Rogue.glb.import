@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dhwafculedni8"
-path="res://.godot/imported/test_survivor.glb-3b15a21970316cafb95c3cf47006769e.scn"
+uid="uid://cq7a6jnb5agwn"
+path="res://.godot/imported/KayKit-Rogue.glb-12551c72ab8ee789b1d8f7fb32ef9670.scn"
 
 [deps]
 
-source_file="res://assets/test_survivor.glb"
-dest_files=["res://.godot/imported/test_survivor.glb-3b15a21970316cafb95c3cf47006769e.scn"]
+source_file="res://assets/third_party/KayKit-Rogue.glb"
+dest_files=["res://.godot/imported/KayKit-Rogue.glb-12551c72ab8ee789b1d8f7fb32ef9670.scn"]
 
 [params]
 
