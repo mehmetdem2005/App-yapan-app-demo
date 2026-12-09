@@ -28,7 +28,7 @@ Test sahnesinde ekrandaki sol çubuk hareket, **KOŞ** düğmesi hızlanma, sağ
 
 Bayrak doğma noktasında dikilir ve minimap anında sahibini gösterir. Eski takımın hayatta kalan üyeleri bayrağı geri alabilir. Ana adası başka takımın elindeyken ölen oyuncu elenir. Tüm adaları kontrol eden ve diğer takımları eleyen takım kazanır.
 
-Karakter yer tutucuları Godot içinde oluşturuluyor. Blender betiği palmiye ve gemi GLB dosyalarını yeniden üretiyor. Kara ve su dokuları shader üzerinden çalışıyor.
+Test oyuncusu, yürüme ve koşma dahil Idle/Walk/Run animasyon klipleriyle Blender betiğinden üretiliyor. Test çamı Halep çamı silüetinde; sahnede 34 ağaç MultiMeshInstance3D ile çiziliyor. İki modelin düzenlenebilir Blender kaynakları assets/source/ altında. Asıl karakter modeli geldiğinde geçici oyuncunun yerine takılacak. Kara boyama katmanları ortak arazi shader'ında.
 
 ## Yerel doğrulama
 
