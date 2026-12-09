@@ -74,9 +74,12 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: 'false'
       - name: Export signed Android test APK
         run: |
-          android_sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/.android/sdk}}"
+          android_sdk="$(realpath "$(dirname "$(command -v sdkmanager)")/../../..")"
           sdkmanager --sdk_root="$android_sdk" --install "platform-tools" "build-tools;35.0.1" "platforms;android-35"
           config_dir="$HOME/.config/godot"
           mkdir -p "$config_dir"
