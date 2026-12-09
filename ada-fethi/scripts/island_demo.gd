@@ -1,8 +1,8 @@
 extends Node3D
 
 const PLAYER_SCENE := preload("res://assets/third_party/KayKit-Rogue.glb")
-const TREE_SCENE := preload("res://assets/aleppo_pine.glb")
-const HEIGHT_TEXTURE := preload("res://maps/kirilmis_burun/height.png")
+const TREE_SCENE := preload("res://assets/third_party/Odin-Textured-Pine.glb")
+const TERRAIN_LAYER := 2
 var forest_polygon := PackedVector2Array([
 	Vector2(-89, -9), Vector2(-73, -33), Vector2(-39, -48), Vector2(-16, -39),
 	Vector2(-12, -19), Vector2(-27, -3), Vector2(-62, 0)
@@ -24,31 +24,39 @@ var idle_animation := ""
 var walk_animation := ""
 var run_animation := ""
 var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
-var height_image: Image
 
 
 func _ready() -> void:
-	var island_camera := get_node_or_null("IslandView/Camera") as Camera3D
-	if island_camera != null:
-		island_camera.current = false
+	set_physics_process(false)
+	$Player/CameraPivot/Camera3D.make_current()
 	var ground := _find_mesh(get_node("IslandView/Island"))
-	if ground != null:
-		ground.create_trimesh_collision()
-	height_image = HEIGHT_TEXTURE.get_image()
+	if ground == null:
+		push_error("Ada zemini bulunamadı.")
+		return
+	ground.create_trimesh_collision()
+	for child in ground.get_children():
+		if child is StaticBody3D:
+			child.collision_layer = TERRAIN_LAYER
+			child.collision_mask = 0
+	player.collision_mask |= TERRAIN_LAYER
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var start := Vector2(-58, -28)
+	var spawn := _terrain_surface(start)
+	if spawn.is_empty() or spawn.position.y < 1.0:
+		push_error("Oyuncu için kara üzerinde başlangıç bulunamadı.")
+		return
+	player.position = spawn.position + Vector3.UP * 0.08
+	camera_pivot.rotation.x = camera_pitch
 	_add_player_model()
 	_add_trees()
-	var shape := CapsuleShape3D.new()
-	shape.radius = 0.34
-	shape.height = 1.65
-	$Player/CollisionShape3D.shape = shape
-	var start := Vector2(-58, -28)
-	player.position = Vector3(start.x, _height_at(start) + 0.10, start.y)
 	player.floor_snap_length = 0.35
 	yaw = 0.0
 	player.rotation.y = yaw
 	visual.rotation.y = PI
 	if touch_controls.has_method("initialize"):
 		touch_controls.initialize(self)
+	set_physics_process(true)
 
 
 func _add_player_model() -> void:
@@ -71,10 +79,9 @@ func _add_trees() -> void:
 	var tree_root := TREE_SCENE.instantiate()
 	var tree_mesh := _find_mesh(tree_root)
 	if tree_mesh == null or tree_mesh.mesh == null:
-		push_warning("Prosedürel çam modeli içinde mesh bulunamadı.")
+		push_warning("Çam modelinde mesh bulunamadı.")
 		tree_root.queue_free()
 		return
-	var image := height_image
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = tree_mesh.mesh
@@ -87,20 +94,20 @@ func _add_trees() -> void:
 		var p := Vector2(rng.randf_range(-91.0, -11.0), rng.randf_range(-50.0, 2.0))
 		if not Geometry2D.is_point_in_polygon(p, forest_polygon):
 			continue
-		var h := _height_at(p, image)
-		if h < 1.8 or h > 21.0:
+		var surface := _terrain_surface(p)
+		if surface.is_empty():
 			continue
-		var scale := rng.randf_range(0.82, 1.12)
-		# The Blender-generated tree mesh is Z-up; this basis turns it into Godot Y-up
-		# while keeping all instances in one batched MultiMesh draw.
-		var upright := Basis(Vector3.RIGHT, PI * 0.5)
-		var rotation := Basis(Vector3.UP, rng.randf_range(0, TAU)) * upright
-		transforms.append(Transform3D(rotation.scaled(Vector3.ONE * scale), Vector3(p.x, h, p.y)))
+		var root: Vector3 = surface.position
+		if root.y < 1.8 or root.y > 21.0 or surface.normal.y < 0.72:
+			continue
+		var scale := rng.randf_range(0.74, 1.20)
+		var rotation := Basis(Vector3.UP, rng.randf_range(0, TAU))
+		transforms.append(Transform3D(rotation.scaled(Vector3.ONE * scale), root - Vector3.UP * 0.12))
 	multimesh.instance_count = transforms.size()
 	for i in transforms.size():
 		multimesh.set_instance_transform(i, transforms[i])
 	var forest := MultiMeshInstance3D.new()
-	forest.name = "AleppoPineForest"
+	forest.name = "TexturedPineForest"
 	forest.multimesh = multimesh
 	forest.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	get_node("IslandView").add_child(forest)
@@ -127,19 +134,11 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 	return null
 
 
-func _height_at(p: Vector2, source: Image = null) -> float:
-	var image := source
-	if image == null:
-		image = height_image
-	if image == null:
-		return 0.0
-	var x := clampi(roundi(p.x + 138.0), 0, image.get_width() - 1)
-	var z := clampi(roundi(p.y + 103.0), 0, image.get_height() - 1)
-	return image.get_pixel(x, z).r * 41.0 - 9.0
-
-
-func _process(delta: float) -> void:
-	camera_pivot.global_position = camera_pivot.global_position.lerp(player.global_position + Vector3.UP * 1.55, minf(delta * 9.0, 1.0))
+func _terrain_surface(p: Vector2) -> Dictionary:
+	var ray := PhysicsRayQueryParameters3D.create(
+		Vector3(p.x, 60.0, p.y), Vector3(p.x, -20.0, p.y), TERRAIN_LAYER
+	)
+	return get_world_3d().direct_space_state.intersect_ray(ray)
 
 
 func _physics_process(delta: float) -> void:
