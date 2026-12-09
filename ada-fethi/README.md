@@ -4,7 +4,7 @@ Dört küçük adalı, 3B hızlı fetih prototipi. Her yeni maçın kıyı çizg
 
 ## Açılış
 
-Godot 4.7.2 ile bu klasörü içe aktar ve F6 yerine F5 ile çalıştır. GitHub Actions masaüstü paketlerinde Godot editörü gerekmez. LAN için oda sahibinin ekrandaki IPv4 adresini diğer oyuncuların **Odaya katıl** alanına yaz. Varsayılan bağlantı UDP 24680 kullanır.
+Godot 4.7.2 ile bu klasörü içe aktar ve F6 yerine F5 ile çalıştır. GitHub Actions masaüstü paketleri ve Android 64 bit test APK’sı üretir. LAN için oda sahibinin ekrandaki IPv4 adresini diğer oyuncuların **Odaya katıl** alanına yaz. Varsayılan bağlantı UDP 24680 kullanır.
 
 | Kontrol | İşlev |
 |---|---|

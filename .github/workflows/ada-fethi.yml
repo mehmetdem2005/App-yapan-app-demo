@@ -16,9 +16,9 @@ defaults:
     shell: bash
 
 jobs:
-  desktop-build:
+  game-build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 24
     env:
       GODOT_VERSION: 4.7.2
     steps:
@@ -26,7 +26,7 @@ jobs:
       - name: Install Blender and Godot
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y blender xvfb xauth libgl1-mesa-dri
+          sudo apt-get install -y blender python3-numpy xvfb xauth libgl1-mesa-dri
           release="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
           curl --fail --location --retry 4 -o "$RUNNER_TEMP/godot.zip" "$release/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
           unzip -j "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
@@ -36,9 +36,11 @@ jobs:
           templates="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
           mkdir -p "$templates"
           curl --fail --location --retry 4 -o "$RUNNER_TEMP/templates.tpz" "$release/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
-          unzip -j "$RUNNER_TEMP/templates.tpz" 'templates/linux_release.x86_64' 'templates/windows_release_x86_64.exe' -d "$templates"
+          unzip -j "$RUNNER_TEMP/templates.tpz" 'templates/linux_release.x86_64' 'templates/windows_release_x86_64.exe' 'templates/android_debug.apk' -d "$templates"
       - name: Generate low-poly GLB assets
-        run: blender --background --python-exit-code 1 --python ada-fethi/tools/build_assets.py
+        env:
+          PYTHONPATH: /usr/lib/python3/dist-packages
+        run: blender --background --python-use-system-env --python-exit-code 1 --python ada-fethi/tools/build_assets.py
       - name: Import and test
         run: |
           godot --headless --path ada-fethi --import 2>&1 | tee "$RUNNER_TEMP/import.log"
@@ -66,4 +68,31 @@ jobs:
           path: |
             dist/Ada-Fethi-Linux.tar.gz
             dist/Ada-Fethi-Windows.zip
+          if-no-files-found: error
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Export signed Android test APK
+        run: |
+          sdkmanager --install "platform-tools" "build-tools;35.0.1" "platforms;android-35"
+          config_dir="$HOME/.config/godot"
+          mkdir -p "$config_dir"
+          cat > "$config_dir/editor_settings-4.7.tres" <<SETTINGS
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          SETTINGS
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$RUNNER_TEMP/ada-fethi-debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          keytool -genkeypair -noprompt -keystore "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug"
+          godot --headless --path ada-fethi --export-debug Android "$GITHUB_WORKSPACE/dist/Ada-Fethi-Android.apk"
+          "$ANDROID_HOME/build-tools/35.0.1/apksigner" verify dist/Ada-Fethi-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ada-Fethi-Android
+          path: dist/Ada-Fethi-Android.apk
           if-no-files-found: error
