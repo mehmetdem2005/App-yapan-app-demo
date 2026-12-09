@@ -70,14 +70,22 @@ def make_tree():
                 ((0.25, 2.34, 0.1), (-0.30, 2.77, 0.18)), ((0.30, 2.48, 0.11), (0.74, 2.88, 0.08))]
     for i, (a,b) in enumerate(branches):
         cylinder_between("Low-poly branch", a, b, 0.075, 0.025, bark_light if i%3 == 0 else bark, 6)
-    clumps = [(-0.72,1.95,0.14,(0.70,0.30,0.58)), (0.72,2.08,-0.05,(0.68,0.33,0.57)),
-              (-0.59,2.40,0.23,(0.72,0.31,0.56)), (0.80,2.55,0.03,(0.66,0.34,0.58)),
-              (-0.30,2.80,0.20,(0.69,0.34,0.58)), (0.65,2.90,0.10,(0.65,0.33,0.60)),
-              (0.16,3.05,0.13,(0.77,0.38,0.68)), (-0.05,2.15,-0.30,(0.65,0.30,0.56)),
-              (0.28,2.43,0.38,(0.64,0.31,0.56)), (-0.15,2.63,-0.24,(0.63,0.30,0.52))]
-    for i, (x,y,z,scale) in enumerate(clumps):
-        obj = ellipsoid("Pine needle clump", (x,y,z), scale, greens[[1,0,2,1,3,2,2,0,1,3][i]], 8, 5)
-        obj.rotation_euler[2] = i * 0.63
+    # Distinct pointed crown masses read as Mediterranean pine from a phone-sized
+    # screen; each is a short hexagonal cone with an offset crown, not round blobs.
+    crowns = [((-0.70,2.16,0.15),1.15,0.56,(-0.36,1.0,0.10)),
+              ((0.75,2.30,-0.05),1.12,0.55,(0.37,1.0,-0.08)),
+              ((-0.55,2.55,0.24),1.05,0.53,(-0.25,1.0,0.18)),
+              ((0.70,2.72,0.08),1.03,0.51,(0.28,1.0,0.05)),
+              ((-0.16,2.88,-0.18),0.96,0.52,(-0.06,1.0,-0.12)),
+              ((0.26,3.17,0.12),0.78,0.43,(0.08,1.0,0.04)),
+              ((-0.02,3.47,0.05),0.72,0.38,(0.0,1.0,0.0))]
+    for i, (center,height,radius,direction) in enumerate(crowns):
+        bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=radius, radius2=0.045,
+                                       depth=height, location=center)
+        obj=bpy.context.object; obj.name="Aleppo pine needle crown"
+        obj.data.materials.append(greens[[1,0,2,1,3,2,2][i]])
+        obj.rotation_mode='QUATERNION'
+        obj.rotation_quaternion=Vector(direction).to_track_quat('Z','Y')
     # Join the tree into one mesh so the demo uses one draw call per tree type.
     bpy.ops.object.select_all(action='DESELECT')
     for obj in bpy.context.scene.objects:
