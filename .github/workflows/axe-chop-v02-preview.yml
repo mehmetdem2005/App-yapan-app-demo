@@ -1,0 +1,89 @@
+name: Ada Fethi Axe Chop v02 Preview
+
+on:
+  push:
+    branches:
+      - preview/axe-chop-v02
+    paths:
+      - 'ada-fethi/tools/axe_chop_build_v02.py'
+      - '.github/workflows/axe-chop-v02-preview.yml'
+      - 'ada-fethi/assets/characters/erkek_baslangic/erkek_baslangic.glb'
+
+permissions:
+  contents: read
+
+jobs:
+  blender-v02-key-pose-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: preview/axe-chop-v02
+      - name: Install Blender and rendering dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y blender python3-numpy python3-pil libegl1 libgl1-mesa-dri xvfb xauth
+          blender --version
+      - name: Build v02 action and render 11 key poses in both views
+        run: |
+          mkdir -p dist/axe-v02-preview
+          xvfb-run -a env AXE_PREVIEW_ONLY=1 LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python ada-fethi/tools/axe_chop_build_v02.py 2>&1 | tee dist/axe-v02-preview/blender-v02.log
+          test -s dist/axe-qa/axe-chop-v02/Ada_Fethi_Axe_Chop_v02.blend
+          test -s dist/axe-qa/axe-chop-v02/Ada_Fethi_Axe_Chop_v02.glb
+          test -s dist/axe-qa/axe-chop-v02/axe_chop_report.json
+          test "$(find dist/axe-qa/axe-chop-v02/third_frames -name '*.png' | wc -l)" -eq 11
+          test "$(find dist/axe-qa/axe-chop-v02/first_frames -name '*.png' | wc -l)" -eq 11
+      - name: Build synchronized key-pose contact sheets
+        run: |
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          from pathlib import Path
+          root=Path("dist/axe-qa/axe-chop-v02")
+          frames=[1,6,14,18,22,26,29,31,32,35,42,50,56,60]
+          for view, folder in (("third-person-side","third_frames"),("first-person-head-tracked","first_frames")):
+              files=[root/folder/f"frame_{f:04d}.png" for f in frames]
+              files=[p for p in files if p.exists()]
+              tiles=[]
+              for p in files:
+                  im=Image.open(p).convert("RGB")
+                  im.thumbnail((360,300))
+                  tile=Image.new("RGB",(380,350),(245,245,245))
+                  tile.paste(im,((380-im.width)//2,8))
+                  ImageDraw.Draw(tile).text((8,324),p.stem,fill="black")
+                  tiles.append(tile)
+              cols=3
+              rows=(len(tiles)+cols-1)//cols
+              sheet=Image.new("RGB",(cols*380,rows*350),(210,214,218))
+              for i,t in enumerate(tiles):
+                  sheet.paste(t,((i%cols)*380,(i//cols)*350))
+              sheet.save(root/f"contact-sheet-{view}.jpg",quality=92)
+          PY
+      - name: Validate IK target-to-palm reach measurements
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("dist/axe-qa/axe-chop-v02/axe_chop_report.json")
+          d=json.loads(p.read_text())
+          diag=d["ik_diagnostics"]
+          bad=[]
+          for row in diag:
+              for side,v in row["hands"].items():
+                  err=min(v["target_to_head"],v["target_to_tail"])
+                  if not v["constraint_valid"] or err > 0.12:
+                      bad.append((row["frame"],side,err,v["constraint_valid"]))
+          print("IK_BAD=",bad)
+          # Keep the measurements visible even when Blender's constraint system
+          # reports a small rest-pose offset; flag rather than silently accept.
+          if bad:
+              print("IK needs further visual correction; preview is not approved.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ada-Fethi-Axe-Chop-v02-KeyPose-Preview
+          path: |
+            dist/axe-qa/axe-chop-v02/
+            dist/axe-v02-preview/
+          if-no-files-found: error
+          retention-days: 30
