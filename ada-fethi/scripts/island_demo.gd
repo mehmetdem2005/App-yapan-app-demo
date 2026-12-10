@@ -1,8 +1,11 @@
 extends Node3D
 
 const PLAYER_SCENE := preload("res://assets/third_party/KayKit-Rogue.glb")
-const TREE_SCENE := preload("res://assets/third_party/Photo-Conifer.glb")
+const Pine := preload("res://assets/karacam/devrilebilir_cam.gd")
+const PineForest := preload("res://scripts/pine_forest.gd")
 const TERRAIN_LAYER := 2
+const TREE_REACH := 3.3
+const TREE_DAMAGE := 25.0
 const START := Vector2(-58, -28)
 var forest_polygon := PackedVector2Array([
 	Vector2(-89, -9), Vector2(-73, -33), Vector2(-39, -48), Vector2(-16, -39),
@@ -14,6 +17,7 @@ var forest_polygon := PackedVector2Array([
 @export var acceleration := 15.0
 @onready var player: CharacterBody3D = $Player
 @onready var camera_pivot: Node3D = $Player/CameraPivot
+@onready var camera: Camera3D = $Player/CameraPivot/Camera3D
 @onready var visual: Node3D = $Player/Visual
 @onready var touch_controls: Control = $Hud/TouchControls
 
@@ -24,12 +28,13 @@ var active_animation := ""
 var idle_animation := ""
 var walk_animation := ""
 var run_animation := ""
+var _tree_hit_requested := false
 var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 
 
 func _ready() -> void:
 	set_physics_process(false)
-	$Player/CameraPivot/Camera3D.make_current()
+	camera.make_current()
 	var ground := _find_mesh(get_node("IslandView/Island"))
 	if ground == null:
 		push_error("Ada zemini bulunamadı.")
@@ -43,7 +48,7 @@ func _ready() -> void:
 	capsule.radius = 0.34
 	capsule.height = 1.65
 	$Player/CollisionShape3D.shape = capsule
-	player.collision_mask |= TERRAIN_LAYER
+	player.collision_mask |= TERRAIN_LAYER | Pine.COLLISION_LAYER
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	var spawn := _terrain_surface(START)
@@ -55,7 +60,6 @@ func _ready() -> void:
 	_add_player_model()
 	_add_trees()
 	player.floor_snap_length = 0.35
-	yaw = 0.0
 	player.rotation.y = yaw
 	visual.rotation.y = PI
 	if touch_controls.has_method("initialize"):
@@ -80,15 +84,6 @@ func _add_player_model() -> void:
 
 
 func _add_trees() -> void:
-	var tree_root := TREE_SCENE.instantiate()
-	var tree_mesh := _find_mesh(tree_root)
-	if tree_mesh == null or tree_mesh.mesh == null:
-		push_warning("Çam modelinde mesh bulunamadı.")
-		tree_root.queue_free()
-		return
-	var multimesh := MultiMesh.new()
-	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.mesh = tree_mesh.mesh
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 191827
 	var transforms: Array[Transform3D] = []
@@ -104,18 +99,39 @@ func _add_trees() -> void:
 		var root: Vector3 = surface.position
 		if root.y < 1.8 or root.y > 21.0 or surface.normal.y < 0.72:
 			continue
-		var scale := rng.randf_range(0.76, 1.26)
+		if transforms.any(func(tree: Transform3D) -> bool: return tree.origin.distance_squared_to(root) < 13.0):
+			continue
+		var scale := rng.randf_range(0.74, 1.01)
 		var rotation := Basis(Vector3.UP, rng.randf_range(0, TAU))
-		transforms.append(Transform3D(rotation.scaled(Vector3.ONE * scale), root - Vector3.UP * 0.12))
-	multimesh.instance_count = transforms.size()
-	for i in transforms.size():
-		multimesh.set_instance_transform(i, transforms[i])
-	var forest := MultiMeshInstance3D.new()
-	forest.name = "TexturedPineForest"
-	forest.multimesh = multimesh
-	forest.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		transforms.append(Transform3D(rotation.scaled(Vector3.ONE * scale), root - Vector3.UP * 0.04))
+	var nearest := INF
+	for placement in transforms:
+		var direction := Vector2(placement.origin.x, placement.origin.z) - START
+		if direction.length_squared() < nearest:
+			nearest = direction.length_squared()
+			yaw = atan2(-direction.x, -direction.y)
+
+	var forest := PineForest.new()
+	forest.name = "PineForest"
 	get_node("IslandView").add_child(forest)
-	tree_root.queue_free()
+	forest.initialize(transforms, player, camera)
+
+
+func request_tree_hit() -> void:
+	_tree_hit_requested = true
+
+
+func _aimed_tree() -> Pine:
+	var from := camera.global_position
+	var reach := from.distance_to(player.global_position) + TREE_REACH
+	var query := PhysicsRayQueryParameters3D.create(
+		from, from - camera.global_basis.z * reach, TERRAIN_LAYER | Pine.COLLISION_LAYER
+	)
+	var result := get_world_3d().direct_space_state.intersect_ray(query)
+	if result.is_empty() or (player.global_position + Vector3.UP).distance_squared_to(result.position) > TREE_REACH * TREE_REACH:
+		return null
+	var tree := result.collider.owner as Pine
+	return tree if tree != null and tree.state == Pine.State.STANDING else null
 
 
 func _find_mesh(node: Node) -> MeshInstance3D:
@@ -169,6 +185,13 @@ func _physics_process(delta: float) -> void:
 	else:
 		player.velocity.y = -0.1
 	player.move_and_slide()
+	var tree := _aimed_tree()
+	if _tree_hit_requested:
+		_tree_hit_requested = false
+		if tree != null:
+			tree.hit(TREE_DAMAGE, player.global_position)
+	touch_controls.show_tree_health(ceili(tree.health) if tree != null else 0,
+		ceili(tree.max_health) if tree != null else 0)
 	var speed := Vector2(player.velocity.x, player.velocity.z).length()
 	_set_animation(run_animation if speed > walk_speed + 0.6 else walk_animation if speed > 0.25 else idle_animation)
 	if speed > 0.25:
@@ -203,5 +226,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventKey and event.keycode == KEY_ESCAPE and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventKey and event.keycode == KEY_SPACE and event.pressed and not event.echo:
+		request_tree_hit()
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		apply_camera_drag(event.relative)

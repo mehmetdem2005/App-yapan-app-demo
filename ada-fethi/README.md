@@ -10,7 +10,7 @@ Harita, kazma, el arabası, gemi kargosu, kaynak toplama ve çevrimiçi eşitlem
 
 Godot 4.7.2 ile bu klasörü içe aktar ve F5 ile çalıştır. Şimdilik açılış, Kırılmış Burun üzerinde oyuncu ve mobil kontrolleri gösteren test sahnesidir. GitHub Actions masaüstü paketleri, Android 64 bit test APK’sı ve oyun içi önizleme görüntüsü üretir. LAN için oda sahibinin ekrandaki IPv4 adresini diğer oyuncuların **Odaya katıl** alanına yaz. Varsayılan bağlantı UDP 24680 kullanır.
 
-Test sahnesinde ekrandaki sol çubuk hareket, **KOŞ** düğmesi hızlanma, sağ tarafı sürüklemek kamera kontrolüdür. Bilgisayarda **WASD** veya yön tuşlarıyla yürü, **Shift** ile koş; sol tıklama fareyi kameraya bağlar. Test sahnesi, KayKit Adventurers paketindeki Rogue karakterini kullanır: `Idle`, `Walking_A` ve `Running_A` klipleriyle. Model ve lisans bilgisi `assets/third_party/` altındadır. Ormandaki dokulu çamlar tek `MultiMeshInstance3D` ile çizilir ve arazi çarpışma yüzeyine yerleştirilir.
+Test sahnesinde ekrandaki sol çubuk hareket, **KOŞ** düğmesi hızlanma, sağ tarafı sürüklemek kamera kontrolüdür. Bilgisayarda **WASD** veya yön tuşlarıyla yürü, **Shift** ile koş. Sol tıklama fareyi kameraya bağlar. Karaçama yaklaş ve nişanı gövdeye getir. **Space** veya **VUR** ile dört vuruşta ağacı devir. Uzak çamlar mesafeye göre sadeleşir ve toplu çizilir. Devirdiğin ağaç ile kütüğü sahnede kalır.
 
 | Kontrol | İşlev |
 |---|---|
@@ -28,7 +28,9 @@ Test sahnesinde ekrandaki sol çubuk hareket, **KOŞ** düğmesi hızlanma, sağ
 
 Bayrak doğma noktasında dikilir ve minimap anında sahibini gösterir. Eski takımın hayatta kalan üyeleri bayrağı geri alabilir. Ana adası başka takımın elindeyken ölen oyuncu elenir. Tüm adaları kontrol eden ve diğer takımları eleyen takım kazanır.
 
-Test oyuncusu Kay Lousberg’in KayKit Adventurers paketinden alınan CC0 Rogue GLB modelidir; `Idle`, `Walking_A` ve `Running_A` klipleri kullanılır. Orman modelinin dalları rubberduck’ın CC0 fotoğraf dokusundan alınmıştır; model 3B gövde ve alfa kesimli dalları tek materyalde birleştirir. Karakter modeli oyuncunun asıl modeli geldiğinde değiştirilebilir. Kara boyama katmanları ortak arazi shader'ında.
+Test oyuncusu Kay Lousberg’in KayKit Adventurers paketinden alınan CC0 Rogue GLB modelidir ve `Idle`, `Walking_A` ve `Running_A` kliplerini kullanır. Lisans bilgisi `assets/third_party/` altındadır. Kara boyama katmanları ortak arazi shader'ında.
+
+Devrilebilir karaçamın Blender kaynağı `assets/source/devrilebilir_karacam.blend` dosyasındadır. **Scripting → Run Script** ile aracı aç. 3B görünümde **N → Ada Fethi** panelinden seed'i değiştirip ağacı yeniden üretebilirsin. Dışa aktarılan model `assets/karacam/karacam.glb` yolunda kullanılır. Kabuk dokusu Dimitrios Savva'nın CC0 taramasıdır. [Pine Bark · Poly Haven](https://polyhaven.com/a/pine_bark)
 
 ## Yerel doğrulama
 

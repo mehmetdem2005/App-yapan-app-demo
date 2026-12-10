@@ -1,0 +1,23 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://assets/karacam/devrilebilir_cam.gd" id="1_tree"]
+
+[node name="DevrilebilirCam" type="Node3D"]
+script = ExtResource("1_tree")
+
+[node name="StumpBody" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StumpBody"]
+
+[node name="FallPivot" type="Node3D" parent="."]
+
+[node name="TrunkBody" type="StaticBody3D" parent="FallPivot"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Standing" type="CollisionShape3D" parent="FallPivot/TrunkBody"]
+
+[node name="Fallen" type="CollisionShape3D" parent="FallPivot/TrunkBody"]
+disabled = true

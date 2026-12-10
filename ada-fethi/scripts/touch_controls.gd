@@ -11,6 +11,9 @@ var run_touch := -1
 var joy_center := Vector2.ZERO
 var joy_knob := Vector2.ZERO
 var run_center := Vector2.ZERO
+var hit_center := Vector2.ZERO
+var tree_health := 0
+var tree_max_health := 0
 var _show_hint := true
 
 
@@ -31,12 +34,21 @@ func _draw() -> void:
 	if joy_touch == -1:
 		joy_knob = joy_center
 	run_center = Vector2(size.x - 108, size.y - 126)
+	hit_center = run_center - Vector2(0, 108)
 	if _show_hint:
 		_draw_pill(Vector2(20, 18), Vector2(274, 52), Color(0.055,0.09,0.075,0.83))
-		draw_string(ThemeDB.fallback_font, Vector2(36, 39), "ADA TESTİ  •  WASD / SHIFT", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.94,0.91,0.78))
+		draw_string(ThemeDB.fallback_font, Vector2(36, 39), "WASD / SHIFT  •  SPACE: VUR", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.94,0.91,0.78))
 		draw_string(ThemeDB.fallback_font, Vector2(36, 58), "Sağ tarafı sürükle: kamerayı çevir", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.75,0.81,0.72))
 	_draw_joystick(joy_center, joy_knob, joy_touch >= 0)
-	_draw_run_button(run_center, sprint_pressed)
+	_draw_action_button(run_center, "KOŞ", sprint_pressed)
+	_draw_action_button(hit_center, "VUR", tree_health > 0)
+	var aim := size * 0.5
+	draw_circle(aim, 3.5, Color(0.15, 0.18, 0.13, 0.84))
+	draw_circle(aim, 2.0, Color(0.95, 0.93, 0.80, 0.90))
+	if tree_health > 0:
+		_draw_pill(aim + Vector2(-66, 13), Vector2(132, 25), Color(0.055, 0.09, 0.075, 0.83))
+		draw_string(ThemeDB.fallback_font, aim + Vector2(-66, 30), "Karaçam %d / %d" % [tree_health, tree_max_health],
+			HORIZONTAL_ALIGNMENT_CENTER, 132, 13, Color(0.96, 0.94, 0.82))
 	if OS.has_feature("mobile"):
 		draw_string(ThemeDB.fallback_font, Vector2(size.x - 34, 36), "CAMERA", HORIZONTAL_ALIGNMENT_RIGHT, -1, 11, Color(0.9,0.91,0.81,0.7))
 
@@ -49,11 +61,18 @@ func _draw_joystick(center: Vector2, knob: Vector2, active: bool) -> void:
 	draw_string(ThemeDB.fallback_font, center + Vector2(-21, 93), "HAREKET", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.94,0.92,0.8,0.85))
 
 
-func _draw_run_button(center: Vector2, active: bool) -> void:
+func _draw_action_button(center: Vector2, label: String, active: bool) -> void:
 	draw_circle(center, 48, Color(0.05,0.07,0.06,0.35))
 	draw_arc(center, 46, 0, TAU, 56, Color(0.91,0.87,0.75,0.62), 2.2, true)
 	draw_circle(center, 34, Color(0.72,0.49,0.26,0.86 if active else 0.62))
-	draw_string(ThemeDB.fallback_font, center + Vector2(-18, 5), "KOŞ", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1,0.96,0.85))
+	draw_string(ThemeDB.fallback_font, center + Vector2(-34, 5), label, HORIZONTAL_ALIGNMENT_CENTER, 68, 14, Color(1,0.96,0.85))
+
+
+func show_tree_health(health: int, max_health: int) -> void:
+	if tree_health != health or tree_max_health != max_health:
+		tree_health = health
+		tree_max_health = max_health
+		queue_redraw()
 
 
 func _draw_pill(position: Vector2, size: Vector2, color: Color) -> void:
@@ -66,7 +85,11 @@ func _input(event: InputEvent) -> void:
 	var size := get_viewport_rect().size
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			if event.position.distance_to(run_center) < 57:
+			if event.position.distance_to(hit_center) < 51:
+				if demo != null:
+					demo.request_tree_hit()
+				get_viewport().set_input_as_handled()
+			elif event.position.distance_to(run_center) < 57:
 				run_touch = event.index
 				sprint_pressed = true
 			elif event.position.x < size.x * 0.43 and event.position.y > size.y * 0.52 and joy_touch == -1:
