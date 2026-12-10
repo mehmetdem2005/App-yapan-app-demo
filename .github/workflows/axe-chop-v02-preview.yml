@@ -25,22 +25,22 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y blender python3-numpy python3-pil libegl1 libgl1-mesa-dri xvfb xauth
           blender --version
-      - name: Build v02 action and render 14 key poses in both views
+      - name: Build v02 action and render six critical key poses in both views
         run: |
           mkdir -p dist/axe-v02-preview
           xvfb-run -a env AXE_PREVIEW_ONLY=1 LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python ada-fethi/tools/axe_chop_build_v02.py 2>&1 | tee dist/axe-v02-preview/blender-v02.log
           test -s dist/axe-qa/axe-chop-v02/Ada_Fethi_Axe_Chop_v02.blend
           test -s dist/axe-qa/axe-chop-v02/Ada_Fethi_Axe_Chop_v02.glb
           test -s dist/axe-qa/axe-chop-v02/axe_chop_report.json
-          test "$(find dist/axe-qa/axe-chop-v02/third_frames -name '*.png' | wc -l)" -eq 14
-          test "$(find dist/axe-qa/axe-chop-v02/first_frames -name '*.png' | wc -l)" -eq 14
+          test "$(find dist/axe-qa/axe-chop-v02/third_frames -name '*.png' | wc -l)" -eq 6
+          test "$(find dist/axe-qa/axe-chop-v02/first_frames -name '*.png' | wc -l)" -eq 6
       - name: Build synchronized key-pose contact sheets
         run: |
           python3 - <<'PY'
           from PIL import Image, ImageDraw
           from pathlib import Path
           root=Path("dist/axe-qa/axe-chop-v02")
-          frames=[1,6,14,18,22,26,29,31,32,35,42,50,56,60]
+          frames=[1,18,26,31,35,60]
           for view, folder in (("third-person-side","third_frames"),("first-person-head-tracked","first_frames")):
               files=[root/folder/f"frame_{f:04d}.png" for f in frames]
               files=[p for p in files if p.exists()]
