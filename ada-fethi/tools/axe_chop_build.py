@@ -533,8 +533,10 @@ bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "Ada_Fethi_Axe_Chop_v01.glb
                           export_format="GLB", use_selection=True, export_animations=True,
                           export_skins=True)
 
-# Render all 60 frames from both cameras. The workflow encodes them to MP4.
-for frame in range(1, END_FRAME+1):
+# Fast review mode renders only key poses from both cameras. Full mode renders all 60 frames.
+preview_only = os.environ.get("AXE_PREVIEW_ONLY", "0") == "1"
+render_frames = SAMPLE_FRAMES if preview_only else range(1, END_FRAME+1)
+for frame in render_frames:
     scene.frame_set(frame)
     bpy.context.view_layer.update()
     scene.camera = third_camera
@@ -552,6 +554,8 @@ report = {
     "fps": FPS,
     "frame_start": 1,
     "frame_end": END_FRAME,
+    "preview_only": preview_only,
+    "rendered_frames": render_frames,
     "duration_seconds": END_FRAME/FPS,
     "main_mesh_vertices": len(body.data.vertices),
     "body_bone_count": len(arm.data.bones),
