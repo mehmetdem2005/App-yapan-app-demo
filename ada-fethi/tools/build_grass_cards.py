@@ -59,7 +59,7 @@ def largest_tuft_bbox(alpha: Image.Image) -> tuple[int, int, int, int] | None:
     # Orthographic source renders can show several tufts across one ground strip.
     # Dilate the mask slightly so detached blade tips remain attached to their tuft,
     # then keep the largest individual cluster rather than baking the whole strip.
-    mask = alpha.filter(ImageFilter.MaxFilter(9))
+    mask = alpha
     width, height = mask.size
     pixels = mask.load()
     visited = bytearray(width * height)
@@ -114,8 +114,8 @@ def fit_card(source: Image.Image, dry: bool, flip: bool, angle: float, output: P
     image = image.crop(bbox)
     if flip:
         image = ImageOps.mirror(image)
+    rgb = Image.merge("RGB", image.split()[:3])
     if dry:
-        rgb = Image.merge("RGB", image.split()[:3])
         hsv = rgb.convert("HSV")
         h, s, v = hsv.split()
         h = h.point(lambda p: (p + 18) % 256)
@@ -123,7 +123,11 @@ def fit_card(source: Image.Image, dry: bool, flip: bool, angle: float, output: P
         v = v.point(lambda p: min(255, int(p * 0.92 + 7)))
         rgb = Image.merge("HSV", (h, s, v)).convert("RGB")
         rgb = ImageEnhance.Color(rgb).enhance(0.88)
-        image = Image.merge("RGBA", (*rgb.split(), image.getchannel("A")))
+        rgb = ImageEnhance.Brightness(rgb).enhance(1.16)
+    else:
+        rgb = ImageEnhance.Brightness(rgb).enhance(1.18)
+        rgb = ImageEnhance.Color(rgb).enhance(1.08)
+    image = Image.merge("RGBA", (*rgb.split(), image.getchannel("A")))
     if angle:
         image = image.rotate(angle, resample=Image.Resampling.BICUBIC, expand=True)
     # Keep the complete tuft visible with transparent breathing room for alpha mipmaps.
