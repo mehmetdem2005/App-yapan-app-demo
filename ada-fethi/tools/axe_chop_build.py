@@ -171,7 +171,7 @@ def add_world_and_tree(scene):
 
     # Small visible wood scar on the player-facing (-Y) side of the trunk.
     bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=1,
-                                         location=(tree_x, tree_y + 0.176, 1.63))
+                                         location=(tree_x, tree_y + 0.176, 1.42))
     scar = bpy.context.object
     scar.name = "Tree_Chop_Scar"
     scar.scale = (0.14, 0.012, 0.09)
@@ -180,7 +180,7 @@ def add_world_and_tree(scene):
         p.use_smooth = True
 
     bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=1,
-                                         location=(tree_x, tree_y + 0.163, 1.63))
+                                         location=(tree_x, tree_y + 0.163, 1.42))
     inner = bpy.context.object
     inner.name = "Tree_Chop_Inner_Mark"
     inner.scale = (0.085, 0.009, 0.045)
@@ -207,9 +207,9 @@ def add_lighting_and_cameras(scene):
         scene.collection.objects.link(ob)
         ob.location = loc
         ob.rotation_euler = (Vector((0, -0.55, 1.1)) - ob.location).to_track_quat("-Z","Y").to_euler()
-    area("Key_Light", (3.0, 2.2, 4.0), 1700, 3.0)
-    area("Fill_Light", (-3.2, -1.2, 2.8), 1100, 3.4)
-    area("Rim_Light", (0.4, 2.0, 3.6), 1800, 2.4)
+    area("Key_Light", (3.0, 2.2, 4.0), 520, 3.0)
+    area("Fill_Light", (-3.2, -1.2, 2.8), 300, 3.4)
+    area("Rim_Light", (0.4, 2.0, 3.6), 480, 2.4)
 
     cam_data = bpy.data.cameras.new("Axe_Chop_Third_Person_Camera")
     third = bpy.data.objects.new("Axe_Chop_Third_Person_Camera", cam_data)
@@ -223,12 +223,12 @@ def add_lighting_and_cameras(scene):
     first = bpy.data.objects.new("Axe_Chop_First_Person_Camera", fp_data)
     scene.collection.objects.link(first)
     first.data.type = "PERSP"
-    first.data.lens = 34
+    first.data.lens = 22
     first.data.clip_start = 0.015
     first.data.clip_end = 100.0
     # The model faces local/world -Y. This point is ahead of the face, not inside the skull.
-    first.location = (0.0, -0.235, 1.60)
-    first.rotation_euler = Vector((0.0, -2.0, 1.47)).__sub__(first.location).to_track_quat("-Z","Y").to_euler()
+    first.location = (0.02, -0.08, 1.59)
+    first.rotation_euler = Vector((0.12, -2.0, 1.30)).__sub__(first.location).to_track_quat("-Z","Y").to_euler()
     return third, first
 
 def pose_key(pb, frame, euler):
@@ -352,8 +352,8 @@ right_grip = make_empty("IK_Target_RightHand", (0,0,-0.12), parent=root, display
 left_grip = make_empty("IK_Target_LeftHand", (0,0,0.12), parent=root, display="SPHERE")
 
 # Pole targets keep the elbows outside the ribs and the knees facing forward.
-left_arm_pole = make_empty("IK_Pole_LeftElbow", (0.48, 0.12, 1.28), display="SPHERE")
-right_arm_pole = make_empty("IK_Pole_RightElbow", (-0.48, 0.12, 1.28), display="SPHERE")
+left_arm_pole = make_empty("IK_Pole_LeftElbow", (0.58, 0.05, 1.26), display="SPHERE")
+right_arm_pole = make_empty("IK_Pole_RightElbow", (-0.58, 0.05, 1.26), display="SPHERE")
 
 # Keep both foot ends locked to their original ground contact points.
 bpy.context.view_layer.update()
@@ -362,6 +362,7 @@ foot_poles = {}
 for side in ("Left", "Right"):
     foot_bone = arm.pose.bones[side + "Foot"]
     foot_end = arm.matrix_world @ foot_bone.tail
+    foot_end.x += 0.02 if side == "Left" else -0.02
     foot_targets[side] = make_empty("IK_Target_" + side + "Foot", foot_end, display="CIRCLE")
     knee_bone = arm.pose.bones[side + "Leg"]
     knee_pos = arm.matrix_world @ knee_bone.head
@@ -399,17 +400,17 @@ body_phase = {
 # Natural follow-through: hips and torso lead, arms stay attached to the axe,
 # knees remain soft through fixed-foot IK, and the head tracks the impact zone.
 axe_phase = {
-    1:  ((0.0,-0.34,1.38), math.radians(0)),
-    8:  ((0.0,-0.33,1.40), math.radians(-5)),
-    16: ((0.0,-0.14,1.60), math.radians(-48)),
-    21: ((0.0,-0.11,1.63), math.radians(-55)),
-    27: ((0.0,-0.27,1.51), math.radians(5)),
-    30: ((0.0,-0.39,1.37), math.radians(48)),
-    33: ((0.0,-0.43,1.32), math.radians(70)),
-    36: ((0.0,-0.42,1.31), math.radians(74)),
-    43: ((0.0,-0.22,1.48), math.radians(20)),
-    52: ((0.0,-0.34,1.38), math.radians(0)),
-    60: ((0.0,-0.34,1.38), math.radians(0)),
+    1:  ((0.0,-0.32,1.16), math.radians(0)),
+    8:  ((0.0,-0.32,1.17), math.radians(-5)),
+    16: ((0.0,-0.28,1.30), math.radians(-48)),
+    21: ((0.0,-0.25,1.31), math.radians(-55)),
+    27: ((0.0,-0.31,1.23), math.radians(5)),
+    30: ((0.0,-0.38,1.17), math.radians(48)),
+    33: ((0.0,-0.43,1.15), math.radians(70)),
+    36: ((0.0,-0.42,1.15), math.radians(74)),
+    43: ((0.0,-0.24,1.23), math.radians(20)),
+    52: ((0.0,-0.32,1.16), math.radians(0)),
+    60: ((0.0,-0.32,1.16), math.radians(0)),
 }
 
 # Slight shoulder response; all hand positions are solved by the two actual hand IK targets.
@@ -494,8 +495,8 @@ scene.frame_start = 1
 scene.frame_end = END_FRAME
 
 # Make the first-person camera genuinely forward of the face, not inside the head.
-first_camera.location = (0.02, -0.235, 1.60)
-first_camera.rotation_euler = Vector((0.0, -2.0, 1.46)).__sub__(first_camera.location).to_track_quat("-Z","Y").to_euler()
+first_camera.location = (0.02, -0.08, 1.59)
+first_camera.rotation_euler = Vector((0.12, -2.0, 1.30)).__sub__(first_camera.location).to_track_quat("-Z","Y").to_euler()
 scene.camera = third_camera
 
 # Create an explicit sample-frame report with per-region self-intersection proxy.
