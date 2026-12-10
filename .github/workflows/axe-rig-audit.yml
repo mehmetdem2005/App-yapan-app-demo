@@ -1,0 +1,34 @@
+name: Ada Fethi Axe Rig Audit
+
+on:
+  push:
+    branches: [game/ada-fethi]
+    paths:
+      - 'ada-fethi/assets/characters/**'
+      - 'ada-fethi/tools/axe_rig_audit.py'
+      - '.github/workflows/axe-rig-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  blender-rig-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y blender
+      - name: Inspect rig and render sampled frames
+        run: |
+          blender --background --python-use-system-env --python-exit-code 1 --python ada-fethi/tools/axe_rig_audit.py
+      - name: Upload rig audit and frame renders
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ada-Fethi-Axe-Rig-Audit
+          path: ada-fethi/dist/axe-rig-audit/
+          if-no-files-found: error
+          retention-days: 30
