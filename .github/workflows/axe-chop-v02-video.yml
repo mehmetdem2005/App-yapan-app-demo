@@ -1,0 +1,58 @@
+name: Ada Fethi Axe Chop v02 MP4 Render
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - preview/axe-chop-v02
+    paths:
+      - 'ada-fethi/tools/axe_chop_build_v02.py'
+      - '.github/workflows/axe-chop-v02-video.yml'
+      - 'ada-fethi/assets/characters/erkek_baslangic/erkek_baslangic.glb'
+
+permissions:
+  contents: read
+
+jobs:
+  render-two-camera-videos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: preview/axe-chop-v02
+
+      - name: Install Blender, FFmpeg and rendering dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y blender ffmpeg python3-numpy libegl1 libgl1-mesa-dri xvfb xauth
+          blender --version
+          ffmpeg -version | head -n 2
+
+      - name: Render the complete 60-frame action from both cameras
+        run: |
+          mkdir -p dist/axe-v02-video
+          xvfb-run -a env AXE_PREVIEW_ONLY=0 LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python ada-fethi/tools/axe_chop_build_v02.py 2>&1 | tee dist/axe-v02-video/blender-video-render.log
+          test "$(find dist/axe-qa/axe-chop-v02/third_frames -name '*.png' | wc -l)" -eq 60
+          test "$(find dist/axe-qa/axe-chop-v02/first_frames -name '*.png' | wc -l)" -eq 60
+
+      - name: Encode first-person and third-person MP4 videos
+        run: |
+          ffmpeg -y -framerate 30 -i dist/axe-qa/axe-chop-v02/third_frames/frame_%04d.png -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p -movflags +faststart dist/axe-v02-video/axe-chop-v02-third-person.mp4
+          ffmpeg -y -framerate 30 -i dist/axe-qa/axe-chop-v02/first_frames/frame_%04d.png -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p -movflags +faststart dist/axe-v02-video/axe-chop-v02-first-person.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate,codec_name -of json dist/axe-v02-video/axe-chop-v02-third-person.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate,codec_name -of json dist/axe-v02-video/axe-chop-v02-first-person.mp4
+          test -s dist/axe-v02-video/axe-chop-v02-third-person.mp4
+          test -s dist/axe-v02-video/axe-chop-v02-first-person.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ada-Fethi-Axe-Chop-v02-MP4-Videos
+          path: |
+            dist/axe-v02-video/*.mp4
+            dist/axe-v02-video/*.log
+            dist/axe-qa/axe-chop-v02/Ada_Fethi_Axe_Chop_v02.blend
+            dist/axe-qa/axe-chop-v02/Ada_Fethi_Axe_Chop_v02.glb
+            dist/axe-qa/axe-chop-v02/axe_chop_report.json
+          if-no-files-found: error
+          retention-days: 30
