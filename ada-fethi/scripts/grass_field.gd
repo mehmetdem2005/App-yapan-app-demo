@@ -7,8 +7,8 @@ const CARD_PATHS := [
 	"res://assets/grass/grass_dry_01.png",
 	"res://assets/grass/grass_dry_02.png",
 ]
-const MAX_CLUMPS := 3600
-const MAX_ATTEMPTS := 22000
+const MAX_CLUMPS := 1800
+const MAX_ATTEMPTS := 9000
 const TERRAIN_MASK := 2
 const MIN_SLOPE_Y := 0.78
 const MIN_GRASS_WEIGHT := 0.30
