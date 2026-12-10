@@ -19,5 +19,5 @@
     "grass_dry_01.png",
     "grass_dry_02.png"
   ],
-  "processing": "512x512 transparent alpha cards; source preview pixels preserved, dry variants color-graded only."
+  "processing": "512x512 transparent alpha cards; orthographic source renders from real grass tuft models; dry variants color-graded only."
 }
