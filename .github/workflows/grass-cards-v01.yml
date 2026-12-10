@@ -37,7 +37,14 @@ jobs:
         run: |
           python3 ada-fethi/tools/build_grass_cards.py
           test "$(find ada-fethi/assets/grass -maxdepth 1 -name 'grass_*.png' | wc -l)" -eq 4
-          identify ada-fethi/assets/grass/grass_*.png
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          for path in sorted(Path('ada-fethi/assets/grass').glob('grass_*.png')):
+              image = Image.open(path)
+              assert image.mode == 'RGBA' and image.size == (512, 512), (path, image.mode, image.size)
+              print(path, image.mode, image.size, image.getchannel('A').getbbox())
+          PY
       - name: Import and smoke test Godot project
         run: |
           godot --headless --path ada-fethi --editor --import 2>&1 | tee "$RUNNER_TEMP/import.log"
@@ -49,8 +56,11 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
           mkdir -p dist/grass-preview
-          timeout 60 xvfb-run -a godot --path ada-fethi --audio-driver Dummy --quit-after 90 res://maps/kirilmis_burun/preview.tscn 2>&1 | tee "$RUNNER_TEMP/island-preview.log"
+          timeout 60 xvfb-run -a godot --path ada-fethi --audio-driver Dummy --quit-after 90 2>&1 | tee "$RUNNER_TEMP/island-preview.log"
           if grep -Eq 'SCRIPT ERROR:|SHADER ERROR:|ERROR:' "$RUNNER_TEMP/island-preview.log"; then exit 1; fi
+          timeout 60 xvfb-run -a godot --path ada-fethi --audio-driver Dummy --fixed-fps 30 --write-movie "$RUNNER_TEMP/grass.png" --quit-after 60 2>&1 | tee "$RUNNER_TEMP/grass-render.log"
+          if grep -Eq 'SCRIPT ERROR:|SHADER ERROR:|ERROR:' "$RUNNER_TEMP/grass-render.log"; then exit 1; fi
+          cp "$RUNNER_TEMP/grass00000030.png" dist/grass-preview/in-game-grass.png
           cp ada-fethi/docs/previews/grass-cards-v01.jpg dist/grass-preview/
       - name: Commit generated PNG cards back to the feature branch
         run: |
