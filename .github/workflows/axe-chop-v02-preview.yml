@@ -25,7 +25,7 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y blender python3-numpy python3-pil libegl1 libgl1-mesa-dri xvfb xauth
           blender --version
-      - name: Build v02 action and render 11 key poses in both views
+      - name: Build v02 action and render 14 key poses in both views
         run: |
           mkdir -p dist/axe-v02-preview
           xvfb-run -a env AXE_PREVIEW_ONLY=1 LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python ada-fethi/tools/axe_chop_build_v02.py 2>&1 | tee dist/axe-v02-preview/blender-v02.log
@@ -59,7 +59,7 @@ jobs:
                   sheet.paste(t,((i%cols)*380,(i//cols)*350))
               sheet.save(root/f"contact-sheet-{view}.jpg",quality=92)
           PY
-      - name: Validate IK target-to-palm reach measurements
+      - name: Validate IK wrist-to-grip tail reach measurements
         run: |
           python3 - <<'PY'
           import json
@@ -70,8 +70,8 @@ jobs:
           bad=[]
           for row in diag:
               for side,v in row["hands"].items():
-                  err=min(v["target_to_head"],v["target_to_tail"])
-                  if not v["constraint_valid"] or err > 0.12:
+                  err=v["target_to_tail"]
+                  if not v["constraint_valid"] or err > 0.02:
                       bad.append((row["frame"],side,err,v["constraint_valid"]))
           print("IK_BAD=",bad)
           # Keep the measurements visible even when Blender's constraint system
