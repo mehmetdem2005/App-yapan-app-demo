@@ -33,7 +33,7 @@ jobs:
           test -s dist/axe-qa/axe-chop-v02/Ada_Fethi_Axe_Chop_v02.glb
           test -s dist/axe-qa/axe-chop-v02/axe_chop_report.json
           test "$(find dist/axe-qa/axe-chop-v02/third_frames -name '*.png' | wc -l)" -eq 14
-          test "$(find dist/axe-qa/axe-chop-v02/first_frames -name '*.png' | wc -l)" -eq 11
+          test "$(find dist/axe-qa/axe-chop-v02/first_frames -name '*.png' | wc -l)" -eq 14
       - name: Build synchronized key-pose contact sheets
         run: |
           python3 - <<'PY'
