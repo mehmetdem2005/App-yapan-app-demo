@@ -7,6 +7,7 @@ on:
     paths:
       - 'ada-fethi/tools/axe_chop_inspect.py'
       - 'ada-fethi/tools/axe_chop_action_probe.py'
+      - 'ada-fethi/tools/axe_chop_build.py'
       - '.github/workflows/axe-chop-review.yml'
       - 'ada-fethi/assets/characters/erkek_baslangic/erkek_baslangic.glb'
   workflow_dispatch:
@@ -21,7 +22,7 @@ defaults:
 jobs:
   blender-rig-inspection:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,7 +30,7 @@ jobs:
       - name: Install Blender and rendering dependencies
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y blender python3-numpy python3-pil libegl1 libgl1-mesa-dri xvfb xauth
+          sudo apt-get install -y blender python3-numpy python3-pil ffmpeg libegl1 libgl1-mesa-dri xvfb xauth
           blender --version
       - name: Inspect imported character and render reference views
         run: |
@@ -41,7 +42,7 @@ jobs:
           test -s dist/axe-qa/rear.png
           test -s dist/axe-qa/three_quarter.png
           test -s dist/axe-qa/axe_chop_inspection.blend
-      - name: Probe every current action from first and third person
+      - name: Probe current actions from first and third person
         run: |
           mkdir -p dist/axe-qa/action-probe
           xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python ada-fethi/tools/axe_chop_action_probe.py 2>&1 | tee dist/axe-qa/action-probe/blender-probe.log
@@ -49,34 +50,55 @@ jobs:
           test -s dist/axe-qa/action-probe/axe_chop_action_probe.blend
           test "$(find dist/axe-qa/action-probe -name '*_third.png' | wc -l)" -ge 1
           test "$(find dist/axe-qa/action-probe -name '*_first.png' | wc -l)" -ge 1
-      - name: Build frame contact sheets
+      - name: Build and render the new two-hand axe chop action
+        run: |
+          mkdir -p dist/axe-qa/axe-chop-v01
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python ada-fethi/tools/axe_chop_build.py 2>&1 | tee dist/axe-qa/axe-chop-v01/blender-build.log
+          test -s dist/axe-qa/axe-chop-v01/Ada_Fethi_Axe_Chop_v01.blend
+          test -s dist/axe-qa/axe-chop-v01/Ada_Fethi_Axe_Chop_v01.glb
+          test -s dist/axe-qa/axe-chop-v01/axe_chop_report.json
+          test "$(find dist/axe-qa/axe-chop-v01/third_frames -name '*.png' | wc -l)" -eq 60
+          test "$(find dist/axe-qa/axe-chop-v01/first_frames -name '*.png' | wc -l)" -eq 60
+      - name: Encode synchronized first and third person MP4s
+        run: |
+          ffmpeg -y -hide_banner -loglevel error -framerate 30 -i dist/axe-qa/axe-chop-v01/third_frames/frame_%04d.png -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -movflags +faststart dist/axe-qa/axe-chop-v01/Ada_Fethi_Axe_Chop_ThirdPerson.mp4
+          ffmpeg -y -hide_banner -loglevel error -framerate 30 -i dist/axe-qa/axe-chop-v01/first_frames/frame_%04d.png -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -movflags +faststart dist/axe-qa/axe-chop-v01/Ada_Fethi_Axe_Chop_FirstPerson.mp4
+          test -s dist/axe-qa/axe-chop-v01/Ada_Fethi_Axe_Chop_ThirdPerson.mp4
+          test -s dist/axe-qa/axe-chop-v01/Ada_Fethi_Axe_Chop_FirstPerson.mp4
+      - name: Build action-probe and new-animation contact sheets
         run: |
           python3 - <<'PY'
-          from PIL import Image, ImageOps, ImageDraw
+          from PIL import Image, ImageDraw
           from pathlib import Path
-          root = Path("dist/axe-qa/action-probe")
-          for view in ("third", "first"):
-              files = sorted(root.glob(f"*_{view}.png"))
+          root = Path("dist/axe-qa")
+          def sheet(files, output, tile_w=250, tile_h=270, cols=4):
               if not files:
-                  raise SystemExit(f"No {view} frames")
-              thumbs = []
+                  raise SystemExit(f"No images for {output}")
+              tiles=[]
               for path in files:
-                  im = Image.open(path).convert("RGB")
-                  im.thumbnail((240, 240))
-                  tile = Image.new("RGB", (260, 280), "white")
-                  tile.paste(im, ((260-im.width)//2, 8))
-                  ImageDraw.Draw(tile).text((8, 252), path.stem[:38], fill="black")
-                  thumbs.append(tile)
-              cols = 4
-              rows = (len(thumbs)+cols-1)//cols
-              sheet = Image.new("RGB", (cols*260, rows*280), "#d5d8dc")
-              for i, im in enumerate(thumbs):
-                  sheet.paste(im, ((i%cols)*260, (i//cols)*280))
-              sheet.save(root / f"contact-sheet-{view}.jpg", quality=90)
+                  im=Image.open(path).convert("RGB")
+                  im.thumbnail((tile_w-12,tile_h-36))
+                  tile=Image.new("RGB",(tile_w,tile_h),"white")
+                  tile.paste(im,((tile_w-im.width)//2,6))
+                  ImageDraw.Draw(tile).text((6,tile_h-25),path.stem[:35],fill="black")
+                  tiles.append(tile)
+              rows=(len(tiles)+cols-1)//cols
+              out=Image.new("RGB",(cols*tile_w,rows*tile_h),"#d5d8dc")
+              for i,tile in enumerate(tiles):
+                  out.paste(tile,((i%cols)*tile_w,(i//cols)*tile_h))
+              out.save(output,quality=90)
+          for view in ("third","first"):
+              files=sorted((root/"action-probe").glob(f"*_{view}.png"))
+              sheet(files,root/"action-probe"/f"contact-sheet-{view}.jpg")
+          samples=[1,8,16,21,27,30,33,36,43,52,60]
+          for view in ("third","first"):
+              files=[root/"axe-chop-v01"/f"{view}_frames"/f"frame_{f:04d}.png" for f in samples]
+              files=[p for p in files if p.exists()]
+              sheet(files,root/"axe-chop-v01"/f"contact-sheet-{view}.jpg")
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Ada-Fethi-Axe-Chop-Action-Probe
+          name: Ada-Fethi-Axe-Chop-v01
           path: dist/axe-qa/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
