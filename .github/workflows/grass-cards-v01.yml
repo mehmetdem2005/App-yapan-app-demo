@@ -77,5 +77,6 @@ jobs:
           path: |
             ada-fethi/assets/grass/
             ada-fethi/docs/previews/grass-cards-v01.jpg
+            dist/grass-preview/in-game-grass.png
           if-no-files-found: error
           retention-days: 30
