@@ -17,7 +17,7 @@ os.makedirs(FIRST_DIR, exist_ok=True)
 
 FPS = 30
 END_FRAME = 60
-SAMPLE_FRAMES = [1, 6, 14, 18, 22, 26, 29, 31, 32, 35, 42, 50, 56, 60]
+SAMPLE_FRAMES = [1, 18, 26, 31, 35, 60]
 
 def vec(v):
     return [round(float(x), 6) for x in v]
@@ -522,8 +522,9 @@ for ob in [right_grip, left_grip, left_arm_pole, right_arm_pole]:
 
 # Build stable studio render settings.
 scene.render.engine = "BLENDER_EEVEE"
-scene.render.resolution_x = 960
-scene.render.resolution_y = 540
+preview_render = os.environ.get("AXE_PREVIEW_ONLY", "0") == "1"
+scene.render.resolution_x = 720 if preview_render else 960
+scene.render.resolution_y = 405 if preview_render else 540
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGBA"
