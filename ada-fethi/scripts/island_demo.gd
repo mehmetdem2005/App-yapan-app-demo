@@ -59,6 +59,10 @@ func _ready() -> void:
 	camera_pivot.rotation.x = camera_pitch
 	_add_player_model()
 	_add_trees()
+	var grass_field := preload("res://scripts/grass_field.gd").new()
+	grass_field.name = "GrassField"
+	get_node("IslandView").add_child(grass_field)
+	grass_field.initialize(get_node("IslandView").terrain_paint, get_node("IslandView").paint_bounds, player, camera)
 	player.floor_snap_length = 0.35
 	player.rotation.y = yaw
 	visual.rotation.y = PI
