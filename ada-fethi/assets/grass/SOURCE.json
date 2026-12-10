@@ -1,0 +1,23 @@
+{
+  "license": "CC0 1.0",
+  "sources": [
+    {
+      "asset": "Grass Medium 01",
+      "url": "https://polyhaven.com/a/grass_medium_01",
+      "photography": "Rob Tuytel",
+      "modeling": "Rico Cilliers"
+    },
+    {
+      "asset": "Grass Medium 02",
+      "url": "https://polyhaven.com/a/grass_medium_02",
+      "creator": "Rico Cilliers"
+    }
+  ],
+  "outputs": [
+    "grass_green_01.png",
+    "grass_green_02.png",
+    "grass_dry_01.png",
+    "grass_dry_02.png"
+  ],
+  "processing": "512x512 transparent alpha cards; source preview pixels preserved, dry variants color-graded only."
+}
