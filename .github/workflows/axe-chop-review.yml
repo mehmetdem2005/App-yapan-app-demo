@@ -28,12 +28,12 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y blender python3-numpy
+          sudo apt-get install -y blender python3-numpy libegl1 libgl1-mesa-dri xvfb xauth
           blender --version
       - name: Inspect character rig and render fixed camera views
         run: |
           mkdir -p dist/axe-qa
-          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python ada-fethi/tools/axe_chop_inspect.py 2>&1 | tee dist/axe-qa/blender.log
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python ada-fethi/tools/axe_chop_inspect.py 2>&1 | tee dist/axe-qa/blender.log
           test -s dist/axe-qa/rig_report.json
           test -s dist/axe-qa/front.png
           test -s dist/axe-qa/side.png
