@@ -6,6 +6,7 @@ on:
       - experiment/axe-chop-collision-review
     paths:
       - 'ada-fethi/tools/axe_chop_inspect.py'
+      - 'ada-fethi/tools/axe_chop_action_probe.py'
       - '.github/workflows/axe-chop-review.yml'
       - 'ada-fethi/assets/characters/erkek_baslangic/erkek_baslangic.glb'
   workflow_dispatch:
@@ -20,29 +21,62 @@ defaults:
 jobs:
   blender-rig-inspection:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           ref: experiment/axe-chop-collision-review
-      - name: Install Blender
+      - name: Install Blender and rendering dependencies
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y blender python3-numpy libegl1 libgl1-mesa-dri xvfb xauth
+          sudo apt-get install -y blender python3-numpy python3-pil libegl1 libgl1-mesa-dri xvfb xauth
           blender --version
-      - name: Inspect character rig and render fixed camera views
+      - name: Inspect imported character and render reference views
         run: |
           mkdir -p dist/axe-qa
-          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python ada-fethi/tools/axe_chop_inspect.py 2>&1 | tee dist/axe-qa/blender.log
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python ada-fethi/tools/axe_chop_inspect.py 2>&1 | tee dist/axe-qa/blender-inspect.log
           test -s dist/axe-qa/rig_report.json
           test -s dist/axe-qa/front.png
           test -s dist/axe-qa/side.png
           test -s dist/axe-qa/rear.png
           test -s dist/axe-qa/three_quarter.png
           test -s dist/axe-qa/axe_chop_inspection.blend
+      - name: Probe every current action from first and third person
+        run: |
+          mkdir -p dist/axe-qa/action-probe
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python ada-fethi/tools/axe_chop_action_probe.py 2>&1 | tee dist/axe-qa/action-probe/blender-probe.log
+          test -s dist/axe-qa/action-probe/action_probe_report.json
+          test -s dist/axe-qa/action-probe/axe_chop_action_probe.blend
+          test "$(find dist/axe-qa/action-probe -name '*_third.png' | wc -l)" -ge 1
+          test "$(find dist/axe-qa/action-probe -name '*_first.png' | wc -l)" -ge 1
+      - name: Build frame contact sheets
+        run: |
+          python3 - <<'PY'
+          from PIL import Image, ImageOps, ImageDraw
+          from pathlib import Path
+          root = Path("dist/axe-qa/action-probe")
+          for view in ("third", "first"):
+              files = sorted(root.glob(f"*_{view}.png"))
+              if not files:
+                  raise SystemExit(f"No {view} frames")
+              thumbs = []
+              for path in files:
+                  im = Image.open(path).convert("RGB")
+                  im.thumbnail((240, 240))
+                  tile = Image.new("RGB", (260, 280), "white")
+                  tile.paste(im, ((260-im.width)//2, 8))
+                  ImageDraw.Draw(tile).text((8, 252), path.stem[:38], fill="black")
+                  thumbs.append(tile)
+              cols = 4
+              rows = (len(thumbs)+cols-1)//cols
+              sheet = Image.new("RGB", (cols*260, rows*280), "#d5d8dc")
+              for i, im in enumerate(thumbs):
+                  sheet.paste(im, ((i%cols)*260, (i//cols)*280))
+              sheet.save(root / f"contact-sheet-{view}.jpg", quality=90)
+          PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Ada-Fethi-Axe-Chop-Rig-Inspection
+          name: Ada-Fethi-Axe-Chop-Action-Probe
           path: dist/axe-qa/
           if-no-files-found: error
           retention-days: 14
