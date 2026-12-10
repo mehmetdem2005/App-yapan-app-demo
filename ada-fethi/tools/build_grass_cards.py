@@ -15,8 +15,10 @@ OUT = ROOT / "assets" / "grass"
 OUT.mkdir(parents=True, exist_ok=True)
 
 SOURCES = {
-    "medium_01": "https://cdn.polyhaven.com/asset_img/thumbs/grass_medium_01.png?format=png",
-    "medium_02": "https://cdn.polyhaven.com/asset_img/thumbs/grass_medium_02.png?format=png",
+    "medium_01_front": "https://cdn.polyhaven.com/asset_img/renders/grass_medium_01/orth_front.png?height=1024&quality=95",
+    "medium_01_side": "https://cdn.polyhaven.com/asset_img/renders/grass_medium_01/orth_side.png?height=1024&quality=95",
+    "medium_02_front": "https://cdn.polyhaven.com/asset_img/renders/grass_medium_02/orth_front.png?height=1024&quality=95",
+    "medium_02_side": "https://cdn.polyhaven.com/asset_img/renders/grass_medium_02/orth_side.png?height=1024&quality=95",
 }
 
 
@@ -81,10 +83,10 @@ def fit_card(source: Image.Image, dry: bool, flip: bool, angle: float, output: P
 
 
 source_images = {key: fetch(url) for key, url in SOURCES.items()}
-fit_card(source_images["medium_01"], False, False, -5, OUT / "grass_green_01.png")
-fit_card(source_images["medium_02"], False, True, 7, OUT / "grass_green_02.png")
-fit_card(source_images["medium_01"], True, True, 4, OUT / "grass_dry_01.png")
-fit_card(source_images["medium_02"], True, False, -8, OUT / "grass_dry_02.png")
+fit_card(source_images["medium_01_front"], False, False, -2, OUT / "grass_green_01.png")
+fit_card(source_images["medium_01_side"], False, True, 3, OUT / "grass_green_02.png")
+fit_card(source_images["medium_02_front"], True, False, -3, OUT / "grass_dry_01.png")
+fit_card(source_images["medium_02_side"], True, True, 4, OUT / "grass_dry_02.png")
 
 manifest = {
     "license": "CC0 1.0",
@@ -107,7 +109,7 @@ manifest = {
         "grass_dry_01.png",
         "grass_dry_02.png",
     ],
-    "processing": "512x512 transparent alpha cards; source preview pixels preserved, dry variants color-graded only.",
+    "processing": "512x512 transparent alpha cards; orthographic source renders from real grass tuft models; dry variants color-graded only.",
 }
 (OUT / "SOURCE.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
