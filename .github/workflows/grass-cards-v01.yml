@@ -1,0 +1,71 @@
+name: Ada Fethi Grass Cards v01
+
+on:
+  push:
+    branches:
+      - world/grass-cards-v01
+    paths:
+      - 'ada-fethi/tools/build_grass_cards.py'
+      - 'ada-fethi/scripts/grass_field.gd'
+      - 'ada-fethi/scripts/island_demo.gd'
+      - '.github/workflows/grass-cards-v01.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-grass-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: world/grass-cards-v01
+          persist-credentials: true
+      - name: Install Pillow and Godot 4.7.2
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y python3-pil xvfb xauth libgl1-mesa-dri
+          release="https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable"
+          curl --fail --location --retry 4 -o "$RUNNER_TEMP/godot.zip" "$release/Godot_v4.7.2-stable_linux.x86_64.zip"
+          unzip -j "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64" "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Build four CC0 grass cards from Poly Haven source previews
+        run: |
+          python3 ada-fethi/tools/build_grass_cards.py
+          test "$(find ada-fethi/assets/grass -maxdepth 1 -name 'grass_*.png' | wc -l)" -eq 4
+          identify ada-fethi/assets/grass/grass_*.png
+      - name: Import and smoke test Godot project
+        run: |
+          godot --headless --path ada-fethi --editor --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+          if grep -Eq 'SCRIPT ERROR:|ERROR:' "$RUNNER_TEMP/import.log"; then exit 1; fi
+          timeout 40 godot --headless --path ada-fethi --script res://tests/smoke.gd 2>&1 | tee "$RUNNER_TEMP/smoke.log"
+          if grep -Eq 'SCRIPT ERROR:|ERROR:' "$RUNNER_TEMP/smoke.log"; then exit 1; fi
+      - name: Render island grass preview
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          mkdir -p dist/grass-preview
+          timeout 60 xvfb-run -a godot --path ada-fethi --audio-driver Dummy --quit-after 90 res://maps/kirilmis_burun/preview.tscn 2>&1 | tee "$RUNNER_TEMP/island-preview.log"
+          if grep -Eq 'SCRIPT ERROR:|SHADER ERROR:|ERROR:' "$RUNNER_TEMP/island-preview.log"; then exit 1; fi
+          cp ada-fethi/docs/previews/grass-cards-v01.jpg dist/grass-preview/
+      - name: Commit generated PNG cards back to the feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ada-fethi/assets/grass ada-fethi/docs/previews/grass-cards-v01.jpg
+          if ! git diff --cached --quiet; then
+            git commit -m "Add four Poly Haven-derived low-poly grass cards"
+            git push origin HEAD:world/grass-cards-v01
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ada-Fethi-Grass-Cards-v01
+          path: |
+            ada-fethi/assets/grass/
+            ada-fethi/docs/previews/grass-cards-v01.jpg
+          if-no-files-found: error
+          retention-days: 30
