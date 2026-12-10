@@ -17,7 +17,7 @@ os.makedirs(FIRST_DIR, exist_ok=True)
 
 FPS = 30
 END_FRAME = 60
-SAMPLE_FRAMES = [1, 8, 16, 21, 27, 30, 33, 36, 43, 52, 60]
+SAMPLE_FRAMES = [1, 6, 14, 18, 22, 26, 29, 31, 32, 35, 42, 50, 56, 60]
 
 def vec(v):
     return [round(float(x), 6) for x in v]
@@ -280,6 +280,9 @@ def make_ik(arm, bone_name, target, pole, chain_count, pole_angle=0.0):
     con.chain_count = chain_count
     con.use_stretch = False
     con.use_rotation = False
+    con.use_location = True
+    con.iterations = 128
+    con.weight = 1.0
     con.pole_angle = pole_angle
     return con
 
