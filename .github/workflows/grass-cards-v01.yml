@@ -14,6 +14,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ada-fethi-grass-cards-v01
+  cancel-in-progress: true
+
 jobs:
   build-grass-and-test:
     runs-on: ubuntu-24.04
@@ -66,6 +70,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin world/grass-cards-v01
+          git reset --mixed FETCH_HEAD
           git add ada-fethi/assets/grass ada-fethi/docs/previews/grass-cards-v01.jpg
           if ! git diff --cached --quiet; then
             git commit -m "Add four Poly Haven-derived low-poly grass cards"
