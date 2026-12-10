@@ -8,7 +8,7 @@ import json
 import urllib.request
 from pathlib import Path
 
-from PIL import Image, ImageEnhance, ImageOps
+from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "grass"
@@ -55,11 +55,62 @@ def ensure_alpha(image: Image.Image) -> Image.Image:
     return image
 
 
+def largest_tuft_bbox(alpha: Image.Image) -> tuple[int, int, int, int] | None:
+    # Orthographic source renders can show several tufts across one ground strip.
+    # Dilate the mask slightly so detached blade tips remain attached to their tuft,
+    # then keep the largest individual cluster rather than baking the whole strip.
+    mask = alpha.filter(ImageFilter.MaxFilter(9))
+    width, height = mask.size
+    pixels = mask.load()
+    visited = bytearray(width * height)
+    best_area = 0
+    best_box = None
+    for y in range(height):
+        for x in range(width):
+            start = y * width + x
+            if visited[start] or pixels[x, y] <= 20:
+                continue
+            visited[start] = 1
+            stack = [(x, y)]
+            area = 0
+            min_x = max_x = x
+            min_y = max_y = y
+            while stack:
+                px, py = stack.pop()
+                area += 1
+                min_x = min(min_x, px)
+                max_x = max(max_x, px)
+                min_y = min(min_y, py)
+                max_y = max(max_y, py)
+                for oy in (-1, 0, 1):
+                    ny = py + oy
+                    if ny < 0 or ny >= height:
+                        continue
+                    for ox in (-1, 0, 1):
+                        if ox == 0 and oy == 0:
+                            continue
+                        nx = px + ox
+                        if nx < 0 or nx >= width:
+                            continue
+                        index = ny * width + nx
+                        if not visited[index] and pixels[nx, ny] > 20:
+                            visited[index] = 1
+                            stack.append((nx, ny))
+            if area > best_area:
+                best_area = area
+                best_box = (min_x, min_y, max_x + 1, max_y + 1)
+    if best_box is None:
+        return None
+    x0, y0, x1, y1 = best_box
+    pad = 14
+    return (max(0, x0 - pad), max(0, y0 - pad), min(width, x1 + pad), min(height, y1 + pad))
+
+
 def fit_card(source: Image.Image, dry: bool, flip: bool, angle: float, output: Path) -> None:
     image = ensure_alpha(source.copy())
-    bbox = image.getchannel("A").getbbox()
+    bbox = largest_tuft_bbox(image.getchannel("A"))
     if bbox is None:
-        raise RuntimeError(f"Source grass image has no visible pixels: {output.name}")
+        raise RuntimeError(f"Source grass image has no visible tuft: {output.name}")
     image = image.crop(bbox)
     if flip:
         image = ImageOps.mirror(image)
@@ -109,7 +160,7 @@ manifest = {
         "grass_dry_01.png",
         "grass_dry_02.png",
     ],
-    "processing": "512x512 transparent alpha cards; orthographic source renders from real grass tuft models; dry variants color-graded only.",
+    "processing": "512x512 transparent alpha cards; largest individual tuft cropped from orthographic source renders; dry variants color-graded only.",
 }
 (OUT / "SOURCE.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
