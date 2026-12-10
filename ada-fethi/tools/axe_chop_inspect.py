@@ -137,7 +137,10 @@ scene.world = world
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.16, 0.18, 0.21, 1)
 world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.8
-scene.render.engine = "BLENDER_EEVEE_NEXT"
+try:
+    scene.render.engine = "BLENDER_EEVEE_NEXT"
+except (TypeError, ValueError):
+    scene.render.engine = "BLENDER_EEVEE"
 scene.render.resolution_x = 900
 scene.render.resolution_y = 900
 scene.render.resolution_percentage = 100
