@@ -8,10 +8,11 @@ const CARD_PATHS := [
 	"res://assets/grass/grass_dry_02.png",
 ]
 const MAX_CLUMPS := 1800
-const MAX_ATTEMPTS := 9000
+const GRID_SPACING := 2.9
 const TERRAIN_MASK := 2
-const MIN_SLOPE_Y := 0.78
-const MIN_GRASS_WEIGHT := 0.30
+const MIN_SLOPE_Y := 0.82
+const MIN_GRASS_WEIGHT := 0.26
+const YIELD_EVERY_CELLS := 320
 
 const GRASS_SHADER := """
 shader_type spatial;
@@ -37,6 +38,8 @@ var _player: Node3D
 var _camera: Camera3D
 var _paint_image: Image
 var _paint_bounds := Vector4.ZERO
+var _coverage_noise := FastNoiseLite.new()
+var _detail_noise := FastNoiseLite.new()
 var _card_mesh: ArrayMesh
 var _batches: Array[MultiMesh] = []
 
@@ -54,6 +57,14 @@ func initialize(paint_texture: Texture2D, paint_bounds: Vector4, player: Node3D,
 		push_warning("GrassField: terrain paint image could not be read.")
 		return
 	_paint_image.convert(Image.FORMAT_RGBA8)
+	_coverage_noise.seed = 0x51A7
+	_coverage_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	_coverage_noise.frequency = 0.032
+	_coverage_noise.fractal_octaves = 2
+	_detail_noise.seed = 0x2C91
+	_detail_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	_detail_noise.frequency = 0.095
+	_detail_noise.fractal_octaves = 2
 	_card_mesh = _make_card_mesh()
 	_build_batches()
 	_scatter()
@@ -119,17 +130,35 @@ func _build_batches() -> void:
 func _scatter() -> void:
 	if _batches.size() != CARD_PATHS.size():
 		return
+
 	var transforms: Array[Array] = [[], [], [], []]
-	var bounds_min_x := _paint_bounds.x
-	var bounds_min_z := _paint_bounds.y
-	var bounds_max_x := _paint_bounds.x + _paint_bounds.z
-	var bounds_max_z := _paint_bounds.y + _paint_bounds.w
+	var min_x := _paint_bounds.x
+	var min_z := _paint_bounds.y
+	var max_x := _paint_bounds.x + _paint_bounds.z
+	var max_z := _paint_bounds.y + _paint_bounds.w
+	var columns := ceili(_paint_bounds.z / GRID_SPACING)
+	var rows := ceili(_paint_bounds.w / GRID_SPACING)
+
+	# Shuffle a fixed grid instead of throwing random points at the whole map.
+	# This keeps coverage even while preserving repeatable, natural placement.
+	var cells: Array[Vector2i] = []
+	for row in rows:
+		for column in columns:
+			cells.append(Vector2i(column, row))
+	for i in range(cells.size() - 1, 0, -1):
+		var swap_index := _rng.randi_range(0, i)
+		var temp := cells[i]
+		cells[i] = cells[swap_index]
+		cells[swap_index] = temp
+
 	var accepted := 0
-	var attempts := 0
-	while accepted < MAX_CLUMPS and attempts < MAX_ATTEMPTS:
-		attempts += 1
-		var x := _rng.randf_range(bounds_min_x, bounds_max_x)
-		var z := _rng.randf_range(bounds_min_z, bounds_max_z)
+	var tested := 0
+	for cell in cells:
+		if accepted >= MAX_CLUMPS:
+			break
+		tested += 1
+		var x := minf(min_x + (float(cell.x) + _rng.randf_range(0.16, 0.84)) * GRID_SPACING, max_x - 0.01)
+		var z := minf(min_z + (float(cell.y) + _rng.randf_range(0.16, 0.84)) * GRID_SPACING, max_z - 0.01)
 		var uv := Vector2(
 			(x - _paint_bounds.x + 0.5) / _paint_bounds.z,
 			(z - _paint_bounds.y + 0.5) / _paint_bounds.w
@@ -138,25 +167,46 @@ func _scatter() -> void:
 			continue
 		var px := clampi(int(uv.x * _paint_image.get_width()), 0, _paint_image.get_width() - 1)
 		var py := clampi(int(uv.y * _paint_image.get_height()), 0, _paint_image.get_height() - 1)
-		var grass_weight := _paint_image.get_pixel(px, py).b
-		if grass_weight < MIN_GRASS_WEIGHT or _rng.randf() > grass_weight * 0.78:
+		# Blue is the existing hand-painted grass layer used by the terrain shader.
+		var paint_weight := _paint_image.get_pixel(px, py).b
+		if paint_weight < MIN_GRASS_WEIGHT:
 			continue
+
+		# Low-frequency noise creates broad natural patches; fine noise breaks up edges.
+		var coverage := clampf((_coverage_noise.get_noise_2d(x, z) + 0.48) / 1.18, 0.0, 1.0)
+		coverage = coverage * coverage * (3.0 - 2.0 * coverage)
+		var density := paint_weight * lerpf(0.38, 1.0, coverage)
+		if _rng.randf() > density:
+			continue
+
 		var query := PhysicsRayQueryParameters3D.create(
 			Vector3(x, 70.0, z), Vector3(x, -25.0, z), TERRAIN_MASK
 		)
 		query.collide_with_areas = false
 		var hit := get_world_3d().direct_space_state.intersect_ray(query)
-		if hit.is_empty() or hit.normal.y < MIN_SLOPE_Y or hit.position.y < 0.12:
+		if hit.is_empty() or hit.normal.y < MIN_SLOPE_Y or hit.position.y < 0.18:
 			continue
 		if _player != null and hit.position.distance_squared_to(_player.global_position) < 3.2 * 3.2:
 			continue
-		var variant := _rng.randi_range(0, CARD_PATHS.size() - 1)
+
+		var fine := _detail_noise.get_noise_2d(x, z)
+		var dry_factor := clampf((hit.position.y - 2.5) / 18.0, 0.0, 0.48)
+		dry_factor += clampf((fine + 0.15) * 0.30, 0.0, 0.24)
+		var dry := _rng.randf() < dry_factor
+		var variant := _rng.randi_range(2, 3) if dry else _rng.randi_range(0, 1)
 		var yaw := _rng.randf_range(0.0, TAU)
-		var width_scale := _rng.randf_range(0.78, 1.28)
-		var height_scale := _rng.randf_range(0.72, 1.24)
-		var basis := Basis(Vector3.UP, yaw).scaled(Vector3(width_scale, height_scale, width_scale))
-		transforms[variant].append(Transform3D(basis, hit.position + Vector3.UP * 0.012))
+		var width_scale := _rng.randf_range(0.76, 1.26)
+		var height_scale := _rng.randf_range(0.72, 1.22)
+		# Align the tuft to the ground normal so it does not float on gentle slopes.
+		var align := Basis(Vector3.UP, hit.normal)
+		var rotation := align * Basis(Vector3.UP, yaw)
+		var basis := rotation.scaled(Vector3(width_scale, height_scale, width_scale))
+		transforms[variant].append(Transform3D(basis, hit.position + hit.normal * 0.012))
 		accepted += 1
+
+		if tested % YIELD_EVERY_CELLS == 0:
+			await get_tree().process_frame
+
 	for variant in transforms.size():
 		var entries: Array = transforms[variant]
 		var multimesh := _batches[variant]
@@ -164,4 +214,4 @@ func _scatter() -> void:
 		for index in entries.size():
 			multimesh.set_instance_transform(index, entries[index])
 		multimesh.visible_instance_count = entries.size()
-	print("GrassField: placed %d low-poly grass clumps in %d attempts." % [accepted, attempts])
+	print("GrassField: placed %d natural grass clumps after testing %d map cells." % [accepted, tested])
