@@ -6,6 +6,7 @@
 
 ## Yapılanlar
 - [x] [09 · Kıyı palmiyeleri ve çevre hareketi](11-dunya/README.md).
+- [x] [Palmiye tacı, kabuk ve meyve atlasları](11-dunya/README.md) test dalında.
 
 - [x] Çayır dağılımı kıyı uzaklığı, eğim ve çam örtüsüne göre genişletildi.
 - [x] [124 çam, iğne örtüsü ve dış sahiller](11-dunya/README.md) gözlem dalında denendi.

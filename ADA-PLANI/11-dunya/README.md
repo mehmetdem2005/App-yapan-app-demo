@@ -4,6 +4,13 @@
 
 **Kavram** — Dynamic Environment (dinamik çevre) ve Secondary Motion (ikincil hareket)
 
+## Kuzgun · 10 Palmiye dokuları
+
+- [x] Taçta 16–21 yaprak, farklı yaşlara göre eğim, bağlı meyve sapı ve kabuk halkaları. Kıyı ve taç görüntüleri Godot 4.7.2 üzerinde denetlendi.
+- [x] Gövde için Dimitrios Savva ve Rico Cilliers [Palm Tree Bark](https://polyhaven.com/a/palm_tree_bark), CC0, 512 × 1024.
+- [x] Yaprak atlası [Adityamadhav83](https://commons.wikimedia.org/wiki/File:A_coconut_palm_leaf_at_Madhurawada.JPG) fotoğrafından dört şerit halinde perspektif düzeltmesiyle üretildi. Meyve atlası [HRajib, Coconut 4](https://commons.wikimedia.org/wiki/File:Coconut_4.jpg) fotoğrafından kırpılmış üç bölgeden oluşuyor. İki atlas ve kaynak fotoğrafları [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) lisanslıdır.
+- [ ] Mobil kare süresi ve yakın plan görsel kabul.
+
 ## Kuzgun · 09 Kıyı palmiyesi
 
 - [x] *Cocos nucifera* (Hindistan cevizi palmiyesi) kıyıdan 3,7–9,2 m uzaklıkta, su üstünde ve hafif eğimde yerleşir. Dünya tohumu yer, gövde eğimi, boy, yaprak yönü ve sayısını belirler.
