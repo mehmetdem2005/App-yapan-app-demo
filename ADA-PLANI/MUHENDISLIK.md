@@ -21,6 +21,10 @@ Agentic Engineering (ajan destekli mühendislik) için her küçük değişiklik
 
 Karar kaydı alanları — tarih, problem, seçenekler, ölçüm, öneri, risk, geri alma, kullanıcının açık yanıtı, uygulanan sürüm. Sessizlik onay sayılmaz.
 
+## 12.12.2026 · Manuel Android paketi
+
+Kullanıcı doğrudan oynamak istedi. [Deney ve test](12-yapay-zeka/README.md) gözlem dalı içindir. Her Android derlemesinde ayrı test imzası üretildiğinden eski paketin üzerine kurulum reddedilebiliyordu. Ayrı uygulama kimliği eski testi silmeden kurulum sağlar ve iki sürüm ayrı depolama kullanır. Masaüstünde gözlem korunur. Android açılışında yapay zekâ başlatılmaz. Gözlem ve Manuel düğmeleri oturum içinde geçiş sağlar. Önceki paket ayarına dönüş için yalnız 5c41966 değişikliğini geri al. Normal dala aktarım yapılmadı.
+
 ## 12.12.2026 · Karaçam 06
 
 Kullanıcı yürüyüşü erteledi, ağaç biçimini geliştirmeyi ve dokuları korumayı istedi. [Modül 05 kaydı](05-agac/KARACAM-06.md) uygulamayı, iki biçimin maliyetini, sınırları ve geri almayı açıklar. Tek biçimli ilk denemede yan yana ağaçlar çok benzer kaldı. İki ortak biçimle üçgen sayısı her uzaklıkta önceki bütçenin altında kaldı, uzak çizim için dört ek grup oluştu. Görsel kabul ve gerçek cihaz ölçümü açık. Normal dal, ışıklandırma ve fizik değişmedi.

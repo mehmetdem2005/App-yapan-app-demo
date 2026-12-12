@@ -4,6 +4,20 @@
 
 **Kavram** — Utility AI (faydaya göre seçim) ve GOAP (hedefe yönelik eylem planlama)
 
+## Karaçam 06 · Manuel açılış · 12.12.2026
+
+- [x] Android test paketi **Ada Fethi Manuel** adıyla, `com.mehmetdemirel.adafethi.manuel` kimliğiyle açılır. Eski otonom uygulama kurulu kalabilir. Masaüstünde eski başlangıç korunur. Her iki mod da [aynı sahneyi](../../ada-fethi/scripts/island_demo.gd) kullanır.
+- [x] Sol çubukla hareket et, sağda sürükleyerek bak, Kamera ile bakış açısını değiştir. Koş düğmesini hareket sırasında basılı tut. Ağaç etkileşimi Vur düğmesinde. Gözlem otomatik çalışmayı başlatır. Manuel kontrolü geri verir. Kesim sürüyorsa önce hareketin bitmesini bekle. Otonom barınak görevi manuel inşaat arayüzüne dönüştürülmedi.
+- [x] [Dokunma kodu](../../ada-fethi/scripts/touch_controls.gd) üst düğmelerin çevresindeki boş alanda geçiş yapmaz. Mod veya uygulama odağı değiştiğinde eski hareket girdileri sıfırlanır.
+- [x] [Sahne deneyi](manuel.gd) 60 Hz hızında 600 adım bekledi. Yatay kayma 0 m, kendi kendine kesim 0, kamp oluşturulmadı. Çubuk, sağ sürükleme, koşma, durma, kamera geçişi, düğme dışı dokunma, gözlem ve geri dönüş geçti. Bulutta 1280×720 manuel başlatma ile ve 1560×720 çözünürlükte Android ve mobil özellik etiketleri verilen masaüstü paketinde başlangıç parametresi olmadan denendi.
+- [ ] Gerçek cihazda ekranın iki tarafında eşzamanlı dokunma, uygulamadan çıkıp geri gelme ve kare süresini ölç.
+
+Godot 4.7.2 ile grafik oturumunda ada-fethi klasöründen yeniden çalıştır.
+
+```sh
+godot --fixed-fps 60 --audio-driver Dummy --disable-vsync --resolution 1280x720 -s ../ADA-PLANI/12-yapay-zeka/manuel.gd -- --manual
+```
+
 ## Sırayla yapılacaklar
 
 - [ ] Mevcut durum makinesi ve A* (maliyet tabanlı yol bulma) ile rota, engel ve malzeme akışını kaydet. Karar nedenlerini görünür yap.
