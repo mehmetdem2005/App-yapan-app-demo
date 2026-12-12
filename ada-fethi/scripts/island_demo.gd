@@ -297,6 +297,8 @@ func _update_view(delta: float) -> void:
 	zoom = move_toward(zoom,1.0 if close else 0.0,delta*1.15)
 	var basis_view := Basis(Vector3.UP,follow_angle+orbit+zoom*(1.20+0.63*smoothstep(0.7,5.1,brain.clock)))
 	var look := player.global_position+Vector3.UP*lerpf(1.17,1.01,zoom)-player.global_basis.z*lerpf(0.85,0.46,zoom)
+	# Leave the centre of the frame clear while following the character.
+	look += basis_view.x*0.62*(1.0-zoom)
 	var desired := look+basis_view*Vector3(0,lerpf(1.85,0.50,zoom),lerpf(4.41,3.26,zoom))
 	var ray := PhysicsRayQueryParameters3D.create(look,desired,TERRAIN_LAYER|Pine.COLLISION_LAYER)
 	var obstruction := get_world_3d().direct_space_state.intersect_ray(ray)
