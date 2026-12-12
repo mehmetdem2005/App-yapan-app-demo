@@ -21,7 +21,7 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
       - name: Inspect rig and render sampled frames
         run: |
           blender --background --python-use-system-env --python-exit-code 1 --python ada-fethi/tools/axe_rig_audit.py
