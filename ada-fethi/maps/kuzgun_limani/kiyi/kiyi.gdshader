@@ -1,4 +1,5 @@
 shader_type spatial;
+uniform sampler2D needles : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D rock : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D meadow : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D soil : source_color, filter_linear_mipmap, repeat_enable;
@@ -39,12 +40,12 @@ void fragment() {
 	vec3 coarse = texture(beach_sand, rotated / 5.7).rgb;
 	float openness = smoothstep(0.08, 0.30, grade);
 	float grain = clamp((coarse.g - 0.39) * 7.0, -0.5, 0.5);
-	float width = mix(4.0, 11.0, shelter) * (1.0 - 0.45 * openness);
+	float width = mix(6.5, 11.0, shelter) * (1.0 - 0.45 * openness);
 	float edge = meters + grain * 2.4;
 	float cover = (1.0 - smoothstep(width * 0.55, width, edge))
 		* (1.0 - smoothstep(0.85, 1.4, point.y + grain * 0.09))
 		* (1.0 - smoothstep(0.19, 0.34, grade))
-		* shelter;
+		* mix(1.0 - smoothstep(0.13, 0.33, grade), 1.0, shelter);
 	float moisture = 1.0 - smoothstep(0.38, 2.55, meters + grain * 0.75 + point.y * 1.3);
 	// Aynı kıyı taneleri nem sınırında da kesintisiz devam eder.
 	vec3 beach = mix(fine, coarse, 0.24);
@@ -53,7 +54,7 @@ void fragment() {
 	vec3 ground = earth * vec3(1.09,1.23,1.28);
 	float density = 0.0;
 	if (point.y > 0.35) {
-		density = texture(canopy, (point.xz + vec2(99.0,60.0)) / vec2(100.0,72.0)).r;
+		density = texture(canopy, (point.xz + vec2(99.0,60.0)) / vec2(224.0,96.0)).r;
 		// Açık düzlükler ve sırtlar aynı örtüyü paylaşır.
 		// Kuru parçalar, eğim ve mevcut çam örtüsü sınırı belirler.
 		if (grade < 0.48 && density < 0.85) {
@@ -68,7 +69,10 @@ void fragment() {
 		}
 		if (density > 0.0 && point.y > 1.45) {
 			float blend = smoothstep(0.0, 0.85, density + grain * density * (1.0-density));
-			ground = mix(ground, earth * vec3(0.88,1.01,1.12), blend * smoothstep(1.45,1.8,point.y));
+			vec3 litter = texture(needles, (rotated + 0.32 * (sand_uv - point.xz)) / 2.0).rgb;
+			float mat = smoothstep(0.12, 1.0, density + 0.32 * grain);
+			vec3 floor_color = mix(earth * vec3(0.88,1.01,1.12), litter * vec3(0.70,0.72,0.74), 0.70 * mat);
+			ground = mix(ground, floor_color, blend * smoothstep(1.45,1.8,point.y));
 		}
 	}
 	// Açık kıyıda dalga aşındırması, iç kesimde eğim ve sırtlar.

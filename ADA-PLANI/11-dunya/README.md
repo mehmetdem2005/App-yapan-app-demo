@@ -4,6 +4,12 @@
 
 **Kavram** — Dynamic Environment (dinamik çevre) ve Secondary Motion (ikincil hareket)
 
+## Kuzgun · 06 Orman ve kıyı
+
+- [x] Kuzgun sahnesinde 54 batı, 21 orta ve 21 doğu çamı. Başlangıçta 6,5 m açıklık. Diğer sahnelerde varsayılan 34. [Rob Tuytel, Forrest Ground 03](https://polyhaven.com/a/forrest_ground_03), CC0. Çam iğneleri gövdeye doğru artar. Dış sahillerde kum genişliği eğimle azalır.
+- [x] 896 × 384 örtü haritasının dört kenarı boş. Çayır 6.390 küme ve 86 hücre. Ağaç yerleşimi değişirse önce toprak sonra otlar üreticisini çalıştır. On dört açı kaydedildi.
+- [ ] Redmi Note 8 Pro üzerinde orman içi ve açık kıyıda kare sürelerini karşılaştır.
+
 ## Kuzgun · 05 Çayır otları
 
 - [x] 6.205 sabit küme, 91 adet 12 m hücre. MultiMesh (toplu çizim) kullanılır. Küme başına 18 sap ve 54 üçgen. Gölge, fizik, rüzgâr ve kare başına betik güncellemesi yok. 12–23 m arasında küçülür, hücreler 33 m sonrasında çizimden çıkar.

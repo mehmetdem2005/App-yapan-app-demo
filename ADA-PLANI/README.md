@@ -7,7 +7,7 @@
 ## Yapılanlar
 
 - [x] Çayır dağılımı kıyı uzaklığı, eğim ve çam örtüsüne göre genişletildi.
-- [x] [Çam altı toprağı](11-dunya/README.md) için ilk örnek hazır.
+- [x] [96 çam, iğne örtüsü ve dış sahiller](11-dunya/README.md) gözlem dalında denendi.
 - [x] [Kaya ve açık toprak](11-dunya/README.md) ile düz zemin rengi kaldırıldı.
 - [x] [Üç boyutlu çayır otları](11-dunya/README.md) gözlem dalına eklendi.
 - [ ] Telefon ölçümü, küçük taşlar ve çalılar bekliyor.

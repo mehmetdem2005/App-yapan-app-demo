@@ -11,13 +11,13 @@ func run():
 	while not demo.started:
 		await physics_frame
 	var trees = demo.get_node("IslandView/PineForest")._positions
-	var mask := Image.create(400, 288, false, Image.FORMAT_L8)
+	var mask := Image.create(896, 384, false, Image.FORMAT_L8)
 	# 25 cm grid with a margin around the forest.
 	for tree in trees:
 		var center := (Vector2(tree.origin.x, tree.origin.z) + Vector2(99, 60)) * 4.0
-		var radius: float = 36.0 * tree.basis.get_scale().x
-		for y in range(maxi(0,int(center.y)-36), mini(mask.get_height(),int(center.y)+37)):
-			for x in range(maxi(0,int(center.x)-36), mini(mask.get_width(),int(center.x)+37)):
+		var radius: float = 24.0 * tree.basis.get_scale().x
+		for y in range(maxi(0,int(center.y)-24), mini(mask.get_height(),int(center.y)+25)):
+			for x in range(maxi(0,int(center.x)-24), mini(mask.get_width(),int(center.x)+25)):
 				var distance := center.distance_to(Vector2(x,y) + Vector2.ONE * 0.5)
 				var weight := 1.0 - smoothstep(2.0, radius, distance)
 				var old := mask.get_pixel(x,y).r

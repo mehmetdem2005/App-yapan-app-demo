@@ -34,7 +34,7 @@ func run():
 			if rng.randf() > 0.48 + patch or coast.get_pixel(x+296,z+180).r < 0.56:
 				continue
 			var uv := Vector2i((p+Vector2(99,60))*4)
-			if Rect2i(0,0,400,288).has_point(uv) and canopy.get_pixelv(uv).r > 0.24:
+			if Rect2i(0,0,896,384).has_point(uv) and canopy.get_pixelv(uv).r > 0.24:
 				continue
 			if on_ridge(p):
 				continue

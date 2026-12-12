@@ -29,6 +29,7 @@ var forest_polygon := PackedVector2Array([
 	Vector2(-12, -19), Vector2(-27, -3), Vector2(-62, 0)
 ])
 
+@export var extra_groves := false
 @export var walk_speed := 3.2
 @export var run_speed := 5.7
 @onready var player: Direct = $Player
@@ -108,16 +109,27 @@ func _add_trees() -> void:
 	rng.seed = 191827
 	var transforms: Array[Transform3D] = []
 	var tries := 0
-	while transforms.size() < 34 and tries < 1800:
+	var target := 96 if extra_groves else 34
+	while transforms.size() < target and tries < 1800:
 		tries += 1
 		var p := Vector2(rng.randf_range(-91.0, -11.0), rng.randf_range(-50.0, 2.0))
-		if p.distance_squared_to(START) < 42.25 or not Geometry2D.is_point_in_polygon(p, forest_polygon):
+		var count := transforms.size()
+		if count >= 54:
+			# Leave the crest and landing clear between the eastern groves.
+			var center := Vector2(12,-25) if (count % 2 == 0) else Vector2(76,-9)
+			var span := Vector2(24,21) if (count % 2 == 0) else Vector2(23,24)
+			p = center + Vector2.RIGHT.rotated(rng.randf()*TAU)*sqrt(rng.randf())*span
+		elif not Geometry2D.is_point_in_polygon(p, forest_polygon):
+			continue
+		if p.distance_squared_to(START) < 42.25:
 			continue
 		var surface := _terrain_surface(p)
 		if surface.is_empty():
 			continue
 		var root: Vector3 = surface.position
 		if root.y < 1.8 or root.y > 21.0 or surface.normal.y < 0.72:
+			continue
+		if count >= 34 and (surface.normal.y < 0.91 or root.y < 2.6):
 			continue
 		if transforms.any(func(tree: Transform3D) -> bool: return tree.origin.distance_squared_to(root) < 13.0):
 			continue
