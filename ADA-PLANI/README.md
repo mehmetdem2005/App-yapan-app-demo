@@ -6,6 +6,8 @@
 
 ## Yapılanlar
 
+- [x] [Çam altı toprağı](11-dunya/README.md) için ilk örnek hazır.
+- [ ] Toprak görünümünü değerlendir. Çayır ve kaya ayrı adımlarda bekliyor.
 - [x] 11. [Kuzgun 10 · İç koyun kumu](11-dunya/README.md). Tek plaj taraması ve suya uzaklığa göre nem. [Son düzeltme](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/ab8761b4c64b587ffea262fc1a510a71d7282611) · [Android testi](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/49004333603)
 
 - [x] 11. [Kuzgun Limanı 09](11-dunya/README.md) ayrı ada, alçak sırt ve geniş yapı terası. [Oyun kodu](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/633cfc742e71da9735ea291d530ecc53817d9329) · [Android arazi denemesi](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/49002566203)

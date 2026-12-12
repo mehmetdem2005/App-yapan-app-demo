@@ -1,4 +1,6 @@
 shader_type spatial;
+uniform sampler2D soil : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D canopy : filter_linear, repeat_disable;
 uniform sampler2D coast_distance : filter_linear, repeat_disable;
 uniform sampler2D beach_sand : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec4 bounds;
@@ -34,6 +36,15 @@ void fragment() {
 	// Aynı kıyı taneleri nem sınırında da kesintisiz devam eder.
 	vec3 beach = mix(fine, coarse, 0.24);
 	vec3 sand = beach * mix(vec3(1.28,1.30,1.29), vec3(0.82,0.85,0.88), moisture);
-	ALBEDO = mix(vec3(0.34,0.285,0.19), sand, cover);
+	vec3 ground = vec3(0.34,0.285,0.19);
+	if (point.y > 1.45) {
+		float density = texture(canopy, (point.xz + vec2(99.0,60.0)) / vec2(100.0,72.0)).r;
+		if (density > 0.0) {
+			vec3 earth = texture(soil, rotated * 0.5).rgb;
+			float blend = smoothstep(0.0, 0.85, density + grain * density * (1.0-density));
+			ground = mix(ground, earth * vec3(0.88,1.01,1.12), blend * smoothstep(1.45,1.8,point.y));
+		}
+	}
+	ALBEDO = mix(ground, sand, cover);
 	ROUGHNESS = 0.98;
 }

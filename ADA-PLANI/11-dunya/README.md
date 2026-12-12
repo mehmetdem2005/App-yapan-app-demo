@@ -4,6 +4,12 @@
 
 **Kavram** — Dynamic Environment (dinamik çevre) ve Secondary Motion (ikincil hareket)
 
+## Kuzgun · 02 Çam altı toprağı
+
+- [x] Charlotte Baglioni, [Forest Ground 05](https://polyhaven.com/a/forest_ground_05), CC0. 1024 × 1024 renk dokusu iki metrede tekrar eder. 34 çamın yerleşimine göre 400 × 288 piksellik örtü haritası hazırlandı. Ağaç yerleşimi değişirse oyun dizininde `godot --headless --script res://maps/kuzgun_limani/toprak/bake.gd` çalıştırıp içe aktar.
+- [x] Godot 4.7.2 ile karşılaştırılan koy karesi aynı kaldı.
+- [ ] Görsel onay ve telefon ölçümü bekliyor.
+
 ## Kuzgun 10 · 01 Kıyı ve kum
 
 - [x] Kullanıcı karışımın sırıttığını ve kum türlerinin uyuşmadığını bildirdi. İlk Sand 01 kum ve kil karışımı kaldırıldı. Tek kaynak Dimitrios Savva’nın [Damp Beach Sand](https://polyhaven.com/a/damp_beach_sand) plaj taraması. [Poly Haven CC0](https://polyhaven.com/license). Renk haritası 1024 × 1024, temel tekrar 2 m. Kuru görünüm aynı malzemenin açılmış tonudur.

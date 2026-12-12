@@ -1,10 +1,15 @@
-[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
 
 [ext_resource type="Shader" path="res://maps/kuzgun_limani/kiyi/kiyi.gdshader" id="1"]
 [ext_resource type="Texture2D" path="res://maps/kuzgun_limani/kiyi/islak.jpg" id="3"]
 [ext_resource type="Texture2D" path="res://maps/kuzgun_limani/kiyi/mesafe.png" id="4"]
 
+[ext_resource type="Texture2D" path="res://maps/kuzgun_limani/toprak/orman.jpg" id="5"]
+[ext_resource type="Texture2D" path="res://maps/kuzgun_limani/toprak/ortu.png" id="6"]
+
 [resource]
 shader = ExtResource("1")
 shader_parameter/beach_sand = ExtResource("3")
 shader_parameter/coast_distance = ExtResource("4")
+shader_parameter/soil = ExtResource("5")
+shader_parameter/canopy = ExtResource("6")
