@@ -5,6 +5,7 @@
 **Kavram** — Dynamic Environment (dinamik çevre) ve Secondary Motion (ikincil hareket)
 
 ## Kuzgun · 10 Palmiye dokuları
+- [x] Kök uçları arazi yüksekliğine oturtuldu. Gövde 16 kenarlı, tepede üst üste yaprak tabanları ve hacimli meyve sapları var. Yaprakçıklar orta damar boyunca birleşiyor. Beş açıdan kontrol edildi.
 
 - [x] Taçta 16–21 yaprak, farklı yaşlara göre eğim, bağlı meyve sapı ve kabuk halkaları. Kıyı ve taç görüntüleri Godot 4.7.2 üzerinde denetlendi.
 - [x] Gövde için Dimitrios Savva ve Rico Cilliers [Palm Tree Bark](https://polyhaven.com/a/palm_tree_bark), CC0, 512 × 1024.
