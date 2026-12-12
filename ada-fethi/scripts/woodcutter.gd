@@ -4,6 +4,7 @@ const Joints = preload("res://moduller/03-anatomi/eklem.gd")
 const Walk = preload("res://moduller/04-hareket/yuruyus.gd")
 const Run = preload("res://moduller/04-hareket/kosu.gd")
 const Wrist = preload("res://moduller/03-anatomi/bilek.gd")
+const Approach = preload("res://moduller/03-anatomi/gecis.gd")
 var walk: Walk
 var runner: Run:
 	get: return walk as Run
@@ -290,6 +291,8 @@ func _sample(time: float) -> Array:
 	var result := []
 	for j in a.size():
 		result.append(lerpf(a[j],b[j],frame-i))
+	if runner and (take==0 or take==2) and frame>Approach.START and frame<Approach.END:
+		result[1] = Approach.height(clips[take],frame)
 	return result
 
 

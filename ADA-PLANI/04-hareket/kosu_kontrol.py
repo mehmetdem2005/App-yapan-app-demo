@@ -40,6 +40,8 @@ def compare(root, mode):
                 raise ValueError('Çalışma teması')
             if name == '03' and (peak(left,'flex')>16 or peak(rows,'roll')>6):
                 raise ValueError('Çalışma sırasında bilek sınırı')
+            if name == '03' and peak(left,'turn') > 15.0:
+                raise ValueError('İlk dört çalışma pozunda sol el çok hızlı yön değiştirdi')
             continue
         steps = [r for r in left if 130<=r['tick']<175]
         freq = sum((b['phase']-a['phase'])%1 for a,b in zip(steps,steps[1:]))/(len(steps)-1)
