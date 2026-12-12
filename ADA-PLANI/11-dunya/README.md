@@ -4,6 +4,12 @@
 
 **Kavram** — Dynamic Environment (dinamik çevre) ve Secondary Motion (ikincil hareket)
 
+## Kuzgun · 05 Çayır otları
+
+- [x] 6.205 sabit küme, 91 adet 12 m hücre. MultiMesh (toplu çizim) kullanılır. Küme başına 18 sap ve 54 üçgen. Gölge, fizik, rüzgâr ve kare başına betik güncellemesi yok. 12–23 m arasında küçülür, hücreler 33 m sonrasında çizimden çıkar.
+- [x] Arazi veya ağaç değişirse önce örtüyü güncelle. Oyun dizininde `godot --headless --script res://maps/kuzgun_limani/otlar/bake.gd` çalıştır. Yerleşim dosyasını kaydet. Kıyı ve kaya sınırları zemin malzemesine göre denetlenmeli.
+- [ ] Redmi Note 8 Pro üzerinde kare süresi ve mesafe geçişi. Ardından küçük taşlar ve çalılar.
+
 ## Kuzgun · 04 Kaya ve açık toprak
 
 - [x] [Rock Face 03](https://polyhaven.com/a/rock_face_03), Dario Barresi ve Rico Cilliers, CC0. Kaynak taş türünü belirtmiyor. Kireçtaşı hedefi için görsel deneme. 1024 piksel, 2,7 m ayrıntı ve 11,7 m geniş desen. Uzaktan ayrıntı azaltılır.
