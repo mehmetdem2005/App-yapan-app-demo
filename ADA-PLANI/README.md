@@ -6,7 +6,9 @@
 
 ## Yapılanlar
 
-- [x] 03, 04, 13 ve 14. [Hareket 05 · Adım, diz ve dirsek](14-performans/yuruyus05/README.md) gözlem dalında oynanabilir. Telefonda **Hareket 01** veya masaüstünde **M** ile açılır. [Son oyun kodu](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/6780af04ee545ff592363517c9d09c3ce34243da) · [Android test derlemesi](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/48996181574)
+- [x] 05 ve 14. [Karaçam 06 · Dallar ve tepe biçimleri](05-agac/KARACAM-06.md) gözlem dalında. Dokular korundu. 34 ağaçta 170 uzaklık kontrolü geçti. [Oyun kodu](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/7334f1d25ca5377078fb7d5559493c6061612799) · [Android testi](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/48998148398)
+
+- [x] 03, 04, 13 ve 14. [Hareket 05 · Adım, diz ve dirsek](14-performans/yuruyus05/README.md) gözlem dalında oynanabilir. Telefonda **Hareket 01** veya masaüstünde **M** ile açılır. [Hareket 05 kodu](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/6780af04ee545ff592363517c9d09c3ce34243da) · [Android test derlemesi](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/48996181574)
 
 - [x] 02, 03, 04, 08 ve 14. [Hareket 04 · Fizik ve animasyon teşhisi](14-performans/teshis04/README.md). Beş hız, dört zemin, gerçek ada ve bağımsız görüntü incelemesi tamamlandı. Yeni ritim ve sol dirsek yalnız kayıt aracında denendi. 03 oynanabilir sürüm olarak korunuyor.
 
@@ -25,7 +27,8 @@
 
 ## Sıradaki çalışma
 
-- [ ] **Önce dizde yük alma** · [05 ölçümünde](14-performans/yuruyus05/README.md) düz 2,2 m/sn basışın ilk anı ve çok yavaş adımda sertlik sürüyor. Sonra eğimli yerde ayak ucu, hızlı adımda dik gövde ve düz koşuda tipik kayma. 32 fren denemesi ve iki kameranın kayıtlarını koru.
+- [ ] **Önce karaçam görünümü ve cihaz ölçümü** · İki biçimi yakın, orta ve uzakta değerlendir. Redmi Note 8 Pro üzerinde 720p, 60 kare/sn hedefini ölç. Normal dala geçiş onay bekliyor.
+- [ ] **Ertelendi · Dizde yük alma ve dirsek** · Kullanıcı Hareket 05 görsel sonucunu beğenmedi. Yürüyüş çalışması sonraya bırakıldı. [05 ölçümünde](14-performans/yuruyus05/README.md) düz 2,2 m/sn basışın ilk anı ve çok yavaş adımda sertlik sürüyor. Sonra eğimli yerde ayak ucu, hızlı adımda dik gövde ve düz koşuda tipik kayma. 32 fren denemesi ve iki kameranın kayıtlarını koru.
 - [ ] 03, 04, 08 ve 13. Çapraz yamaçta duruş, sol başparmak halkası, parmakların ayrı kapanması ve sağ kolun taşıma pozunu incele. Blender yakın planı ve iki oyun kamerasıyla yeniden karşılaştır.
 
 - [ ] **Kullanıcı kararı · 02 ve 04.** A seçeneğinde yalnız dönüş ve destek ayağı küçük bir modülde denenir. B seçeneğinde önce denetleyici ve poz akışı ayrılır. [Maliyet, risk ve geri alma](02-mimari/VERI-AKISI.md)

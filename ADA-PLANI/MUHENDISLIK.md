@@ -21,6 +21,10 @@ Agentic Engineering (ajan destekli mühendislik) için her küçük değişiklik
 
 Karar kaydı alanları — tarih, problem, seçenekler, ölçüm, öneri, risk, geri alma, kullanıcının açık yanıtı, uygulanan sürüm. Sessizlik onay sayılmaz.
 
+## 12.12.2026 · Karaçam 06
+
+Kullanıcı yürüyüşü erteledi, ağaç biçimini geliştirmeyi ve dokuları korumayı istedi. [Modül 05 kaydı](05-agac/KARACAM-06.md) uygulamayı, iki biçimin maliyetini, sınırları ve geri almayı açıklar. Tek biçimli ilk denemede yan yana ağaçlar çok benzer kaldı. İki ortak biçimle üçgen sayısı her uzaklıkta önceki bütçenin altında kaldı, uzak çizim için dört ek grup oluştu. Görsel kabul ve gerçek cihaz ölçümü açık. Normal dal, ışıklandırma ve fizik değişmedi.
+
 ## 12.12.2026 · Hareket 03 ve çalışma geçişi
 
 [Sonuçlar ve kod yolları](04-hareket/KOSU-03.md). Seçim, aynı hareket girdileriyle görsel katmanı değiştirmek oldu. Daha geniş denetleyici veya fizik motoru değişikliği gerektiren bir kanıt çıkmadı. 01 seçimi ve uygulamanın yeniden başlatılması geri dönüş yoludur. M veya dokunmatik düğme 01 ile 03 arasında geçer. 02 yalnız komut satırı karşılaştırmasında tutuldu.
