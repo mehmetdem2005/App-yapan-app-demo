@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://maps/kuzgun_limani/kiyi/kiyi.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://maps/kuzgun_limani/kiyi/kuru.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://maps/kuzgun_limani/kiyi/islak.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://maps/kuzgun_limani/kiyi/mesafe.png" id="4"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/dry_sand = ExtResource("2")
+shader_parameter/wet_sand = ExtResource("3")
+shader_parameter/coast_distance = ExtResource("4")

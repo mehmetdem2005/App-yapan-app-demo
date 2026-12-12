@@ -1,9 +1,9 @@
 # Ada Fethi • Otonom kamp denemesi
 
-Android 09 Kuzgun Limanı, masaüstü Kırılmış Burun ile açılır. Android uygulama kimliği
-`com.mehmetdemirel.adafethi.manuel09`. Üretim dalı `game/ada-fethi` değişmez.
+Android 10 Kuzgun Limanı, masaüstü Kırılmış Burun ile açılır. Android uygulama kimliği
+`com.mehmetdemirel.adafethi.manuel10`. Üretim dalı `game/ada-fethi` değişmez.
 
-- Android paketi **Ada Fethi Kuzgun 09** doğrudan oyuncu kontrolünde açılır. Gözlem düğmesi yapay zekâyı isteğe bağlı başlatır. Masaüstünde gözlemle açılır.
+- Android paketi **Ada Fethi Kuzgun 10** doğrudan oyuncu kontrolünde açılır. Gözlem düğmesi yapay zekâyı isteğe bağlı başlatır. Masaüstünde gözlemle açılır.
 - P veya Manuel/Gözlem ile kontrolü değiştir. Devam eden hareketin bitmesini bekle.
 - V veya Kamera ile göz hizasına geç. Üçüncü şahısta sürükleyerek etrafında dön.
 - T veya hız düğmesi ile gözlem sırasında yarı hız ve tam hız arasında geçiş yap.

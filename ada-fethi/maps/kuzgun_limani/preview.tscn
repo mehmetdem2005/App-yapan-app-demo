@@ -1,7 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://maps/kuzgun_limani/island.glb" id="1_island"]
 [ext_resource type="Script" path="res://scripts/island_surface.gd" id="2_surface"]
+
+[ext_resource type="ShaderMaterial" path="res://maps/kuzgun_limani/kiyi/kiyi.tres" id="3_coast"]
 
 [sub_resource type="StandardMaterial3D" id="Material_water"]
 albedo_color = Color(0.095, 0.33, 0.38, 1)
@@ -20,6 +22,8 @@ ambient_light_energy = 0.7
 
 [node name="KuzgunLimani" type="Node3D"]
 script = ExtResource("2_surface")
+coast_material = ExtResource("3_coast")
+paint_bounds = Vector4(-148, -90, 291, 169)
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_island")

@@ -1,5 +1,7 @@
 """Blender ile sabit Kuzgun Limanı arazisini üret."""
 import json
+import struct
+import zlib
 import sys
 from pathlib import Path
 
@@ -39,6 +41,43 @@ def soften(heights):
         heights = (4*heights + padded[1:-1,:-2] + padded[1:-1,2:]
                    + padded[2:,1:-1] + padded[:-2,1:-1])/8
     return heights
+
+
+def write_coast_distance(folder, island, grid):
+    """Store horizontal metres to the exported shoreline at half-metre intervals."""
+    x0, z0 = grid["world_x_min_m"], grid["godot_z_first_row_m"]
+    width, height = grid["width"]*2, grid["height"]*2
+    distances = np.full((height, width), 16.0)
+    vertices = np.array([tuple(v.co) for v in island.data.vertices])
+    for face in island.data.polygons:
+        tri = vertices[list(face.vertices)]
+        crossings = []
+        for a, b in zip(tri, np.roll(tri, -1, axis=0)):
+            if (a[2] > 0) != (b[2] > 0):
+                hit = a + (b-a)*a[2]/(a[2]-b[2])
+                crossings.append(np.array([hit[0]-x0, -hit[1]-z0])*2)
+        if len(crossings) != 2:
+            continue
+        a, b = crossings
+        edge = b-a
+        if edge @ edge < 1e-10:
+            continue
+        left, top = np.maximum(0, np.floor(np.minimum(a,b))-32).astype(int)
+        right, bottom = np.minimum([width,height], np.ceil(np.maximum(a,b))+33).astype(int)
+        z, x = np.mgrid[top:bottom, left:right]
+        t = np.clip(((x-a[0])*edge[0]+(z-a[1])*edge[1])/(edge @ edge), 0, 1)
+        dist = np.hypot(x-a[0]-t*edge[0], z-a[1]-t*edge[1])*0.5
+        region = distances[top:bottom, left:right]
+        np.minimum(region, dist, out=region)
+
+    def chunk(tag, data):
+        return struct.pack(">I", len(data))+tag+data+struct.pack(">I", zlib.crc32(tag+data))
+
+    samples = np.rint(distances*255/16).astype("uint8")
+    rows = b"".join(b"\0" + row.tobytes() for row in samples)
+    header = struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0)
+    (folder/"kiyi/mesafe.png").write_bytes(
+        b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR", header)+chunk(b"IDAT", zlib.compress(rows,9))+chunk(b"IEND", b""))
 
 
 def build():
@@ -82,9 +121,12 @@ def build():
     (folder/"terrain.json").write_text(json.dumps(meta,ensure_ascii=False,indent=2)+"\n")
     scene = (maps.MAPS/"kirilmis_burun/preview.tscn").read_text()
     scene = scene.replace("kirilmis_burun/", "kuzgun_limani/").replace("KirilmisBurun","KuzgunLimani")
-    # Yalnızca şekil çalışması. Boyama haritası kullanıcı seçimiyle eklenecek.
+    grid = meta["grid"]
+    write_coast_distance(folder, island, grid)
+    bounds = (grid["world_x_min_m"],grid["godot_z_first_row_m"],grid["width"],grid["height"])
     scene = "\n".join(line for line in scene.splitlines() if "paint" not in line)
-    scene = scene.replace('load_steps=7','load_steps=6')
+    scene = scene.replace('[sub_resource type="StandardMaterial3D"', '[ext_resource type="ShaderMaterial" path="res://maps/kuzgun_limani/kiyi/kiyi.tres" id="3_coast"]\n\n[sub_resource type="StandardMaterial3D"',1)
+    scene = scene.replace('script = ExtResource("2_surface")', 'script = ExtResource("2_surface")\ncoast_material = ExtResource("3_coast")\npaint_bounds = Vector4%s' % (bounds,))
     scene = scene.replace('size = 220.0','size = 177.0')
     (folder/"preview.tscn").write_text(scene+"\n")
     template = (maps.MAPS/"kirilmis_burun/demo.tscn").read_text()
