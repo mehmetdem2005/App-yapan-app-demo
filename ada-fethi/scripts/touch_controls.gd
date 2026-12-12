@@ -15,6 +15,7 @@ var hit_center := Vector2.ZERO
 var tree_health := 0
 var tree_max_health := 0
 var _show_hint := true
+var _toolbar_style := StyleBoxFlat.new()
 
 
 func initialize(owner_demo: Node) -> void:
@@ -25,13 +26,18 @@ func initialize(owner_demo: Node) -> void:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toolbar_style.bg_color = Color("142623f0")
+	_toolbar_style.border_color = Color("b4c4a4b0")
+	_toolbar_style.set_border_width_all(2)
+	_toolbar_style.set_corner_radius_all(12)
+	resized.connect(queue_redraw)
 	queue_redraw()
 
 
 func _draw() -> void:
-	var size := get_viewport_rect().size
-	joy_center = Vector2(104, size.y - 122)
+	var size := self.size
 	if joy_touch == -1:
+		joy_center = Vector2(104, size.y - 122)
 		joy_knob = joy_center
 	run_center = Vector2(size.x - 108, size.y - 126)
 	hit_center = run_center - Vector2(0, 108)
@@ -45,9 +51,9 @@ func _draw() -> void:
 		for i in 4:
 			draw_rect(Rect2(249+i*17,size.y-53,12,11),Color("eec58f") if i<b.camp.completed else Color("67746a"))
 		_draw_focus(size*0.5)
-		_observer_buttons(size)
+		_observer_buttons()
 		return
-	_observer_buttons(size)
+	_observer_buttons()
 	if _show_hint:
 		_draw_pill(Vector2(20, 18), Vector2(274, 52), Color(0.055,0.09,0.075,0.83))
 		var keys := "Sol çubukla hareket et" if OS.has_feature("mobile") else "WASD / SHIFT  •  SPACE: VUR"
@@ -78,32 +84,40 @@ func _draw_focus(center: Vector2) -> void:
 		draw_arc(center,radius,angle-span,angle+span,12,tint,1.55,true)
 
 
-func _motion_rect(size: Vector2) -> Rect2:
-	var offset := 570 if demo.autonomous else 432
-	if size.x-offset < 310:
-		return Rect2(size.x-156,84,131,46)
-	return Rect2(size.x-offset,20,131,46)
+func toolbar_rect(index: int) -> Rect2:
+	var mobile := OS.has_feature("mobile")
+	var button_size := Vector2(150,64) if mobile else Vector2(131,46)
+	var right_margin := 54.0 if mobile else 25.0
+	var top_margin := 44.0 if mobile else 20.0
+	var position := Vector2(size.x-right_margin-button_size.x,top_margin)
+	position.x -= (button_size.x+10.0)*index
+	if mobile and position.x < 300:
+		position.x = size.x-right_margin-button_size.x
+		position.y += button_size.y+10.0
+	return Rect2(position,button_size)
 
 
-func _observer_buttons(size: Vector2) -> void:
-	if demo==null: return
+func _toolbar_labels() -> Array[String]:
+	var titles: Array[String] = ["Kamera","Manuel" if demo.autonomous else "Gözlem"]
+	if demo.autonomous:
+		titles.append("×1" if Engine.time_scale == 1.0 else "×0.5")
 	if OS.has_feature("mobile"):
-		var rect := _motion_rect(size)
-		var active: bool = demo.actor.walk!=null
-		var title := "Hareket 03" if demo.actor.runner else "Hareket 02"
-		if demo.actor.steps: title = "Hareket 05"
-		if not active: title = "Hareket 01"
-		_draw_pill(rect.position,rect.size,Color("185849ed") if active else Color("142623dc"))
-		draw_string(ThemeDB.fallback_font,rect.position+Vector2(0,29),title,HORIZONTAL_ALIGNMENT_CENTER,131,15,Color.WHITE)
-	var titles := ["V   Kamera","P   Manuel" if demo.autonomous else "P   Gözlem"]
-	if demo.autonomous: titles.append("T    ×1" if Engine.time_scale==1.0 else "T    ×0.5")
-	if OS.has_feature("mobile"):
-		titles[0] = "Kamera"
-		titles[1] = "Manuel" if demo.autonomous else "Gözlem"
+		var title := "Hareket 01"
+		if demo.actor.walk:
+			title = "Hareket 05" if demo.actor.steps else ("Hareket 03" if demo.actor.runner else "Hareket 02")
+		titles.append(title)
+	return titles
+
+
+func _observer_buttons() -> void:
+	if demo == null:
+		return
+	var titles := _toolbar_labels()
 	for i in titles.size():
-		var x := size.x-156-i*138
-		_draw_pill(Vector2(x,20),Vector2(131,46),Color("142623dc"))
-		draw_string(ThemeDB.fallback_font,Vector2(x,49),titles[i],HORIZONTAL_ALIGNMENT_CENTER,131,15,Color.WHITE)
+		var rect := toolbar_rect(i)
+		draw_style_box(_toolbar_style,rect)
+		draw_string(ThemeDB.fallback_font,rect.position+Vector2(0,rect.size.y*0.5+6.0),
+			titles[i],HORIZONTAL_ALIGNMENT_CENTER,rect.size.x,18,Color.WHITE)
 
 
 func _draw_joystick(center: Vector2, knob: Vector2, active: bool) -> void:
@@ -152,24 +166,27 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
 		get_viewport().set_input_as_handled()
 		return
-	var size := get_viewport_rect().size
+	var size := self.size
 	if demo==null: return
-	if OS.has_feature("mobile") and event is InputEventScreenTouch and event.pressed and _motion_rect(size).has_point(event.position):
-		demo._toggle_motion_sample()
-		get_viewport().set_input_as_handled()
-		return
-	if event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT):
-		if event.pressed:
-			for i in (3 if demo.autonomous else 2):
-				var button := Rect2(size.x-156-i*138,20,131,46)
-				if not button.has_point(event.position):
-					continue
-				match i:
-					0: demo._toggle_view()
-					1: demo._toggle_observer()
-					2: demo._toggle_slow()
-				get_viewport().set_input_as_handled()
-				return
+	event = make_input_local(event)
+	var is_tap: bool = event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT)
+	if is_tap and event.pressed and demo.started:
+		var button_count := (3 if demo.autonomous else 2) + int(OS.has_feature("mobile"))
+		for index in button_count:
+			if not toolbar_rect(index).has_point(event.position):
+				continue
+			get_viewport().set_input_as_handled()
+			match index:
+				0: demo._toggle_view()
+				1: demo._toggle_observer()
+				2:
+					if demo.autonomous:
+						demo._toggle_slow()
+					else:
+						demo._toggle_motion_sample()
+				3: demo._toggle_motion_sample()
+			queue_redraw()
+			return
 	if demo.autonomous:
 		if event is InputEventScreenDrag: demo.apply_camera_drag(event.relative)
 		return
