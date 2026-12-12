@@ -1,5 +1,6 @@
 extends Node3D
 
+const Direct = preload("res://moduller/04-hareket/dogrudan.gd")
 const Eye = preload("res://moduller/08-goz-kamerasi/goz.gd")
 const Follow = preload("res://moduller/09-takip-kamerasi/omuz.gd")
 const Woodcutter := preload("res://scripts/woodcutter.gd")
@@ -30,8 +31,7 @@ var forest_polygon := PackedVector2Array([
 
 @export var walk_speed := 3.2
 @export var run_speed := 5.7
-@export var acceleration := 15.0
-@onready var player: CharacterBody3D = $Player
+@onready var player: Direct = $Player
 @onready var camera_pivot: Node3D = $Player/CameraPivot
 @onready var camera: Camera3D = $Player/CameraPivot/Camera3D
 @onready var visual: Node3D = $Player/Visual
@@ -46,7 +46,6 @@ var chop_time := -1.0
 var approach_left := 0.0
 var first_person := false
 var _tree_hit_requested := false
-var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 
 
 func _ready() -> void:
@@ -61,18 +60,14 @@ func _ready() -> void:
 		if child is StaticBody3D:
 			child.collision_layer = TERRAIN_LAYER
 			child.collision_mask = 0
-	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.34
-	capsule.height = 1.65
-	$Player/CollisionShape3D.shape = capsule
-	player.collision_mask |= TERRAIN_LAYER | Pine.COLLISION_LAYER
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	var spawn := _terrain_surface(START)
 	if spawn.is_empty() or spawn.position.y < 1.0:
 		push_error("Oyuncu için kara üzerinde başlangıç bulunamadı.")
 		return
-	player.position = spawn.position + Vector3.UP * 0.08
+	player.position = spawn.position
+	player.ground_normal = spawn.normal
 	camera_pivot.rotation.x = camera_pitch
 	_add_player_model()
 	_add_trees()
@@ -80,7 +75,6 @@ func _ready() -> void:
 	grass_field.name = "GrassField"
 	$IslandView.add_child(grass_field)
 	grass_field.initialize($IslandView.terrain_paint,$IslandView.paint_bounds,player,camera)
-	player.floor_snap_length = 0.35
 	player.rotation.y = yaw
 	visual.rotation.y = PI
 	if touch_controls.has_method("initialize"):
@@ -92,9 +86,7 @@ func _ready() -> void:
 	atmosphere.fog_density = 0.0019
 	atmosphere.fog_light_color = Color("a8ced2")
 	$IslandView/Sun.light_energy = 1.12
-	$IslandView/Sun.shadow_enabled = true
-	$IslandView/Sun.directional_shadow_max_distance = 13.0
-	$IslandView/Sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	$IslandView/Sun.shadow_enabled = false
 	follow_angle = yaw
 	if OS.has_feature("android") or "--manual" in OS.get_cmdline_user_args():
 		autonomous = false
@@ -265,12 +257,8 @@ func _physics_process(delta: float) -> void:
 	elif not autonomous:
 		var heading := PI if local.length()<0.1 or first_person else atan2(local.x,local.z)
 		visual.rotation.y = rotate_toward(visual.rotation.y,heading,delta*8)
-	var step := acceleration*delta if chop_tree==null else INF
-	player.velocity.x = move_toward(player.velocity.x,target.x,step)
-	player.velocity.z = move_toward(player.velocity.z,target.z,step)
-	player.velocity.y = player.velocity.y-gravity*delta if not player.is_on_floor() else -0.1
 	var previous := player.position
-	player.move_and_slide()
+	player.advance(target,delta,$IslandView/PineForest)
 	var distance := Vector2(player.position.x-previous.x,player.position.z-previous.z).length()
 	actor.braced = chop_tree!=null or (autonomous and brain.state==Brain.Mode.HARVEST)
 	if actor.walk:
@@ -283,6 +271,7 @@ func _physics_process(delta: float) -> void:
 			actor.runner.planned_approach = autonomous and brain.state==Brain.Mode.HARVEST
 		var down := smoothstep(0.32,1.30,-camera_pitch) if first_person and not autonomous and chop_tree==null else 0.0
 		actor.walk.look_down = lerpf(actor.walk.look_down,down,1.0-exp(-delta*18.0))
+	actor.ground_up = (actor.global_basis.inverse()*player.ground_normal).normalized()
 	actor.pose(maxf(0,chop_time),distance/delta,delta)
 	_update_view(delta)
 	if autonomous: touch_controls.queue_redraw()
@@ -294,8 +283,10 @@ func _update_view(delta: float) -> void:
 	if first_person:
 		actor.rig.set_bone_pose_scale(head,Vector3.ONE*0.001)
 	if not autonomous and not (first_person and chop_time>=0):
-		if actor.runner and not first_person:
-			shoulder_view.follow(camera_pivot,camera,TERRAIN_LAYER|Pine.COLLISION_LAYER,delta)
+		if not first_person:
+			shoulder_view.follow(camera_pivot,camera,TERRAIN_LAYER|Pine.COLLISION_LAYER,delta,actor.runner != null)
+		var tilt := -0.178 if actor.runner and not first_person else -0.08
+		camera.rotation.x = tilt * (1.0-smoothstep(0.35,1.45,absf(camera_pitch)))
 		if first_person and actor.walk:
 			# Keep manual pitch/yaw under joystick or mouse control.
 			var head_point := actor.rig.get_bone_global_pose(head).origin
@@ -376,7 +367,6 @@ func _toggle_motion_sample() -> void:
 			camera.position = Vector3(1.05,0.55,4.8)
 			camera.rotation.x = -0.08
 			camera.fov = 66
-		camera_pitch = maxf(camera_pitch,-0.68)
 		camera_pivot.rotation.x = camera_pitch
 		if first_person:
 			camera.position = Vector3(0,0.11,-0.08)
@@ -398,7 +388,6 @@ func _toggle_view() -> void:
 		if not actor.runner: actor.walk.relaxed = 0.0
 		if not first_person:
 			if not actor.runner: actor.walk.look_down = 0.0
-			camera_pitch = maxf(-0.68,camera_pitch)
 			camera_pivot.rotation.x = camera_pitch
 	camera.position = Vector3(0,0.11,-0.08) if first_person else Vector3(1.05,0.55,4.8)
 	camera.near = 0.15 if first_person else 0.05
@@ -414,8 +403,7 @@ func apply_camera_drag(delta: Vector2) -> void:
 	if chop_tree != null:
 		return
 	yaw -= delta.x * 0.0048
-	var lower := Eye.LOWEST_PITCH if actor.walk and first_person else -0.68
-	camera_pitch = clampf(camera_pitch - delta.y * 0.0045,lower,0.10)
+	camera_pitch = clampf(camera_pitch - delta.y * 0.0045,-deg_to_rad(89.0),deg_to_rad(89.0))
 	player.rotation.y = yaw
 	camera_pivot.rotation.x = camera_pitch
 

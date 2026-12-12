@@ -25,6 +25,7 @@ var clips: Array
 var take := 0
 var contact := Vector3(-0.14,0.35,1.02)
 var grip_error := 0.0
+var ground_up := Vector3.UP
 var foot_error := 0.0
 var stride := 0.0
 var braced := false
@@ -257,15 +258,8 @@ func _foot(s: float, stance: float, stride_length: float) -> Transform3D:
 		sole = walk.keep_foot_on_side(sole,s)
 	if steps:
 		sole = steps.placement(self,s,phase,sole,standing)
-	var up := Vector3.UP
-	if is_inside_tree():
-		var point := to_global(sole)
-		var query := PhysicsRayQueryParameters3D.create(point+Vector3.UP*0.8,point-Vector3.UP*0.8,2)
-		var ground := get_world_3d().direct_space_state.intersect_ray(query)
-		if not ground.is_empty():
-			sole.y = to_local(ground.position).y
-			up = (global_basis.inverse()*ground.normal).normalized()
-	var tilt := Basis(Quaternion(Vector3.UP,up))
+	sole.y = -(ground_up.x*sole.x + ground_up.z*sole.z) / maxf(ground_up.y,0.1)
+	var tilt := Basis(Quaternion(Vector3.UP,ground_up))
 	var face := Basis(Vector3.UP,s*(0.10+step_in*0.21))
 	if steps and steps.blend>=1.0:
 		return steps.foot_pose(s,phase,sole,tilt*face,Transform3D.IDENTITY)

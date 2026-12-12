@@ -11,8 +11,8 @@ static func position(point: Vector3, view: Basis, zoom: float) -> Vector3:
 # Manual running camera. Pull in at an obstruction and ease out after passing it.
 var fraction := 1.0
 
-func follow(pivot: Node3D, camera: Camera3D, mask: int, delta: float) -> void:
-	var arm := Vector3(0.64,0.25,3.6)
+func follow(pivot: Node3D, camera: Camera3D, mask: int, delta: float, running := true) -> void:
+	var arm := Vector3(0.64,0.25,3.6) if running else Vector3(1.05,0.55,4.8)
 	var aim := pivot.global_position
 	var end := pivot.to_global(arm)
 	var ray := PhysicsRayQueryParameters3D.create(aim,end,mask)
@@ -23,4 +23,4 @@ func follow(pivot: Node3D, camera: Camera3D, mask: int, delta: float) -> void:
 	fraction = minf(available,lerpf(fraction,1.0,1.0-exp(-delta*7.5)))
 	camera.position = arm*fraction
 	camera.rotation = Vector3(-0.178,0,0)
-	camera.fov = 52
+	camera.fov = 52 if running else 66
