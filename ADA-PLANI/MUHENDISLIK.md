@@ -21,6 +21,10 @@ Agentic Engineering (ajan destekli mühendislik) için her küçük değişiklik
 
 Karar kaydı alanları — tarih, problem, seçenekler, ölçüm, öneri, risk, geri alma, kullanıcının açık yanıtı, uygulanan sürüm. Sessizlik onay sayılmaz.
 
+## 12.12.2026 · Kuzgun Limanı 09
+
+[Ölçüm ve kararlar](11-dunya/README.md). Android test paketinde platforma özel açılış sahnesi Kuzgun Limanı. Masaüstü Kırılmış Burun varsayılanını kullanır. Android özelliği verilen yerel test paketinde açılış yolu doğrulandı. Ayrı uygulama kimliği manuel09. 09 arazi taslağı tek renk malzemeli, boyama haritası olmayan sahnede çim üretimi atlanır. 08'e dönmek için 633cfc7 değişikliğini geri al. Android cihaz ölçümü ve doku seçimleri bekliyor.
+
 ## 12.12.2026 · Manuel 08
 
 Kullanıcı karakter fiziğinin ve gölgelerin kapanmasını, yukarı ve aşağı bakışın genişlemesini istedi. [Kapsam ve sonuçlar](11-dunya/README.md). Bağımsız incelemede ayakların eğimde toprağa girebilmesi saptandı. İki ayrı zemin ışını yerine hareket sırasında tek örneğin normalinden ortak taban düzlemi türetildi. Sıfır girdide sorgu atlanır. İskelet animasyonu çalışır. Ağaç, çevre ve kamera için dünya sorguları korunur. Geri dönüşte önce d6d1f86, sonra 1ca04e8 tersine çevrilir. Yeni arazi yüzeyleri Blender önizlemesi aşamasındadır.

@@ -4,6 +4,14 @@
 
 **Kavram** — Dynamic Environment (dinamik çevre) ve Secondary Motion (ikincil hareket)
 
+## Kuzgun Limanı 09 · Arazi biçimi
+
+- [x] [Blender üreticisi](../../ada-fethi/tools/build_kuzgun.py) mevcut ada koleksiyonunun kıyı, arazi, sadeleştirme ve 16 bit yükseklik kodunu kullanır. [Harita](../../ada-fethi/maps/kuzgun_limani/) ayrı kaynaktır. Yenilemek için ada-fethi içinde `blender -b --python-exit-code 1 -P tools/build_kuzgun.py` çalıştır.
+- [x] Kullanıcı geri bildiriminden sonra ilk taslağın yüksekliği 36,32 m'den 15,85 m'ye indi. Kıyı açıldı. Kara 252 × 132 m. 5.800 üçgen. Merkezi deniz seviyesinin üstünde kalan arazi üçgenlerinde en büyük eğim 22,03°. Teras merkezinin çevresindeki 32 × 18 m alanda üçgen eğiminin ortancası 2,44°, en yükseği 6,45°. Teras bir yerleşim adayıdır.
+- [x] Zemin sorgusu ve 34 çamla başlangıç çalıştı. Oyuncunun hareket işlevi kıyıdan 9,26 m kotuna beş bölümü 3,2 m/sn hızla, her hedefe 18 cm'den yakın geçerek tamamladı. Eğim ölçümleri görsel ağ üzerinden yapıldı. Gerçek cihaz performansı açık.
+- [ ] Sırayla karar ver. İlk seçim kıyı kumu. Aynı noktada Poly Haven [Sand 01](https://polyhaven.com/a/sand_01), [Damp Beach Sand](https://polyhaven.com/a/damp_beach_sand), [Coast Sand 03](https://polyhaven.com/a/coast_sand_03) renk haritaları sırasıyla 1,5 / 2 / 3 m tekrar boyunda karşılaştırıldı. [CC0 lisansı](https://polyhaven.com/license). Önizlemeler geçici. Kullanıcı araziyi onayladıktan sonra seçilen kuma geç. Önceki Blender yüzey önerisi reddedildi.
+- [ ] Sonraki kararları tek tek toprak, bitki örtüsü ve kaya olarak al. Boyama haritası henüz oluşturulmadı.
+
 ## Manuel 08 · 12.12.2026
 
 - [x] [Doğrudan hareket](../../ada-fethi/moduller/04-hareket/dogrudan.gd) oyuncunun konumunu girdiyle değiştirir. Kapsül, yerçekimi ve çarpışma kuvveti kaldırıldı. Arazi yüksekliği ve eğimi hareket sırasında bir kez okunur. Ağaç diplerinde yatay mesafe sınırı var. Yere düşmüş kütüğün uzun kısmından geçilebilir. Tek düzlem sırt ve çukurda iki tabanı ayrı ayrı takip edemez.
