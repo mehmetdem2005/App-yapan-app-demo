@@ -67,6 +67,12 @@ Fizik 60 Hz kalırken 30, 60 ve 120 kare/sn zamanlamasını görüntü çizmeden
 
 İlk grupta `physics_frame` ve `process_frame` sinyalleri arasındaki süre kaydedildi. Bu aralık sahne kodunu da içerir, animasyonu tek başına ayırmaz. İlk 120 örnek çıkarıldı. İkinci grupta ilk 36 çizimden sonra peş peşe `frame_post_draw` sinyalleri arası süre toplandı. Bu kısa örnek yalnız ilk yürüyüşü kapsıyor. İki grup farklı süreçlerde ölçüldü, değerleri toplanmaz. Hiçbirinden Redmi'nin kare süresi tahmin edilmedi.
 
+### Tam çalışma tekrarı
+
+Ayrı bir sonuç klasöründe bütün komut dizisi baştan sona geçti. Hareket örnekleri ve kamera rotaları aynı kaldı. Süreler farklılaştı. İkinci serideki üç işlemci ölçümünün ortancaları 0,483 / 0,431 / 0,379 ms, p99 değerleri 1,549 / 1,501 / 1,063 ms. Yazılımsal çizimde ortancalar 408,875 / 409,797 / 420,221 ms, p99 değerleri 501,328 / 618,301 / 905,740 ms.
+
+**Açık performans bulgusu.** İkinci serinin ilk işlemci koşusunda 2268. örnek 96,577 ms sürdü. Aynı örnek diğer beş koşuda 0,469–0,576 ms arasındaydı. Bu tekil gecikmenin kaynağı belirlenmedi. Veriden çıkarılmadı. Bir sonraki karşılaştırmada işletim sistemi beklemeleri ve sahne maliyetleri ayrı incelenmeli. Bu gözlem mobil cihaz için hız sonucu vermez.
+
 ## 5 · Açık mobil doğrulama
 
 Hedef **Redmi Note 8 Pro Çin sürümü · 8 GB RAM · 128 GB depolama · 1280×720 · 60 FPS (saniyede kare) · kare başına 16,67 ms**. Fiziksel cihaz bağlı değildi. Gerçek telefonda kare süresi, grafik işlemcisi, bellek, ısınma ve pil ölçümü bekliyor. [Cihaz deneyi ve boş ölçüm formu](MOBIL.md).
