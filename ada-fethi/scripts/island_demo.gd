@@ -287,6 +287,12 @@ func _update_view(delta: float) -> void:
 			shoulder_view.follow(camera_pivot,camera,TERRAIN_LAYER|Pine.COLLISION_LAYER,delta,actor.runner != null)
 		var tilt := -0.178 if actor.runner and not first_person else -0.08
 		camera.rotation.x = tilt * (1.0-smoothstep(0.35,1.45,absf(camera_pitch)))
+		if first_person and not actor.walk:
+			var down := smoothstep(0.38,1.32,-camera_pitch)
+			camera.position = Vector3(0,0.11,-0.08)
+			if down > 0.0:
+				var front := Eye.unobstructed(actor,Vector3(0,1.64,0.25),TERRAIN_LAYER|Pine.COLLISION_LAYER)
+				camera.global_position = camera.global_position.lerp(front,down)
 		if first_person and actor.walk:
 			# Keep manual pitch/yaw under joystick or mouse control.
 			var head_point := actor.rig.get_bone_global_pose(head).origin

@@ -13,6 +13,9 @@ var fraction := 1.0
 
 func follow(pivot: Node3D, camera: Camera3D, mask: int, delta: float, running := true) -> void:
 	var arm := Vector3(0.64,0.25,3.6) if running else Vector3(1.05,0.55,4.8)
+	# At steep upward angles the terrain shortens the boom. Move beside the shoulder.
+	var upward := smoothstep(0.42,1.48,pivot.rotation.x)
+	arm = arm.lerp(Vector3(1.12,0.18,1.27),upward)
 	var aim := pivot.global_position
 	var end := pivot.to_global(arm)
 	var ray := PhysicsRayQueryParameters3D.create(aim,end,mask)
