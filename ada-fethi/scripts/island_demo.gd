@@ -1,6 +1,6 @@
 extends Node3D
 
-const PLAYER_SCENE := preload("res://assets/third_party/KayKit-Rogue.glb")
+const Woodcutter := preload("res://scripts/woodcutter.gd")
 const Pine := preload("res://assets/karacam/devrilebilir_cam.gd")
 const PineForest := preload("res://scripts/pine_forest.gd")
 const TERRAIN_LAYER := 2
@@ -23,11 +23,12 @@ var forest_polygon := PackedVector2Array([
 
 var camera_pitch := -0.20
 var yaw := 0.0
-var player_animation: AnimationPlayer
-var active_animation := ""
-var idle_animation := ""
-var walk_animation := ""
-var run_animation := ""
+var actor := Woodcutter.new()
+var chop_audio := AudioStreamPlayer3D.new()
+var chop_tree: Pine
+var chop_time := -1.0
+var approach_left := 0.0
+var first_person := false
 var _tree_hit_requested := false
 var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 
@@ -68,19 +69,10 @@ func _ready() -> void:
 
 
 func _add_player_model() -> void:
-	var instance := PLAYER_SCENE.instantiate()
-	instance.name = "KayKitRogue"
-	instance.scale = Vector3.ONE
-	visual.add_child(instance)
-	player_animation = _find_animation_player(instance)
-	if player_animation != null:
-		idle_animation = _find_clip(["Idle", "Unarmed_Idle"])
-		walk_animation = _find_clip(["Walking_A", "Walking_B", "Walking_C"])
-		run_animation = _find_clip(["Running_A", "Running_B"])
-		if idle_animation.is_empty() or walk_animation.is_empty() or run_animation.is_empty():
-			push_warning("KayKit modelinde Idle/Walk/Run kliplerinden biri bulunamadı.")
-		else:
-			_set_animation(idle_animation)
+	visual.add_child(actor)
+	chop_audio.stream = preload("res://assets/characters/chop.wav")
+	chop_audio.position = Vector3(0,1.2,0.9)
+	actor.add_child(chop_audio)
 
 
 func _add_trees() -> void:
@@ -144,16 +136,6 @@ func _find_mesh(node: Node) -> MeshInstance3D:
 	return null
 
 
-func _find_animation_player(node: Node) -> AnimationPlayer:
-	if node is AnimationPlayer:
-		return node
-	for child in node.get_children():
-		var result := _find_animation_player(child)
-		if result != null:
-			return result
-	return null
-
-
 func _terrain_surface(p: Vector2) -> Dictionary:
 	var ray := PhysicsRayQueryParameters3D.create(
 		Vector3(p.x, 60.0, p.y), Vector3(p.x, -20.0, p.y), TERRAIN_LAYER
@@ -178,43 +160,69 @@ func _physics_process(delta: float) -> void:
 	var wants_run := Input.is_key_pressed(KEY_SHIFT) or bool(touch_controls.get("sprint_pressed"))
 	var top_speed := run_speed if wants_run else walk_speed
 	var target := direction * top_speed * minf(moving.length(), 1.0)
-	player.velocity.x = move_toward(player.velocity.x, target.x, acceleration * delta)
-	player.velocity.z = move_toward(player.velocity.z, target.z, acceleration * delta)
+	var tree := _aimed_tree()
+	if _tree_hit_requested and tree != null and chop_tree == null and player.is_on_floor():
+		chop_tree = tree
+		approach_left = 1.8
+	_tree_hit_requested = false
+	if not is_instance_valid(chop_tree):
+		chop_tree = null
+		chop_time = -1.0
+	if chop_tree != null and chop_time < 0.0:
+		var offset := chop_tree.global_position - player.global_position
+		offset.y = 0.0
+		var gap := offset.length() - (0.925 + chop_tree.trunk_radius * chop_tree.scale.x)
+		approach_left -= delta
+		if moving.length() > 0.1 or approach_left <= 0 or chop_tree.state != Pine.State.STANDING:
+			chop_tree = null
+		else:
+			visual.rotation.y = atan2(offset.x,offset.z)-player.rotation.y
+			target = offset.normalized()*clampf(gap/delta,-walk_speed,walk_speed)
+			if absf(gap) < 0.035 and player.is_on_floor():
+				chop_time = 0.0
+				chop_audio.play()
+	if chop_time >= 0:
+		target = Vector3.ZERO
+		var before := chop_time
+		chop_time += delta
+		if before < Woodcutter.CONTACT and chop_time >= Woodcutter.CONTACT:
+			if chop_tree.state == Pine.State.STANDING:
+				chop_tree.hit(TREE_DAMAGE, player.global_position)
+		if chop_time >= Woodcutter.LENGTH:
+			chop_time = -1.0
+			chop_tree = null
+	var step := acceleration*delta if chop_tree == null else INF
+	player.velocity.x = move_toward(player.velocity.x, target.x, step)
+	player.velocity.z = move_toward(player.velocity.z, target.z, step)
 	if not player.is_on_floor():
 		player.velocity.y -= gravity * delta
 	else:
 		player.velocity.y = -0.1
 	player.move_and_slide()
-	var tree := _aimed_tree()
-	if _tree_hit_requested:
-		_tree_hit_requested = false
-		if tree != null:
-			tree.hit(TREE_DAMAGE, player.global_position)
+	if chop_tree != null:
+		tree = chop_tree
 	touch_controls.show_tree_health(ceili(tree.health) if tree != null else 0,
 		ceili(tree.max_health) if tree != null else 0)
-	var speed := Vector2(player.velocity.x, player.velocity.z).length()
-	_set_animation(run_animation if speed > walk_speed + 0.6 else walk_animation if speed > 0.25 else idle_animation)
-	if speed > 0.25:
-		visual.rotation.y = lerp_angle(visual.rotation.y, player.rotation.y + PI, minf(delta * 9.0, 1.0))
+	var speed := Vector2(player.velocity.x,player.velocity.z).length()
+	if chop_tree == null:
+		var heading := PI if speed < 0.25 or first_person else atan2(local.x,local.z)
+		visual.rotation.y = lerp_angle(visual.rotation.y,heading,minf(delta*10,1))
+	actor.pose(maxf(0,chop_time),speed,delta)
+	if first_person:
+		var head := actor.rig.find_bone("Head")
+		actor.rig.set_bone_pose_scale(head,Vector3.ONE*0.001)
 
 
-func _set_animation(name: String) -> void:
-	if player_animation == null or active_animation == name or not player_animation.has_animation(name):
-		return
-	active_animation = name
-	player_animation.play(name, 0.14)
-
-
-func _find_clip(candidates: Array[String]) -> String:
-	if player_animation == null:
-		return ""
-	for clip in candidates:
-		if player_animation.has_animation(clip):
-			return clip
-	return ""
+func _toggle_view() -> void:
+	first_person = not first_person
+	camera.position = Vector3(0,0.11,-0.08) if first_person else Vector3(1.05,0.55,4.8)
+	camera.near = 0.15 if first_person else 0.05
+	camera.fov = 80 if first_person else 66
 
 
 func apply_camera_drag(delta: Vector2) -> void:
+	if chop_tree != null:
+		return
 	yaw -= delta.x * 0.0048
 	camera_pitch = clampf(camera_pitch - delta.y * 0.0045, -0.68, 0.10)
 	player.rotation.y = yaw
@@ -224,6 +232,8 @@ func apply_camera_drag(delta: Vector2) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event is InputEventKey and event.keycode == KEY_V and event.pressed and not event.echo:
+		_toggle_view()
 	elif event is InputEventKey and event.keycode == KEY_ESCAPE and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventKey and event.keycode == KEY_SPACE and event.pressed and not event.echo:
