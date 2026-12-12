@@ -44,6 +44,7 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font,Vector2(44,size.y-42),"Odun  %d    ·    Barınak  %d / 4" % [b.wood,b.camp.completed],HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color.WHITE)
 		for i in 4:
 			draw_rect(Rect2(249+i*17,size.y-53,12,11),Color("eec58f") if i<b.camp.completed else Color("67746a"))
+		_draw_focus(size*0.5)
 		_observer_buttons(size)
 		return
 	_observer_buttons(size)
@@ -55,14 +56,27 @@ func _draw() -> void:
 	_draw_action_button(run_center, "KOŞ", sprint_pressed)
 	_draw_action_button(hit_center, "VUR", tree_health > 0)
 	var aim := size * 0.5
-	draw_circle(aim, 3.5, Color(0.15, 0.18, 0.13, 0.84))
-	draw_circle(aim, 2.0, Color(0.95, 0.93, 0.80, 0.90))
+	_draw_focus(aim)
 	if tree_health > 0:
 		_draw_pill(aim + Vector2(-66, 13), Vector2(132, 25), Color(0.055, 0.09, 0.075, 0.83))
 		draw_string(ThemeDB.fallback_font, aim + Vector2(-66, 30), "Karaçam %d / %d" % [tree_health, tree_max_health],
 			HORIZONTAL_ALIGNMENT_CENTER, 132, 13, Color(0.96, 0.94, 0.82))
 	if OS.has_feature("mobile"):
 		draw_string(ThemeDB.fallback_font, Vector2(size.x - 34, 36), "CAMERA", HORIZONTAL_ALIGNMENT_RIGHT, -1, 11, Color(0.9,0.91,0.81,0.7))
+
+
+func _draw_focus(center: Vector2) -> void:
+	var active: bool = tree_health>0 and demo!=null and not demo.autonomous
+	var ink := Color("142421cf")
+	var tint := Color("ffd28b") if active else Color("fff6ddce")
+	draw_circle(center,3.1,ink)
+	draw_circle(center,1.7,tint)
+	for i in 4:
+		var angle := i*PI/2.0
+		var span := 0.51 if active else 0.26
+		var radius := 9.0 if active else 7.5
+		draw_arc(center,radius,angle-span,angle+span,12,ink,3.4,true)
+		draw_arc(center,radius,angle-span,angle+span,12,tint,1.55,true)
 
 
 func _observer_buttons(size: Vector2) -> void:

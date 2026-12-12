@@ -18,6 +18,12 @@ var stride := 0.0
 var braced := false
 var plant := 0.0
 var gait := 0.0
+var foot_contacts := {}
+var previous_yaw := 0.0
+var turning := 0.0
+var pace := 0.0
+var acceleration_lean := 0.0
+var step_length := 1.2
 var breathing := 0.0
 var chips: Array[MeshInstance3D] = []
 var splinter_age := 1.0
@@ -34,6 +40,7 @@ func _ready() -> void:
 	clips = JSON.parse_string(FileAccess.get_file_as_string("res://assets/characters/forest_motion.json"))
 	var model := MODEL.instantiate()
 	add_child(model)
+	previous_yaw = global_rotation.y
 	rig = model.find_children("*","Skeleton3D")[0]
 	add_child(tool)
 	add_child(bundle)
@@ -138,6 +145,16 @@ func _foot(s: float, stance: float, stride_length: float) -> Transform3D:
 	var step_in := smoothstep(0.0,0.51,plant) if s>0 else smoothstep(0.49,1.0,plant)
 	var standing := Vector3(s*(0.157+0.112*step_in),0,-0.055+s*0.133*step_in)
 	var sole := standing.lerp(Vector3(s*0.12,0,step_z*stride_length-0.035),gait)
+	# Anchor the support foot in world space, releasing it through toe-off.
+	if gait > 0.3 and phase < 0.54 and plant < 0.1:
+		if not foot_contacts.has(s):
+			foot_contacts[s] = to_global(sole)
+		var fixed := to_local(foot_contacts[s])
+		var correction := Vector3(fixed.x-sole.x,0,fixed.z-sole.z)
+		var hold := smoothstep(0.3,0.85,gait)*(1.0-smoothstep(0.43,0.54,phase))
+		sole += correction.limit_length(0.14)*hold
+	else:
+		foot_contacts.erase(s)
 	var up := Vector3.UP
 	if is_inside_tree():
 		var point := to_global(sole)
@@ -151,7 +168,7 @@ func _foot(s: float, stance: float, stride_length: float) -> Transform3D:
 	var roll := Basis(Vector3.RIGHT,lift*(0.8-1.11*swing))
 	var heel := smoothstep(0.38,0.65,stance)*0.27 if s<0 else 0.0
 	roll = roll*Basis(Vector3.RIGHT,heel)
-	var ankle := sole+tilt.y*0.108+Vector3.UP*(lift*0.147+0.05*sin(step_in*PI)+heel*0.13)
+	var ankle := sole+tilt.y*0.108+Vector3.UP*(lift*lerpf(0.093,0.17,smoothstep(2.0,5.5,pace))+0.05*sin(step_in*PI)+heel*0.13)
 	return Transform3D(tilt*face*roll,ankle)
 
 
@@ -192,12 +209,32 @@ func pose(time: float, speed := 0.0, delta := 0.0) -> void:
 	var lateral: float = c[12]
 	slide = c[13]
 	breathing += delta
-	var stride_length := clampf(1.16+speed*0.17,1.2,2.02)
-	stride = fposmod(stride+speed*delta/stride_length,1)
-	gait = move_toward(gait,clampf(speed/1.2,0,1),delta*5.8)
-	var bob := sin(stride*TAU*2-1.2)*gait
+	var heading := global_rotation.y
+	if delta > 0.0:
+		var response := 1.0-exp(-delta*10.0)
+		var rate := angle_difference(previous_yaw,heading)/delta
+		turning = lerpf(turning,clampf(rate/4.4,-1.0,1.0),response)
+		acceleration_lean = lerpf(acceleration_lean,clampf((speed-pace)*4.5,-5.0,6.0),response)
+		pace = lerpf(pace,speed,response)
+		previous_yaw = heading
+	var run := smoothstep(2.7,5.4,pace)
+	var rotation_step := absf(turning)*(1.0-stance)*(1.0-work)
+	var advance := maxf(speed,rotation_step*0.83)
+	var length_goal := clampf(1.04+pace*0.18+run*0.31-load_weight*0.12,1.0,2.28)
+	step_length = lerpf(step_length,length_goal,1.0-exp(-delta*7.0))
+	stride = fposmod(stride+advance*delta/step_length,1.0)
+	gait = move_toward(gait,clampf(advance/1.15,0,1),delta*5.8)
+	var bob := sin(stride*TAU*2-1.2)*gait*(0.8+0.38*run)
 	var sway := sin(stride*TAU)*gait
-	var breath := sin(breathing*2.15)*(1.0-stance)
+	var breath := sin(breathing*2.15+0.14*sin(breathing*0.8))*(1.0-stance)
+	var free := (1.0-stance)*(1.0-work)
+	var idle := free*(1.0-gait)
+	var shift := idle*sin(breathing*0.91)*0.017
+	pelvis.x += shift
+	lean += free*(acceleration_lean+run*7.0+load_weight*4.0)
+	lateral -= free*turning*minf(7.0,pace*2.1)
+	turn += free*(turning*9.0+sin(breathing*0.71)*idle*2.8)
+	hand += Vector3(shift,0.0,-0.026*run*free)
 	var target_load := 1.0 if carrying or building else 0.0
 	load_weight = move_toward(load_weight,target_load,delta*3.5)
 	var crouch := work
@@ -206,8 +243,8 @@ func pose(time: float, speed := 0.0, delta := 0.0) -> void:
 	pelvis += Vector3(0.032*sway,0.006*breath+0.027*bob-0.031*gait-0.205*crouch,0.026*crouch)
 	hand += Vector3(0.025*sway,0.016*bob+0.008*breath,0.018*sway)
 	plant = move_toward(plant,1.0 if braced or time>0.0 else 0.0,delta*2.25)
-	var left := _foot(1,lock,stride_length)
-	var right := _foot(-1,lock,stride_length)
+	var left := _foot(1,lock,step_length)
+	var right := _foot(-1,lock,step_length)
 	var ground_bias := (left.origin.y+right.origin.y)*0.5-0.108
 	pelvis.y += ground_bias*(1.0-gait)
 	# Lower the pelvis instead of stretching a planted leg on slopes.
@@ -226,7 +263,7 @@ func pose(time: float, speed := 0.0, delta := 0.0) -> void:
 		var flex := lean*frac
 		if part=="Head" or part=="Neck":
 			flex += 14*stance+5
-		var orientation := Basis.from_euler(Vector3(deg_to_rad(flex),deg_to_rad(turn*frac),deg_to_rad(lateral*frac)))
+		var orientation := Basis.from_euler(Vector3(deg_to_rad(flex),deg_to_rad(turn*frac-7.0*sway*(1.0-frac)+turning*free*(5.0 if part=="Head" else 0.0)),deg_to_rad(lateral*frac)))
 		var pose_bone := rig.get_bone_global_pose(id)
 		pose_bone.basis = orientation*rig.get_bone_global_rest(id).basis
 		rig.set_bone_global_pose(id,pose_bone)
