@@ -4,6 +4,13 @@
 
 **Kavram** — Dynamic Environment (dinamik çevre) ve Secondary Motion (ikincil hareket)
 
+## Kuzgun · 07 Bitki çeşitliliği ve toplama
+
+- [x] 124 çam, 44 Rubus, 44 Ageratina, 2.190 taş ve 6.079 çim kümesi. [Fotoğraf kaynakları ve lisanslar](../../ada-fethi/maps/kuzgun_limani/doga/KAYNAKLAR.md). Sarı ve yeşil iki PNG üç kesişen düzlemde gösterilir. Gölge ve fizik eklenmedi.
+- [x] Blender 4.3.2, dört taş formu, yaprak kartları ve köşe renklerine işlenen ortam kararması. Model üreticisi doga/model.py. Önce toprak, sonra otlar ve doga klasörlerindeki bake.gd dosyalarını Godot ile çevrimdışı çalıştır.
+- [x] 2,65 m yakınlıkta TOPLA veya E. Her çalıda beş grup. Her 60 oyun saniyesinde bir grup geri döner. Sayaç oturumluk. Godot testi için `godot --headless --script res://maps/kuzgun_limani/doga/test.gd`.
+- [ ] Redmi Note 8 Pro ile 720p ölçümü. Yoğun sahnede yaprakların üst üste çizim maliyetini kontrol et.
+
 ## Kuzgun · 06 Orman ve kıyı
 
 - [x] Kuzgun sahnesinde 54 batı, 21 orta ve 21 doğu çamı. Başlangıçta 6,5 m açıklık. Diğer sahnelerde varsayılan 34. [Rob Tuytel, Forrest Ground 03](https://polyhaven.com/a/forrest_ground_03), CC0. Çam iğneleri gövdeye doğru artar. Dış sahillerde kum genişliği eğimle azalır.

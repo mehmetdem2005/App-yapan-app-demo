@@ -109,12 +109,12 @@ func _add_trees() -> void:
 	rng.seed = 191827
 	var transforms: Array[Transform3D] = []
 	var tries := 0
-	var target := 96 if extra_groves else 34
+	var target := 124 if extra_groves else 34
 	while transforms.size() < target and tries < 1800:
 		tries += 1
 		var p := Vector2(rng.randf_range(-91.0, -11.0), rng.randf_range(-50.0, 2.0))
 		var count := transforms.size()
-		if count >= 54:
+		if count >= 66:
 			# Leave the crest and landing clear between the eastern groves.
 			var center := Vector2(12,-25) if (count % 2 == 0) else Vector2(76,-9)
 			var span := Vector2(24,21) if (count % 2 == 0) else Vector2(23,24)

@@ -1,12 +1,17 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
-varying vec3 tint;
+uniform sampler2D green : source_color, filter_linear_mipmap;
+uniform sampler2D dry : source_color, filter_linear_mipmap;
+varying float yellow;
 void vertex() {
 	vec3 base = MODEL_MATRIX[3].xyz;
 	float fade = 1.0 - smoothstep(12.0, 23.0, distance(base, CAMERA_POSITION_WORLD));
 	VERTEX *= fade;
-	tint = COLOR.rgb * mix(vec3(0.245,0.25,0.135),vec3(0.49,0.51,0.29),UV.y);
+	yellow = COLOR.a;
 }
 void fragment() {
-	ALBEDO = tint;
+	vec4 blade = yellow > 0.5 ? texture(dry,UV) : texture(green,UV);
+	ALBEDO = blade.rgb * mix(1.0,0.54,UV.y);
+	ALPHA = blade.a;
+	ALPHA_SCISSOR_THRESHOLD = 0.34;
 }

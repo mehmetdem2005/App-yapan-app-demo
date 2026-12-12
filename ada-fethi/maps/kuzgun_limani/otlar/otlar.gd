@@ -1,6 +1,8 @@
 extends Node3D
 
 const POINTS_PATH := "res://maps/kuzgun_limani/otlar/yerlesim.res"
+const GREEN := preload("../doga/ot_yesil.png")
+const DRY := preload("../doga/ot_sari.png")
 const GRASS := preload("ot.gdshader")
 
 func _ready() -> void:
@@ -22,7 +24,7 @@ func _ready() -> void:
 			var rotation := Basis(Vector3.UP, rng.randf()*TAU).scaled(Vector3.ONE*p.w)
 			batch.set_instance_transform(i, Transform3D(rotation,Vector3(p.x,p.y-0.031,p.z)))
 			var dry := rng.randf()
-			batch.set_instance_color(i,Color(0.93+dry*0.16,0.94+dry*0.06,0.86+dry*0.24))
+			batch.set_instance_color(i,Color(1.0,1.0,1.0,1.0 if dry < 0.23 else 0.0))
 		var tile := MultiMeshInstance3D.new()
 		tile.multimesh = batch
 		tile.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -33,18 +35,15 @@ func _ready() -> void:
 func _tuft(rng: RandomNumberGenerator) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 18:
-		var dir := Vector3.RIGHT.rotated(Vector3.UP, i*2.4)
-		var root := dir * rng.randf_range(0.012,0.165)
-		var width := dir.cross(Vector3.UP) * rng.randf_range(0.006,0.012)
-		var height := rng.randf_range(0.105,0.25)
-		var mid := root + Vector3.UP * height * 0.56 + dir * 0.025
-		var tip := root + Vector3.UP * height + dir * rng.randf_range(0.06,0.21)
-		var verts := [root-width, root+width, mid-width*0.65, mid+width*0.65, tip]
-		for index in [0,1,2,2,1,3,2,3,4]:
-			surface.set_uv(Vector2(0.0, clampf(verts[index].y / height,0,1)))
-			surface.add_vertex(verts[index])
+	for i in 3:
+		var width := Vector3.RIGHT.rotated(Vector3.UP, i*PI/3.0)*0.23
+		var top := Vector3.UP*rng.randf_range(0.25,0.33) + Vector3.RIGHT*0.035
+		for uv in [Vector2(0,0),Vector2(1,0),Vector2(0,1),Vector2(0,1),Vector2(1,0),Vector2(1,1)]:
+			surface.set_uv(uv)
+			surface.add_vertex(width*(uv.x*2.0-1.0)+top*(1.0-uv.y))
 	var material := ShaderMaterial.new()
 	material.shader = GRASS
+	material.set_shader_parameter("green",GREEN)
+	material.set_shader_parameter("dry",DRY)
 	surface.set_material(material)
 	return surface.commit()

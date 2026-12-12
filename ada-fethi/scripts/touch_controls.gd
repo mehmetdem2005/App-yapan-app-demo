@@ -4,6 +4,7 @@ signal camera_dragged(delta: Vector2)
 
 var move_vector := Vector2.ZERO
 var sprint_pressed := false
+var nature
 var demo: Node
 var joy_touch := -1
 var look_touch := -1
@@ -20,6 +21,7 @@ var _toolbar_style := StyleBoxFlat.new()
 
 func initialize(owner_demo: Node) -> void:
 	demo = owner_demo
+	nature = demo.get_node_or_null("Doga")
 	queue_redraw()
 
 
@@ -62,6 +64,13 @@ func _draw() -> void:
 	_draw_joystick(joy_center, joy_knob, joy_touch >= 0)
 	_draw_action_button(run_center, "KOŞ", sprint_pressed)
 	_draw_action_button(hit_center, "VUR", tree_health > 0)
+	if nature != null and nature.target >= 0:
+		var box := harvest_rect()
+		var n: int = nature.stock[nature.target]
+		_draw_pill(box.position,box.size,Color("17291dec"))
+		var title := "TOPLA  %d/5" % n if n>0 else "%d sn" % ceili(nature.timers[nature.target])
+		draw_string(ThemeDB.fallback_font,box.position+Vector2(0,27),title,HORIZONTAL_ALIGNMENT_CENTER,144,18,Color("ffdfac"))
+		draw_string(ThemeDB.fallback_font,box.position+Vector2(0,51),"Böğürtlen · %d" % nature.inventory,HORIZONTAL_ALIGNMENT_CENTER,144,14,Color.WHITE)
 	var aim := size * 0.5
 	_draw_focus(aim)
 	if tree_health > 0:
@@ -69,6 +78,9 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, aim + Vector2(-66, 30), "Karaçam %d / %d" % [tree_health, tree_max_health],
 			HORIZONTAL_ALIGNMENT_CENTER, 132, 13, Color(0.96, 0.94, 0.82))
 
+
+func harvest_rect() -> Rect2:
+	return Rect2(size.x-317,size.y-267,144,68)
 
 func _draw_focus(center: Vector2) -> void:
 	var active: bool = tree_health>0 and demo!=null and not demo.autonomous
@@ -168,9 +180,17 @@ func _input(event: InputEvent) -> void:
 		return
 	var size := self.size
 	if demo==null: return
+	if nature != null and nature.target >= 0 and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
+		nature.collect()
+		get_viewport().set_input_as_handled()
+		return
 	event = make_input_local(event)
 	var is_tap: bool = event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT)
 	if is_tap and event.pressed and demo.started:
+		if nature != null and nature.target >= 0 and harvest_rect().has_point(event.position):
+			nature.collect()
+			get_viewport().set_input_as_handled()
+			return
 		var button_count := (3 if demo.autonomous else 2) + int(OS.has_feature("mobile"))
 		for index in button_count:
 			if not toolbar_rect(index).has_point(event.position):

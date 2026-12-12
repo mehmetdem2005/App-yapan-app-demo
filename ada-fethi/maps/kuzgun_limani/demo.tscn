@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://maps/kuzgun_limani/preview.tscn" id="1_island"]
 [ext_resource type="Script" path="res://scripts/island_demo.gd" id="2_demo"]
@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://moduller/04-hareket/dogrudan.gd" id="4_direct"]
 
 [ext_resource type="Script" path="res://maps/kuzgun_limani/otlar/otlar.gd" id="5_grass"]
+
+[ext_resource type="Script" path="res://maps/kuzgun_limani/doga/doga.gd" id="6_doga"]
 
 [node name="IslandDemo" type="Node3D"]
 script = ExtResource("2_demo")
@@ -43,3 +45,6 @@ script = ExtResource("3_controls")
 
 [node name="CayirOtlari" type="Node3D" parent="."]
 script = ExtResource("5_grass")
+
+[node name="Doga" type="Node3D" parent="."]
+script = ExtResource("6_doga")
