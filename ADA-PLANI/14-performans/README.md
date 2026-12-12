@@ -1,0 +1,16 @@
+# 14 · Performans ve kalite
+
+[Proje listesine dön](../README.md)
+
+**Kavram** — Frame Budget (kare süresi bütçesi)
+
+## Sırayla yapılacaklar
+
+- [ ] Gerçek telefonda aynı rotanın ısınmış ölçümünü al. İşlemci, grafik işlemcisi, bellek, çizim çağrıları, fizik, animasyon ve ağ maliyetini kaydet.
+- [ ] LOD (uzaklığa göre ayrıntı), görünürlük eleme, ortak malzeme, bölgesel toplu çizim, nesne havuzu ve güncellemeleri zamana yayma yöntemlerini teker teker karşılaştır.
+
+## Kabul deneyi
+
+- [ ] Aynı cihaz ve çözünürlükte önce ve sonra ölç. En pahalı yüzde birlik kareleri, sıcaklıkla düşüşü ve kazı sıçramalarını raporla.
+
+Sonucu, sürümü ve ölçümü ana listeye bağla. İlgili kararlar için [mühendislik kaydını](../MUHENDISLIK.md) oku.
