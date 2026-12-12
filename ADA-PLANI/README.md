@@ -6,6 +6,8 @@
 
 ## Yapılanlar
 
+- [x] 12. [Manuel 07](12-yapay-zeka/README.md) sağ üstteki dokunma alanlarını büyütür. Üç ekran boyutunda kamera, gözlem ve hareket seçimi geçti. [Android test derlemesi](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/48999849564)
+
 - [x] 12. [Karaçam 06 · Android manuel başlangıç](12-yapay-zeka/README.md) oyuncu kontrolünde açılır. Gözlem isteğe bağlıdır. [Oyun kodu](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/5c419668edddbd9be431c8423e3a4b839d1bd0ac) · [Android test derlemesi](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/48998739707)
 
 - [x] 05 ve 14. [Karaçam 06 · Dallar ve tepe biçimleri](05-agac/KARACAM-06.md) gözlem dalında. Dokular korundu. 34 ağaçta 170 uzaklık kontrolü geçti. [Oyun kodu](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/7334f1d25ca5377078fb7d5559493c6061612799) · [Android testi](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/48998148398)

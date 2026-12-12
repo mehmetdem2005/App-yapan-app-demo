@@ -4,6 +4,12 @@
 
 **Kavram** — Utility AI (faydaya göre seçim) ve GOAP (hedefe yönelik eylem planlama)
 
+## Manuel 07 · Sağ üst düğmeler
+
+- [x] Çizim ve dokunma aynı düğme alanını kullanır. Dokunma koordinatları arayüzün yerel koordinatlarına çevrilir. Mobil düğmeler 150×64 birim ve ekran kenarından 54 birim içeride.
+- [x] [Dokunma deneyi](manuel.gd) mobil özellikleri etkin masaüstü paketinde 1280×720, 1560×720 ve 2340×1080 boyutlarında kamera, gözlem, manuel dönüş, hareket seçimi, çubuk ve durmayı doğruladı.
+- [ ] Redmi Note 8 Pro üzerinde fiziksel dokunmayı doğrula. Android 07 ayrı uygulama kimliğiyle kurulur.
+
 ## Karaçam 06 · Manuel açılış · 12.12.2026
 
 - [x] Android test paketi **Ada Fethi Manuel** adıyla, `com.mehmetdemirel.adafethi.manuel` kimliğiyle açılır. Eski otonom uygulama kurulu kalabilir. Masaüstünde eski başlangıç korunur. Her iki mod da [aynı sahneyi](../../ada-fethi/scripts/island_demo.gd) kullanır.

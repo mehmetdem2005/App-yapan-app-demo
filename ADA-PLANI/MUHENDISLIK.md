@@ -21,6 +21,10 @@ Agentic Engineering (ajan destekli mühendislik) için her küçük değişiklik
 
 Karar kaydı alanları — tarih, problem, seçenekler, ölçüm, öneri, risk, geri alma, kullanıcının açık yanıtı, uygulanan sürüm. Sessizlik onay sayılmaz.
 
+## 12.12.2026 · Manuel 07 düğmeleri
+
+Kullanıcı sağ üstteki düğmelere dokunamadığını bildirdi. [Dokunma deneyi](12-yapay-zeka/README.md) büyüyen düğmeleri ve ortak koordinat hesabını doğrular. Android test imzaları her derlemede değiştiği için 07 ayrı uygulama kimliğiyle kurulur. Geri alma için gözlem dalında be417a6 değişikliğini tersine çevir.
+
 ## 12.12.2026 · Manuel Android paketi
 
 Kullanıcı doğrudan oynamak istedi. [Deney ve test](12-yapay-zeka/README.md) gözlem dalı içindir. Her Android derlemesinde ayrı test imzası üretildiğinden eski paketin üzerine kurulum reddedilebiliyordu. Ayrı uygulama kimliği eski testi silmeden kurulum sağlar ve iki sürüm ayrı depolama kullanır. Masaüstünde gözlem korunur. Android açılışında yapay zekâ başlatılmaz. Gözlem ve Manuel düğmeleri oturum içinde geçiş sağlar. Önceki paket ayarına dönüş için yalnız 5c41966 değişikliğini geri al. Normal dala aktarım yapılmadı.
