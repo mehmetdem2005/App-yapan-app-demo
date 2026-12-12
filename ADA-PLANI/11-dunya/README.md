@@ -6,8 +6,8 @@
 
 ## Kuzgun · 03 Açık çayır
 
-- [x] Charlotte Baglioni, [Grass Ground](https://polyhaven.com/a/grass_ground), CC0. 1024 × 1024 renk taraması 2,51 m ve 12 m ölçekte kullanıldı. Koy üstündeki denemeyi yükseklik, eğim ve çam örtüsü sınırlar. 1,45 m ve altında çayır etkisi yok.
-- [x] Godot 4.7.2 ile altı açı karşılaştırıldı. Çam dibi yakın karesi aynı kaldı.
+- [x] Charlotte Baglioni, [Grass Ground](https://polyhaven.com/a/grass_ground), CC0. 1024 × 1024 renk taraması 2,51 m ve 18 m ölçekte kullanıldı. İlk denemenin elips sınırı ve üst yükseklik sınırı kaldırıldı. Kıyı uzaklığı, eğim ve taramanın kuru bölgeleri geçişi belirler. 0,35 m ve altında çayır yok. Kum ve çam altı toprağı öncelikli.
+- [x] Godot 4.7.2 ile yedi açıdan önce ve sonra görüntüleri alındı.
 - [ ] Görsel kabul ve Redmi Note 8 Pro ölçümü bekleniyor. Kaya ve üç boyutlu ot eklenmedi.
 
 ## Kuzgun · 02 Çam altı toprağı

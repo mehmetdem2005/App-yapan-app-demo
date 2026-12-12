@@ -38,22 +38,21 @@ void fragment() {
 	vec3 beach = mix(fine, coarse, 0.24);
 	vec3 sand = beach * mix(vec3(1.28,1.30,1.29), vec3(0.82,0.85,0.88), moisture);
 	vec3 ground = vec3(0.34,0.285,0.19);
-	if (point.y > 1.45) {
+	if (point.y > 0.35) {
 		float density = texture(canopy, (point.xz + vec2(99.0,60.0)) / vec2(100.0,72.0)).r;
-		// Koyun arkasındaki açık seki. Çam örtüsü ve dik yamaçlarda söner.
-		float terrace = 1.0 - smoothstep(0.32, 1.0, length((point.xz - vec2(-32.0,-1.0)) / vec2(36.0,25.0)));
-		float grass = terrace * smoothstep(1.45, 1.85, point.y)
-			* (1.0 - smoothstep(3.2, 5.8, point.y))
-			* (1.0 - smoothstep(0.12, 0.31, grade))
-			* (1.0 - smoothstep(0.0, 0.5, density));
-		if (grass > 0.0) {
+		// Açık düzlükler ve sırtlar aynı örtüyü paylaşır.
+		// Kuru parçalar, eğim ve mevcut çam örtüsü sınırı belirler.
+		if (grade < 0.48 && density < 0.85) {
+			vec3 patch = texture(meadow, (rotated + 1.7 * (sand_uv - point.xz)) / 18.0).rgb;
+			float vigor = smoothstep(0.26, 0.47, patch.g);
+			float grass = smoothstep(0.35, 1.36, point.y)
+				* smoothstep(4.0, 10.5, meters + 3.0 * vigor)
+				* (1.0 - smoothstep(0.12, 0.39, grade - 0.09 * vigor));
 			vec3 turf = texture(meadow, sand_uv / 2.51).rgb;
-			vec3 patch = texture(meadow, rotated / 12.0).rgb;
 			vec3 field = mix(turf, patch, 0.34) * vec3(0.85,1.05,0.80);
-			float growth = smoothstep(0.18, 0.55, patch.g);
-			ground = mix(ground, field, grass * mix(0.70, 1.0, growth));
+			ground = mix(ground, field, grass * mix(0.56, 1.0, vigor));
 		}
-		if (density > 0.0) {
+		if (density > 0.0 && point.y > 1.45) {
 			vec3 earth = texture(soil, rotated * 0.5).rgb;
 			float blend = smoothstep(0.0, 0.85, density + grain * density * (1.0-density));
 			ground = mix(ground, earth * vec3(0.88,1.01,1.12), blend * smoothstep(1.45,1.8,point.y));

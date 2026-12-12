@@ -6,7 +6,7 @@
 
 ## Yapılanlar
 
-- [x] Koyun üstündeki açıklıkta çayır katmanı denendi.
+- [x] Çayır dağılımı kıyı uzaklığı, eğim ve çam örtüsüne göre genişletildi.
 - [x] [Çam altı toprağı](11-dunya/README.md) için ilk örnek hazır.
 - [ ] [Çayır denemesini](11-dunya/README.md) değerlendir. Kaya ve küçük bitkiler bekliyor.
 - [x] 11. [Kuzgun 10 · İç koyun kumu](11-dunya/README.md). Tek plaj taraması ve suya uzaklığa göre nem. [Son düzeltme](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/ab8761b4c64b587ffea262fc1a510a71d7282611) · [Android testi](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/49004333603)
