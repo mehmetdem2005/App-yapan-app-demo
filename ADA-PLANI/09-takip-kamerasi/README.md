@@ -14,3 +14,8 @@
 - [ ] Ağaç arası, kaya dibi, dik eğim ve gemide duvar geçişi, ani sıçrama ve karakterin hedefi örtmesi kontrolü.
 
 Sonucu, sürümü ve ölçümü ana listeye bağla. İlgili kararlar için [mühendislik kaydını](../MUHENDISLIK.md) oku.
+
+## 12.12.2026 · [Hareket 02](../08-goz-kamerasi/HAREKET-02.md)
+
+- [x] Yüksüz yürüyüş ve taşıma sırasında daha alçak gözlem kadrajı, mevcut yakın çekime geçiş ve engel kontrolüyle çalışıyor.
+- [ ] Kamera arkası engeller ve dar geçitler için ayrı rotayı doğrula.

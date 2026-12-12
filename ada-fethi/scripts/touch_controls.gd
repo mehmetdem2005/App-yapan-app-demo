@@ -79,8 +79,21 @@ func _draw_focus(center: Vector2) -> void:
 		draw_arc(center,radius,angle-span,angle+span,12,tint,1.55,true)
 
 
+func _motion_rect(size: Vector2) -> Rect2:
+	var offset := 570 if demo.autonomous else 432
+	if size.x-offset < 310:
+		return Rect2(size.x-156,84,131,46)
+	return Rect2(size.x-offset,20,131,46)
+
+
 func _observer_buttons(size: Vector2) -> void:
 	if demo==null: return
+	if OS.has_feature("mobile"):
+		var rect := _motion_rect(size)
+		var active: bool = demo.actor.walk!=null
+		var title := "Hareket 02" if active else "Hareket 01"
+		_draw_pill(rect.position,rect.size,Color("185849ed") if active else Color("142623dc"))
+		draw_string(ThemeDB.fallback_font,rect.position+Vector2(0,29),title,HORIZONTAL_ALIGNMENT_CENTER,131,15,Color.WHITE)
 	var titles := ["V   Kamera","P   Manuel" if demo.autonomous else "P   Gözlem"]
 	if demo.autonomous: titles.append("T    ×1" if Engine.time_scale==1.0 else "T    ×0.5")
 	for i in titles.size():
@@ -120,6 +133,10 @@ func _draw_pill(position: Vector2, size: Vector2, color: Color) -> void:
 func _input(event: InputEvent) -> void:
 	var size := get_viewport_rect().size
 	if demo==null: return
+	if OS.has_feature("mobile") and event is InputEventScreenTouch and event.pressed and _motion_rect(size).has_point(event.position):
+		demo._toggle_motion_sample()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT):
 		if event.pressed and event.position.y<83 and event.position.x>size.x-(432 if demo.autonomous else 294):
 			if event.position.x>size.x-160: demo._toggle_view()

@@ -19,3 +19,14 @@ Sonucu, sürümü ve ölçümü ana listeye bağla. İlgili kararlar için [müh
 
 - [x] [Blender denetimi](../14-performans/olcum/agirlik.py) ile gerçek karakterde dört yüzey noktasının kemik ağırlıkları doğrulandı. Kaynak dosya korunuyor.
 - [ ] Hareket klipleri üretilince aynı zamanlarda Blender ve Godot konumlarını karşılaştır.
+
+## 12.12.2026 · [Hareket 02](../08-goz-kamerasi/HAREKET-02.md)
+
+- [x] Blender’da 40 karelik yürüyüş çevriminin kalça, göğüs ve el kontrol eğrileri üretildi. [Üretim betiği](../../ada-fethi/moduller/13-uretim/yuruyus.py) · [Oyun verisi](../../ada-fethi/moduller/04-hareket/adim.gd)
+- [ ] Tam iskeletli başlangıç, bitiş ve dönüş klipleri ayrı aşama.
+
+Depo kökünden Blender 4.3 ile yeniden üretmek için aşağıdaki komutu çalıştır. Betik oyun örnek tablosunu yeniden yazar. Çıktı dosyası kontrol eğrilerini içerir. Karakter ağı ve iskeleti Godot tarafındadır.
+
+```sh
+ADA_CURVES=/tmp/adim.blend blender -b --python-exit-code 1 -P ada-fethi/moduller/13-uretim/yuruyus.py
+```

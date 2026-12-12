@@ -1,5 +1,9 @@
 extends Node3D
 
+const Joints = preload("res://moduller/03-anatomi/eklem.gd")
+const Walk = preload("res://moduller/04-hareket/yuruyus.gd")
+var walk: Walk
+
 const MODEL := preload("res://assets/characters/woodcutter.glb")
 const TOOL := preload("res://assets/characters/forester.glb")
 const CONTACT := 0.80
@@ -37,6 +41,8 @@ var slide := 0.08
 var hand_targets := {}
 
 func _ready() -> void:
+	if "--adim02" in OS.get_cmdline_user_args():
+		walk = Walk.new()
 	clips = JSON.parse_string(FileAccess.get_file_as_string("res://assets/characters/forest_motion.json"))
 	var model := MODEL.instantiate()
 	add_child(model)
@@ -95,7 +101,7 @@ func _limb(root: int, mid: int, tip: int, goal: Vector3, bend: Vector3) -> float
 	return rig.get_bone_global_pose(tip).origin.distance_to(goal)
 
 
-func _arm(side: String, s: float, pitch: float, yaw: float, working: float) -> void:
+func _arm(side: String, s: float, pitch: float, yaw: float, working: float, delta: float) -> void:
 	var arm := rig.find_bone(side+"Arm")
 	var fore := rig.find_bone(side+"ForeArm")
 	var hand := rig.find_bone(side+"Hand")
@@ -105,17 +111,41 @@ func _arm(side: String, s: float, pitch: float, yaw: float, working: float) -> v
 	var cross_axis := Basis(Vector3.UP,yaw).x.slide(tool.basis.y).normalized()
 	var palm := Basis(-s*tool.basis.y,cross_axis.cross(tool.basis.y),-s*cross_axis)
 	palm = palm.rotated(cross_axis,clampf(-pitch*0.46,-0.89,0.2))
+	if walk:
+		palm = palm.slerp(walk.palm_basis(s,walk.raised_axis if s>0 else tool.basis.y),walk.weight)
+	var loose := walk.low_hold() if walk else 0.0
+	if loose > 0.0 and s < 0:
+		var x := tool.basis.y
+		var y := Vector3.DOWN.slide(x).normalized()
+		palm = palm.slerp(Basis(x,y,x.cross(y)),loose)
 	var carry_basis := Basis(-s*Vector3.UP,Vector3.BACK,-s*Vector3.RIGHT)
 	var hand_load := bundle.transform*Vector3(s*0.202,-0.047,-0.035)
+	if walk:
+		carry_basis = bundle.basis*Basis(Vector3.RIGHT,0.29)
+		hand_load = bundle.transform*Vector3(s*0.221,0.034,-0.149)
 	palm = palm.slerp(carry_basis,load_weight)
 	grip = grip.lerp(hand_load,load_weight)
-	var wrist := grip - palm.y*0.094 - palm.z*0.049
+	var wrist := grip - palm*Joints.GRIP if walk else grip - palm.y*0.094 - palm.z*0.049
+	var free_hand := loose*(1.0-load_weight) if s>0 else 0.0
+	if free_hand>0:
+		wrist = wrist.lerp(walk.resting_wrist(),free_hand)
+		palm = palm.slerp(walk.resting_palm(),free_hand)
 	hand_targets[side] = wrist
 	# Scapula follows the reach before the elbow extends.
 	var upper := rig.get_bone_global_pose(arm).origin
 	var extension := smoothstep(0.37,0.62,upper.distance_to(wrist))
 	_aim(shoulder,arm,upper+upper.direction_to(wrist)*extension*0.128)
 	var bend := Vector3(s*(0.83+working*0.31),-1,-0.57)
+	if walk and walk.first_person:
+		bend = bend.lerp(Vector3(0.08*s,-1,-0.3),walk.weight)
+	if loose > 0:
+		bend = bend.lerp(Vector3(0.14*s,-0.5,-1),loose)
+	if walk and maxf(walk.weight,load_weight)>0.001:
+		var solved := Joints.hand_frame(palm,wrist,rig.get_bone_global_pose(arm).origin,
+			rig.get_bone_rest(fore).origin.length(),rig.get_bone_rest(hand).origin.length(),bend,maxf(walk.weight,load_weight))
+		palm = solved.basis
+		wrist = solved.origin
+		hand_targets[side] = wrist
 	var error := _limb(arm,fore,hand,wrist,bend)
 	grip_error = maxf(grip_error,error)
 	# Share pronation with the forearm to avoid a sharp crease at the wrist.
@@ -125,16 +155,30 @@ func _arm(side: String, s: float, pitch: float, yaw: float, working: float) -> v
 	var aim := palm.x.slide(line).normalized()
 	var twist := clampf(ref.signed_angle_to(aim,line),-1.38,1.38)
 	basis_fore.basis = Basis(line,twist*0.52)*basis_fore.basis
+	if walk:
+		basis_fore.basis = walk.stabilize_roll(side,basis_fore.basis,line,delta)
 	rig.set_bone_global_pose(fore,basis_fore)
 	rig.set_bone_global_pose(hand,Transform3D(palm,rig.get_bone_global_pose(hand).origin))
 	for finger in ["Index","Middle","Ring","Pinky"]:
 		for j in 3:
-			_rotate(side+"Hand"+finger+str(j+1),Vector3.RIGHT,[0.59,1.03,0.74][j]*(1.0-0.43*load_weight))
+			_rotate(side+"Hand"+finger+str(j+1),Vector3.RIGHT,[0.59,1.03,0.74][j]*(1.0-0.43*load_weight)*(1.0-0.68*free_hand))
 	var thumb := rig.find_bone(side+"HandThumb1")
 	var knuckle := grip - palm.y*0.025 - palm.x*s*0.036
+	if walk:
+		knuckle = knuckle.lerp(wrist+palm*Vector3(-s*0.049,0.075,0.046),walk.weight)
 	_aim(thumb,rig.find_bone(side+"HandThumb2"),knuckle)
-	_aim(rig.find_bone(side+"HandThumb2"),rig.find_bone(side+"HandThumb3"),knuckle+palm.z*0.022)
+	var end := knuckle+palm.z*0.022
+	if walk:
+		end = end.lerp(wrist+palm*Vector3(-s*0.028,0.088,0.067),walk.weight)
+	_aim(rig.find_bone(side+"HandThumb2"),rig.find_bone(side+"HandThumb3"),end)
 	_rotate(side+"HandThumb3",Vector3.RIGHT,0.52)
+	if walk and walk.weight>0.0:
+		var tip := rig.find_bone(side+"HandThumb3")
+		var pose_tip := rig.get_bone_global_pose(tip)
+		var direction := palm*Vector3(s*0.96,0.23,0.16).normalized()
+		var bend_tip := Quaternion(pose_tip.basis.y.normalized(),direction)
+		pose_tip.basis = Basis(Quaternion.IDENTITY.slerp(bend_tip,walk.weight))*pose_tip.basis
+		rig.set_bone_global_pose(tip,pose_tip)
 
 
 func _foot(s: float, stance: float, stride_length: float) -> Transform3D:
@@ -144,7 +188,11 @@ func _foot(s: float, stance: float, stride_length: float) -> Transform3D:
 	var lift := sin(PI*swing)*gait
 	var step_in := smoothstep(0.0,0.51,plant) if s>0 else smoothstep(0.49,1.0,plant)
 	var standing := Vector3(s*(0.157+0.112*step_in),0,-0.055+s*0.133*step_in)
-	var sole := standing.lerp(Vector3(s*0.12,0,step_z*stride_length-0.035),gait)
+	var landing := Vector3(s*0.12,0,step_z*stride_length-0.035)
+	if walk:
+		landing = walk.step_target(s,step_z*stride_length)
+		standing.x -= s*0.035*walk.weight
+	var sole := standing.lerp(landing,gait)
 	# Anchor the support foot in world space, releasing it through toe-off.
 	if gait > 0.3 and phase < 0.54 and plant < 0.1:
 		if not foot_contacts.has(s):
@@ -155,6 +203,8 @@ func _foot(s: float, stance: float, stride_length: float) -> Transform3D:
 		sole += correction.limit_length(0.14)*hold
 	else:
 		foot_contacts.erase(s)
+	if walk and plant<0.1:
+		sole = walk.keep_foot_on_side(sole,s)
 	var up := Vector3.UP
 	if is_inside_tree():
 		var point := to_global(sole)
@@ -166,9 +216,12 @@ func _foot(s: float, stance: float, stride_length: float) -> Transform3D:
 	var tilt := Basis(Quaternion(Vector3.UP,up))
 	var face := Basis(Vector3.UP,s*(0.10+step_in*0.21))
 	var roll := Basis(Vector3.RIGHT,lift*(0.8-1.11*swing))
+	var toe_off := walk.trailing_heel(phase) if walk else 0.0
 	var heel := smoothstep(0.38,0.65,stance)*0.27 if s<0 else 0.0
-	roll = roll*Basis(Vector3.RIGHT,heel)
-	var ankle := sole+tilt.y*0.108+Vector3.UP*(lift*lerpf(0.093,0.17,smoothstep(2.0,5.5,pace))+0.05*sin(step_in*PI)+heel*0.13)
+	roll = roll*Basis(Vector3.RIGHT,heel+0.32*toe_off)
+	if walk:
+		lift *= 1.0-0.45*walk.weight
+	var ankle := sole+tilt.y*0.108+Vector3.UP*(lift*lerpf(0.093,0.17,smoothstep(2.0,5.5,pace))+0.05*sin(step_in*PI)+heel*0.13+toe_off*0.05)
 	return Transform3D(tilt*face*roll,ankle)
 
 
@@ -176,7 +229,8 @@ func _leg(side: String, s: float, target: Transform3D) -> void:
 	var upper := rig.find_bone(side+"UpLeg")
 	var lower := rig.find_bone(side+"Leg")
 	var foot := rig.find_bone(side+"Foot")
-	var error := _limb(upper,lower,foot,target.origin,Vector3(0.39*s,0,1))
+	var spread := lerpf(0.39,0.045,walk.weight) if walk else 0.39
+	var error := _limb(upper,lower,foot,target.origin,Vector3(spread*s,0,1))
 	foot_error = maxf(foot_error,error)
 	var ankle := rig.get_bone_global_pose(foot)
 	ankle.basis = target.basis*rig.get_bone_global_rest(foot).basis
@@ -221,6 +275,8 @@ func pose(time: float, speed := 0.0, delta := 0.0) -> void:
 	var rotation_step := absf(turning)*(1.0-stance)*(1.0-work)
 	var advance := maxf(speed,rotation_step*0.83)
 	var length_goal := clampf(1.04+pace*0.18+run*0.31-load_weight*0.12,1.0,2.28)
+	if walk:
+		length_goal *= 1.0-0.29*walk.incline
 	step_length = lerpf(step_length,length_goal,1.0-exp(-delta*7.0))
 	stride = fposmod(stride+advance*delta/step_length,1.0)
 	gait = move_toward(gait,clampf(advance/1.15,0,1),delta*5.8)
@@ -239,9 +295,27 @@ func pose(time: float, speed := 0.0, delta := 0.0) -> void:
 	load_weight = move_toward(load_weight,target_load,delta*3.5)
 	var crouch := work
 	lean += 43*crouch+3*gait+breath
-	turn += 7*sway
-	pelvis += Vector3(0.032*sway,0.006*breath+0.027*bob-0.031*gait-0.205*crouch,0.026*crouch)
-	hand += Vector3(0.025*sway,0.016*bob+0.008*breath,0.018*sway)
+	if walk:
+		walk.sample(stride,gait,free,load_weight)
+		walk.update_hold(delta,stride,braced or time>0,carrying or building or work>0.0)
+		# Keep both arms in the viewing cone. Return to the original keys for work.
+		lean -= (9.0+1.6*gait)*free
+		turn += 5.5*free
+		lean += 15.5*walk.look_down*free
+		pelvis += walk.hip+Vector3(0,0.003*breath-0.205*crouch,0.026*crouch)
+		hand += Vector3(0.023,0.245+0.005*breath,0.135)*free+walk.grip
+		pitch += deg_to_rad(2.0+walk.values[Walk.GRIP_PITCH]*gait)*free
+		yaw += deg_to_rad(-16.0+walk.values[Walk.GRIP_YAW]*gait)*free
+		slide += 0.058*free
+		if walk.first_person:
+			hand += Vector3(-0.004+walk.grip.x*0.31,-0.023+0.006*breath,0.033)*free
+			yaw += deg_to_rad(7.0+2.3*walk.swing)*free
+			pitch += deg_to_rad(8.4+1.2*breath)*free
+			bank -= deg_to_rad(25.0)*free
+	else:
+		turn += 7*sway
+		pelvis += Vector3(0.032*sway,0.006*breath+0.027*bob-0.031*gait-0.205*crouch,0.026*crouch)
+		hand += Vector3(0.025*sway,0.016*bob+0.008*breath,0.018*sway)
 	plant = move_toward(plant,1.0 if braced or time>0.0 else 0.0,delta*2.25)
 	var left := _foot(1,lock,step_length)
 	var right := _foot(-1,lock,step_length)
@@ -250,7 +324,10 @@ func pose(time: float, speed := 0.0, delta := 0.0) -> void:
 	# Lower the pelvis instead of stretching a planted leg on slopes.
 	for s in [-1.0,1.0]:
 		var foot := left if s>0 else right
-		var horizontal := Vector2(foot.origin.x-pelvis.x-0.098*s,foot.origin.z-pelvis.z)
+		var offset := Vector3(0.098*s,0,0)
+		if walk:
+			offset = Basis(Vector3.UP,deg_to_rad(turn*0.31+walk.pelvis))*offset
+		var horizontal := Vector2(foot.origin.x-pelvis.x-offset.x,foot.origin.z-pelvis.z-offset.z)
 		pelvis.y = minf(pelvis.y,foot.origin.y+0.052+sqrt(maxf(0.01,0.837*0.837-horizontal.length_squared())))
 	var height_adjust := clampf(contact.y-0.34,-0.25,0.27)*lock
 	pelvis.y += height_adjust*0.44
@@ -263,7 +340,9 @@ func pose(time: float, speed := 0.0, delta := 0.0) -> void:
 		var flex := lean*frac
 		if part=="Head" or part=="Neck":
 			flex += 14*stance+5
-		var orientation := Basis.from_euler(Vector3(deg_to_rad(flex),deg_to_rad(turn*frac-7.0*sway*(1.0-frac)+turning*free*(5.0 if part=="Head" else 0.0)),deg_to_rad(lateral*frac)))
+		var extra := walk.spine_angles(part,frac) if walk else Vector2(-7.0*sway*(1.0-frac),0)
+		var twist := turn*frac+extra.x+turning*free*(5.0 if part=="Head" else 0.0)
+		var orientation := Basis.from_euler(Vector3(deg_to_rad(flex),deg_to_rad(twist),deg_to_rad(lateral*frac+extra.y)))
 		var pose_bone := rig.get_bone_global_pose(id)
 		pose_bone.basis = orientation*rig.get_bone_global_rest(id).basis
 		rig.set_bone_global_pose(id,pose_bone)
@@ -271,14 +350,29 @@ func pose(time: float, speed := 0.0, delta := 0.0) -> void:
 	foot_error = 0
 	_leg("Left",1,left)
 	_leg("Right",-1,right)
-	tool.basis = Basis.from_euler(Vector3(pitch,yaw,deg_to_rad(c[5])))*Basis(Vector3.UP,bank)
+	tool.basis = Basis.from_euler(Vector3(pitch,yaw,deg_to_rad(c[5]+(15.0*free if walk else 0.0))))*Basis(Vector3.UP,bank)
+	if walk and walk.first_person:
+		var axis := Vector3(-0.813,0.566,0.134).normalized()
+		var adjust := Quaternion(tool.basis.y.normalized(),axis)
+		tool.basis = Basis(Quaternion.IDENTITY.slerp(adjust,free*0.94))*tool.basis
 	tool.position = hand.lerp(contact-tool.basis*EDGE,lock)
+	if walk:
+		walk.raised_axis = tool.basis.y
+	if walk and walk.low_hold()>0:
+		var low := walk.low_hold()
+		var down := Basis.from_euler(Vector3(1.093+walk.swing*0.227,-0.13,0.02))
+		tool.basis = tool.basis.slerp(down,low)
+		var relaxed_grip := Vector3(-0.306,0.876-0.018*walk.swing,0.092-0.103*walk.swing)
+		tool.position = tool.position.lerp(relaxed_grip-down.y*slide,low)
 	bundle.position = Vector3(0,1.01+0.028*bob-0.46*crouch,0.365+0.24*crouch)
 	bundle.rotation.z = 0.055*sway
+	if walk:
+		bundle.position += Vector3(0,0.257,0.139)*free+walk.grip*0.4
+		bundle.rotation.y = deg_to_rad(walk.chest)*0.52
 	bundle.visible = load_weight>0.55
 	tool.visible = not bundle.visible
-	_arm("Right",-1,pitch,yaw,stance)
-	_arm("Left",1,pitch,yaw,stance)
+	_arm("Right",-1,pitch,yaw,stance,delta)
+	_arm("Left",1,pitch,yaw,stance,delta)
 	_splinters(delta)
 
 

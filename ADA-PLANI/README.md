@@ -6,11 +6,13 @@
 
 ## Yapılanlar
 
+- [x] 03, 04, 08, 09 ve 13. [Hareket 02 · Göz kamerası, bilekler, dizler ve testler](08-goz-kamerasi/HAREKET-02.md) gözlem sahnesinde isteğe bağlı açılıyor. Bilgisayarda **M**, telefonda **Hareket 01**. Yüksüz yürüyüşte ortalama diz açısı 53,42° → 34,98°. Kritik kararlar açık.
+
 - [x] Kırılmış Burun sahnesinde manuel ve otonom kontrol, kamera geçişi, yarı hız, odun taşıma ve dört aşamalı barınak prototipi. [a82e601](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/a82e6013a4cc66caeeddff9f911b50c807a57fba)
 - [x] Blender ile dört kesim eğrisi, eğime göre iki ayak çözümü, gerçek gövde yüzeyine temas ve talaş. [Gözlem testi](../ada-fethi/tests/observer.gd)
 - [x] Basışta sınırlı ayak sabitleme, hız geçişleri, merkez imleci ve omuz kadrajı. Son kod denetimi 4e694ef. [Başarılı derleme ve testler](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/48980274151)
 - [x] 21 modülün kapsamı, onay kararları ve kabul deneyleri yazıldı.
-- [x] 14 ve 03. [İlk hareket ölçümü ve iki kamera kaydı](14-performans/ILK-OLCUM.md) tamamlandı. Yerinde dönüşte 25,93 cm topuk sapması ve kesimde 95,57° ön kol sıçraması açık. [Test araçları](14-performans/olcum/README.md)
+- [x] 14 ve 03. [İlk hareket ölçümü ve iki kamera kaydı](14-performans/ILK-OLCUM.md) tamamlandı. Yerinde dönüşte 25,93 cm topuk sapması ve kesimde 95,57° ön kol sıçraması ilk ölçümdür. [Test araçları](14-performans/olcum/README.md)
 - [x] 14. **Redmi Note 8 Pro Çin sürümü · 8 GB RAM · 128 GB depolama · 1280×720 · 60 FPS (saniyede kare)** hedefi seçildi. Bulut ölçümü ayrı tutuldu.
 - [x] 02 ve 17. [Hareket veri akışı ve seçenekler](02-mimari/VERI-AKISI.md) ile [iki oyuncu ve işlem tekrarları](17-ag/IKI-OYUNCU.md) tasarlandı. Manuel ve otonom rota 30/60/120 zamanlamalarında eşleşti.
 
@@ -18,8 +20,8 @@
 
 - [ ] **Kullanıcı kararı · 02 ve 04.** A seçeneğinde yalnız dönüş ve destek ayağı küçük bir modülde denenir. B seçeneğinde önce denetleyici ve poz akışı ayrılır. [Maliyet, risk ve geri alma](02-mimari/VERI-AKISI.md)
 - [ ] 14. [Gerçek cihaz deneyini](14-performans/MOBIL.md) tamamla. Telefonda 60 FPS henüz doğrulanmadı.
-- [ ] 03 ve 04. Seçilen yolda sol ve sağ dönüşü karşılaştır. Ön kol sıçramasını ve inşada 7,26 cm el hedefi sapmasını ayrı incele.
-- [ ] 13, 03 ve 04. Blender’da küçük hareket setini yap. Birlikte incele. Ayak kayması ve geçişler kabul edilince genişlet.
+- [ ] 03 ve 04. Seçilen yolda sol ve sağ dönüşü karşılaştır. Otonom turdaki 17,34 cm topuk kaymasını, ön kolun kalan 33,61° sıçramasını ve parmak temasını yakın planda incele.
+- [ ] 13, 03 ve 04. Blender yürüyüş eğrilerini birlikte incele. Başlangıç, duruş ve iki yöne dönüş ekle. Ayak kayması ve geçişler kabul edilince genişlet.
 - [ ] 05, 06 ve 07. Ağaç, taş ve yük yerleştirmeyi ortak temas sistemine bağla.
 - [ ] 08, 09 ve 10. İki kamera ve imleçte aynı hedefi doğrula.
 - [ ] 11 ve 21. Ortam tepkileri ve sesleri ölçerek ekle. Işık ve pahalı efekt kararları için önceden onay al.

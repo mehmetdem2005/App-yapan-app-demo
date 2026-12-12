@@ -11,13 +11,23 @@ Agentic Engineering (ajan destekli mühendislik) için her küçük değişiklik
 | Karar | Seçenekler ve etkisi | Durum |
 |---|---|---|
 | Hedef cihaz ve bütçe | Redmi Note 8 Pro, Çin sürümü, 8 GB RAM, 128 GB depolama. 1280×720, 60 FPS (saniyede kare), 16,67 ms. | Kullanıcı seçti · 12.12.2026 · [Cihaz ölçümü açık](14-performans/MOBIL.md) |
-| İlk hareket düzeltmesi | [A · Dönüş örneği veya B · Denetleyiciyi önce ayır](02-mimari/VERI-AKISI.md) | A önerildi · Onay bekliyor |
+| Hareket 02 | Kullanıcının istediği göz kamerası, el, diz ve yürüyüş düzeltmesini gözlem sahnesinde karşılaştır. [Deney ve geri alma](08-goz-kamerasi/HAREKET-02.md) | M ile açılır. Varsayılanı ve normal dalı değiştirme onayı açık |
+| Dönüş mimarisi | [A · Dönüş örneği veya B · Denetleyiciyi önce ayır](02-mimari/VERI-AKISI.md) | A önerildi · Onay bekliyor |
 | Kazı kapsamı | Kıyı yüksekliği, ada genelinde yükseklik veya hacimsel arazi. Mağara ve altı oyulan biçimler hacimsel çözümde bellek, ağ ve çarpışma maliyetini büyütür. | Kıyı önceki tasarım, genişletme açık |
 | Motor ve çizim | Çalışan sürüm Godot 4.7.2 GL Compatibility (uyumluluk çizicisi). Eski belgede 4.8 Mobile (mobil çizici) hedefi var. Geçiş için eş cihaz karşılaştırması gerekir. | Onay bekliyor |
 | Görsellik | Parıltı, yansıma, aydınlatma, gölge, sis, su, son görüntü işlemleri ve pahalı efektler. Maliyet, kapatma yolu ve örnek kare sun. | Her kritik değişiklikten önce sor |
 | Veri ve yayın | Ağ sahipliği, sunucu maliyeti, kayıt biçimi, harita geçişi, büyük klasör taşıması, yeni bağımlılık, normal dala birleştirme veya yayın. | Önceden sor |
 
 Karar kaydı alanları — tarih, problem, seçenekler, ölçüm, öneri, risk, geri alma, kullanıcının açık yanıtı, uygulanan sürüm. Sessizlik onay sayılmaz.
+
+## 12.12.2026 · Hareket 02 denemesi
+
+Kullanıcı göz kamerasının aşırı bakışını, el ve bacak duruşunu önceliklendirdi. [Ölçümler ve komutlar](08-goz-kamerasi/HAREKET-02.md). Önceki A/B kararı yerinde dönüş için açık. Alt iskeletin dünya konumu ve oyun kurallarının sahibi değişmedi. Deneme ayrı bir ayar kaydetmez. Çalışmıyorken M ile çıkılır.
+
+- Görsel akış, gerçek yatay yer değiştirme ve eğim → yürüyüş örneği → gövde ve ayak hedefleri → dirsek ve avuç → göz veya omuz kadrajı. Yüklemede iki elin desteği ayrı tutulur. Çalışma eğrisi kullandığı ağırlıkla serbest hareketi bastırır.
+- Kod yolları `ada-fethi/moduller/` altında 03 anatomi, 04 hareket, 08 göz, 09 omuz, 13 Blender üretimi. Testler ve ölçüm eşikleri oyun paketinin dışında. Kamera konumu, arazi ve ağaçlara ek bir kısa ışın sorgusu yapabilir. Ön kol çözücüsü her iki el için en fazla üçer ek dirsek tahmini yapar. Hareket 01 bu hesaplamaları çalıştırmaz.
+- Kamera için ayrı kol modeli seçilseydi bağımsız kadraj elde edilirdi. Ek model, çift poz ve el eşleştirme gerektirirdi. Aynı iskelet yaklaşımında gövdeye yakın kesilme ve açıya göre parmak teması görsel inceleme gerektirir. Telefon maliyetini ölçmeden varsayılan yapma.
+- Sürekli denetim için temiz çıktı yolu ile `bash ADA-PLANI/04-hareket/denetle.sh /tmp/hareket02` çalıştır. Önceki 180° ölçüm penceresi eksik çevrim verdiğinde sıfır kayma raporlama. Pencereyi ve destek yönünü ayrı doğrula. Yeni bir eşik seçmeden önce aynı girdilerle iki sürümü kaydet.
 
 ## Çalışan kod ve önerilen sınırlar
 

@@ -19,3 +19,8 @@ Sonucu, sürümü ve ölçümü ana listeye bağla. İlgili kararlar için [müh
 
 - [x] [Başlangıç verisi](../14-performans/ILK-OLCUM.md) alındı. Ada dönüşü 25,93 cm, düz kontrol 25,79 cm. Bunlar birer sol basış.
 - [ ] [Karardan sonra](../02-mimari/VERI-AKISI.md) sağ ve sol destekle ayrı deneme. Girdileri ve ölçüm tanımını koru.
+
+## 12.12.2026 · [Hareket 02](../08-goz-kamerasi/HAREKET-02.md)
+
+- [x] Yürüyüşte kalça ve omuz karşı dönüşü, serbest kol, eğimde kısalan adım ve orta çizgi denetimi eklendi. [Denetim betiği](denetle.sh)
+- [ ] Otonom turda sağ topuk 1286–1300 aralığında 17,34 cm kaydı. Dönüş kararı açık.

@@ -1,5 +1,7 @@
 extends Node3D
 
+const Eye = preload("res://moduller/08-goz-kamerasi/goz.gd")
+const Follow = preload("res://moduller/09-takip-kamerasi/omuz.gd")
 const Woodcutter := preload("res://scripts/woodcutter.gd")
 const Pine := preload("res://assets/karacam/devrilebilir_cam.gd")
 const PineForest := preload("res://scripts/pine_forest.gd")
@@ -269,6 +271,13 @@ func _physics_process(delta: float) -> void:
 	player.move_and_slide()
 	var distance := Vector2(player.position.x-previous.x,player.position.z-previous.z).length()
 	actor.braced = chop_tree!=null or (autonomous and brain.state==Brain.Mode.HARVEST)
+	if actor.walk:
+		actor.walk.first_person = first_person
+		var travel := actor.global_basis.inverse()*(player.position-previous)
+		var slope := player.get_floor_angle() if player.is_on_floor() else 0.0
+		actor.walk.ground_motion(travel,slope,delta)
+		var down := smoothstep(0.32,1.30,-camera_pitch) if first_person and not autonomous and chop_tree==null else 0.0
+		actor.walk.look_down = lerpf(actor.walk.look_down,down,1.0-exp(-delta*18.0))
 	actor.pose(maxf(0,chop_time),distance/delta,delta)
 	_update_view(delta)
 	if autonomous: touch_controls.queue_redraw()
@@ -279,13 +288,26 @@ func _update_view(delta: float) -> void:
 	var head := actor.rig.find_bone("Head")
 	if first_person:
 		actor.rig.set_bone_pose_scale(head,Vector3.ONE*0.001)
-	if not autonomous and not (first_person and chop_time>=0): return
+	if not autonomous and not (first_person and chop_time>=0):
+		if first_person and actor.walk:
+			# Keep manual pitch/yaw under joystick or mouse control.
+			var head_point := actor.rig.get_bone_global_pose(head).origin
+			var local_eye := Eye.manual_eye(head_point,actor.walk.weight,actor.walk.look_down)
+			camera.global_position = Eye.unobstructed(actor,local_eye,TERRAIN_LAYER|Pine.COLLISION_LAYER)
+			camera.near = lerpf(0.15,0.055,actor.walk.look_down)
+		return
 	var cutting := (autonomous and brain.state==Brain.Mode.HARVEST) or chop_time>=0
 	var concentration := smoothstep(0.47,0.84,chop_time)*(1-smoothstep(1.0,1.57,chop_time))
 	if first_person:
 		var eye := actor.rig.get_bone_global_pose(head).origin
-		camera.global_position = actor.to_global(eye+Vector3(0,0.075,0.085))
+		var origin := eye+Vector3(0,0.075,0.085)
+		if actor.walk:
+			origin = Eye.eye(eye,actor.walk.weight)
+		camera.global_position = actor.to_global(origin)
 		var focus := Vector3(-0.06,1.24,1.6)
+		if actor.walk:
+			focus.x = 0.0
+			focus.y -= 0.06+0.254*actor.load_weight
 		if cutting:
 			focus = Vector3(-0.13,0.93+0.42*smoothstep(0.0,0.45,chop_time),1.29).lerp(actor.contact,concentration)
 		elif brain.state==Brain.Mode.ASSEMBLE or brain.state==Brain.Mode.PICKUP:
@@ -299,13 +321,17 @@ func _update_view(delta: float) -> void:
 	var look := player.global_position+Vector3.UP*lerpf(1.17,1.01,zoom)-player.global_basis.z*lerpf(0.85,0.46,zoom)
 	# Leave the centre of the frame clear while following the character.
 	look += basis_view.x*0.62*(1.0-zoom)
+	if actor.walk:
+		look = Follow.target(look,zoom)
 	var desired := look+basis_view*Vector3(0,lerpf(1.85,0.50,zoom),lerpf(4.41,3.26,zoom))
+	if actor.walk:
+		desired = Follow.position(desired,basis_view,zoom)
 	var ray := PhysicsRayQueryParameters3D.create(look,desired,TERRAIN_LAYER|Pine.COLLISION_LAYER)
 	var obstruction := get_world_3d().direct_space_state.intersect_ray(ray)
 	if not obstruction.is_empty():
 		desired = obstruction.position+desired.direction_to(look)*0.20
 	camera.global_position = desired
-	camera.fov = lerpf(56,46,zoom)
+	camera.fov = lerpf(Follow.WALK_FOV if actor.walk else 56,46,zoom)
 	camera.look_at(look)
 
 
@@ -322,7 +348,7 @@ func _toggle_observer() -> void:
 		actor.building = false
 		camera.rotation = Vector3(-0.08,0,0)
 		camera.position = Vector3(0,0.11,-0.08) if first_person else Vector3(1.05,0.55,4.8)
-		camera.fov = 80 if first_person else 66
+		camera.fov = (Eye.VERTICAL_FOV if actor.walk else 80) if first_person else 66
 	touch_controls.queue_redraw()
 
 
@@ -331,11 +357,39 @@ func _toggle_slow() -> void:
 	AudioServer.playback_speed_scale = Engine.time_scale
 
 
+# Observation build only. A sample remains opt-in and is never saved.
+func _toggle_motion_sample() -> void:
+	if not started or chop_tree!=null or actor.work>0.0:
+		return
+	if actor.walk:
+		actor.walk = null
+		camera_pitch = maxf(camera_pitch,-0.68)
+		camera_pivot.rotation.x = camera_pitch
+		if first_person:
+			camera.position = Vector3(0,0.11,-0.08)
+			camera.rotation = Vector3(-0.08,0,0)
+			camera.near = 0.15
+			camera.fov = 80
+	else:
+		actor.walk = Woodcutter.Walk.new()
+		if first_person: camera.fov = Eye.VERTICAL_FOV
+		actor.walk.first_person = first_person
+		actor.walk.relaxed = 0.0 if first_person or actor.carrying else 1.0
+	touch_controls.queue_redraw()
+
+
 func _toggle_view() -> void:
 	first_person = not first_person
+	if actor.walk:
+		actor.walk.first_person = first_person
+		actor.walk.relaxed = 0.0
+		if not first_person:
+			actor.walk.look_down = 0.0
+			camera_pitch = maxf(-0.68,camera_pitch)
+			camera_pivot.rotation.x = camera_pitch
 	camera.position = Vector3(0,0.11,-0.08) if first_person else Vector3(1.05,0.55,4.8)
 	camera.near = 0.15 if first_person else 0.05
-	camera.fov = 80 if first_person else 66
+	camera.fov = (Eye.VERTICAL_FOV if actor.walk else 80) if first_person else 66
 
 
 func apply_camera_drag(delta: Vector2) -> void:
@@ -345,13 +399,16 @@ func apply_camera_drag(delta: Vector2) -> void:
 	if chop_tree != null:
 		return
 	yaw -= delta.x * 0.0048
-	camera_pitch = clampf(camera_pitch - delta.y * 0.0045, -0.68, 0.10)
+	var lower := Eye.LOWEST_PITCH if actor.walk and first_person else -0.68
+	camera_pitch = clampf(camera_pitch - delta.y * 0.0045,lower,0.10)
 	player.rotation.y = yaw
 	camera_pivot.rotation.x = camera_pitch
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.keycode==KEY_T and event.pressed and not event.echo and autonomous:
+	if event is InputEventKey and event.keycode==KEY_M and event.pressed and not event.echo:
+		_toggle_motion_sample()
+	elif event is InputEventKey and event.keycode==KEY_T and event.pressed and not event.echo and autonomous:
 		_toggle_slow()
 	elif event is InputEventKey and event.keycode==KEY_P and event.pressed and not event.echo:
 		_toggle_observer()

@@ -19,3 +19,8 @@ Sonucu, sürümü ve ölçümü ana listeye bağla. İlgili kararlar için [müh
 
 - [x] [Model ve kemik kontrolü](../14-performans/ILK-OLCUM.md) ile topuk, ön taban, diz, bilek, el ve ön kol ölçüldü.
 - [ ] Ön kolun 95,57° sıçramasını ve inşada elin 7,26 cm sapmasını ayrı düzelt. Yüzeydeki parmak temasını ayrıca denetle.
+
+## 12.12.2026 · [Hareket 02](../08-goz-kamerasi/HAREKET-02.md)
+
+- [x] Ön kolu izleyen el yönü, tutuş merkezini koruyan üç geçiş ve önceki pozdan sınırlanan dönüş eklendi.
+- [ ] Parmak yüzeylerini ve temas anındaki hızlı ön kol dönüşünü örnekle.
