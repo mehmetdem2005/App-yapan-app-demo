@@ -4,6 +4,13 @@
 
 **Kavram** — Dynamic Environment (dinamik çevre) ve Secondary Motion (ikincil hareket)
 
+## Kuzgun · 04 Kaya ve açık toprak
+
+- [x] [Rock Face 03](https://polyhaven.com/a/rock_face_03), Dario Barresi ve Rico Cilliers, CC0. Kaynak taş türünü belirtmiyor. Kireçtaşı hedefi için görsel deneme. 1024 piksel, 2,7 m ayrıntı ve 11,7 m geniş desen. Uzaktan ayrıntı azaltılır.
+- [x] Üç sırtın merkezi terrain.json ile eşleşir. Yerleşim değişirse kiyi.gdshader içindeki merkezleri güncelle. Açık kıyı ve eğim kaya ağırlığını artırır. Boş renk yerine Forest Ground 05 kullanılır.
+- [x] Godot 4.7.2 ile 11 açıdan karşılaştırma alındı.
+- [ ] Redmi Note 8 Pro üzerinde kaya örnekleme maliyetini ve kare süresini ölç.
+
 ## Kuzgun · 03 Açık çayır
 
 - [x] Charlotte Baglioni, [Grass Ground](https://polyhaven.com/a/grass_ground), CC0. 1024 × 1024 renk taraması 2,51 m ve 18 m ölçekte kullanıldı. İlk denemenin elips sınırı ve üst yükseklik sınırı kaldırıldı. Kıyı uzaklığı, eğim ve taramanın kuru bölgeleri geçişi belirler. 0,35 m ve altında çayır yok. Kum ve çam altı toprağı öncelikli.

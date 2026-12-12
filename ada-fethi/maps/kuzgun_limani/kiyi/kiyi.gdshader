@@ -1,4 +1,5 @@
 shader_type spatial;
+uniform sampler2D rock : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D meadow : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D soil : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D canopy : filter_linear, repeat_disable;
@@ -10,8 +11,19 @@ varying float grade;
 varying vec2 sand_uv;
 varying float shelter;
 
+varying float outcrop;
+
+// terrain.json içindeki üç sırtın doğrultusu ve genişliği.
+float ridge(vec2 delta, vec2 span) {
+	vec2 axis = vec2(delta.x + 0.55 * delta.y, delta.y - 0.25 * delta.x);
+	return 1.0 - smoothstep(0.12, 1.0, length(axis / span));
+}
+
 void vertex() {
 	point = VERTEX;
+	outcrop = max(ridge(point.xz - vec2(37,-21), vec2(19,10)),
+		max(ridge(point.xz - vec2(66,12), vec2(14,9)),
+			ridge(point.xz - vec2(-63,-39), vec2(12,8))));
 	grade = length(NORMAL.xz);
 	sand_uv = point.xz + 0.46 * sin(point.zx * 0.53 + point.xz * 0.21);
 	// İç koyda biriken kum batı burnuna ve doğu sırtına doğru azalır.
@@ -37,9 +49,11 @@ void fragment() {
 	// Aynı kıyı taneleri nem sınırında da kesintisiz devam eder.
 	vec3 beach = mix(fine, coarse, 0.24);
 	vec3 sand = beach * mix(vec3(1.28,1.30,1.29), vec3(0.82,0.85,0.88), moisture);
-	vec3 ground = vec3(0.34,0.285,0.19);
+	vec3 earth = texture(soil, rotated * 0.5).rgb;
+	vec3 ground = earth * vec3(1.09,1.23,1.28);
+	float density = 0.0;
 	if (point.y > 0.35) {
-		float density = texture(canopy, (point.xz + vec2(99.0,60.0)) / vec2(100.0,72.0)).r;
+		density = texture(canopy, (point.xz + vec2(99.0,60.0)) / vec2(100.0,72.0)).r;
 		// Açık düzlükler ve sırtlar aynı örtüyü paylaşır.
 		// Kuru parçalar, eğim ve mevcut çam örtüsü sınırı belirler.
 		if (grade < 0.48 && density < 0.85) {
@@ -53,11 +67,24 @@ void fragment() {
 			ground = mix(ground, field, grass * mix(0.56, 1.0, vigor));
 		}
 		if (density > 0.0 && point.y > 1.45) {
-			vec3 earth = texture(soil, rotated * 0.5).rgb;
 			float blend = smoothstep(0.0, 0.85, density + grain * density * (1.0-density));
 			ground = mix(ground, earth * vec3(0.88,1.01,1.12), blend * smoothstep(1.45,1.8,point.y));
 		}
 	}
+	// Açık kıyıda dalga aşındırması, iç kesimde eğim ve sırtlar.
+	float shore = (1.0 - shelter) * (1.0 - smoothstep(0.4, 5.0, meters))
+		* smoothstep(0.07, 0.26, grade);
+	float exposed = max(shore, max(outcrop, smoothstep(0.22, 0.46, grade)));
+	if (exposed > 0.0) {
+		float far_mix = smoothstep(4.0, 26.0, length(VERTEX));
+		vec3 detail = texture(rock, sand_uv / 2.7, far_mix * 3.0).rgb;
+		vec3 strata = texture(rock, (rotated + 2.5 * (sand_uv - point.xz)) / 11.7).rgb;
+		vec3 stone = mix(detail, strata, 0.27 + 0.25 * far_mix);
+		float fissure = clamp((stone.g - 0.35) * 0.85, -0.18, 0.18);
+		float weight = smoothstep(0.24, 0.93, exposed + (fissure + 0.23 * grain) * smoothstep(0.0, 0.35, exposed));
+		ground = mix(ground, stone * vec3(0.84,0.94,1.04), weight * (1.0-density));
+	}
+	ground *= mix(0.76, 1.0, smoothstep(0.0, 1.4, meters));
 	ALBEDO = mix(ground, sand, cover);
 	ROUGHNESS = 0.98;
 }
