@@ -1,6 +1,8 @@
 extends Node3D
 
-const SOURCE := preload("doga.glb")
+const Seed := preload("seed.gd")
+const SOURCES := [preload("doga.glb"),preload("varyant1.glb"),preload("varyant2.glb"),
+	preload("varyant3.glb"),preload("varyant4.glb")]
 const LAYOUT := "res://maps/kuzgun_limani/doga/alan.res"
 const SECONDS := 60.0
 var plants: Array[Node3D] = []
@@ -17,35 +19,18 @@ func _ready():
 	if not ResourceLoader.exists(LAYOUT):
 		return
 	var layout := load(LAYOUT)
-	rng.seed = 252
-	var source := SOURCE.instantiate()
-	for part in source.find_children("*","MeshInstance3D",true,false):
-		var mat := StandardMaterial3D.new()
-		mat.vertex_color_use_as_albedo = true
-		mat.roughness = 0.94
-		var key := String(part.name)
-		if key.begins_with("Stone"):
-			mat.albedo_texture = preload("tas.jpg")
-		elif key.begins_with("Fruit"):
-			mat.albedo_texture = preload("yemis.jpg")
-			mat.roughness = 0.48
-		elif key.ends_with("Stem"):
-			mat.albedo_color = Color("675234")
-		else:
-			mat.albedo_texture = preload("rubus.png") if key=="Rubus" else preload("ageratina.png")
-			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-			mat.alpha_scissor_threshold = 0.49
-		meshes[key] = part.mesh
-		part.mesh.surface_set_material(0,mat)
-	source.free()
+	for variant in SOURCES.size():
+		_load_model(variant)
 	var points: Array = layout.get_meta("bushes")
 	for i in points.size():
 		var plant := Node3D.new()
 		add_child(plant)
 		plant.position = points[i]
+		rng.seed = Seed.at(demo.nature_seed,"shrub",points[i])
+		var variant := rng.randi_range(0,SOURCES.size()-1)
+		plant.set_meta("variant",variant)
 		plant.rotation.y = rng.randf()*TAU
-		plant.scale = Vector3.ONE*rng.randf_range(.85,1.16)
+		plant.scale = Vector3(rng.randf_range(.91,1.08),rng.randf_range(.89,1.07),rng.randf_range(.92,1.08))
 		var species := "Rubus" if i%2==0 else "Ageratina"
 		if species=="Rubus":
 			plants.append(plant)
@@ -57,9 +42,37 @@ func _ready():
 		_part(plant,species+"Stem",25)
 	_stones(layout.get_meta("stones"))
 
+func _load_model(variant: int):
+	meshes[variant] = {}
+	var source: Node = SOURCES[variant].instantiate()
+	for part in source.find_children("*","MeshInstance3D",true,false):
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.roughness = 0.94
+		var key := String(part.name)
+		if key.begins_with("Stone"):
+			mat.albedo_texture = preload("tas.jpg")
+			var shades := ["e0d8ce","bcbab7","f5ecde","cec5b6","dfded9","c8b7a8","b0adb0","f9ebdb"]
+			mat.albedo_color = Color(shades[int(key.right(1))])
+		elif key.begins_with("Fruit"):
+			mat.albedo_texture = preload("yemis.jpg")
+			mat.roughness = 0.48
+		elif key.ends_with("Stem"):
+			mat.albedo_texture = preload("kabuk.jpg")
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		else:
+			mat.albedo_texture = preload("rubus.png") if key=="Rubus" else preload("ageratina.png")
+			mat.albedo_color = Color(["f6f5d8","d4e0bd","e9f2ef","fff0cb","d9e6ce"][variant])
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			mat.alpha_scissor_threshold = 0.49
+		meshes[variant][key] = part.mesh
+		part.mesh.surface_set_material(0,mat)
+	source.free()
+
 func _part(parent: Node3D,key: String,limit: float):
 	var obj := MeshInstance3D.new()
-	obj.mesh = meshes[key]
+	obj.mesh = meshes[parent.get_meta("variant")][key]
 	obj.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	obj.visibility_range_end = limit
 	obj.visibility_range_end_margin = 1
@@ -68,15 +81,17 @@ func _part(parent: Node3D,key: String,limit: float):
 func _stones(points: PackedVector4Array):
 	var cells := {}
 	for p in points:
-		var key := Vector3i(floori(p.x/24),floori(p.z/24),rng.randi_range(0,3))
+		rng.seed = Seed.at(demo.nature_seed,"stone",Vector3(p.x,p.y,p.z))
+		var key := Vector3i(floori(p.x/24),floori(p.z/24),rng.randi_range(0,7))
 		if not cells.has(key):
 			cells[key] = []
-		var basis := Basis(Vector3.UP,rng.randf()*TAU).scaled(Vector3.ONE*p.w)
+		var stretch := Vector3(rng.randf_range(.87,1.12),rng.randf_range(.8,1.1),rng.randf_range(.79,1.13))
+		var basis := Basis(Vector3.UP,rng.randf()*TAU) * Basis.from_scale(stretch*p.w)
 		cells[key].append(Transform3D(basis,Vector3(p.x,p.y,p.z)))
 	for key in cells:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
-		batch.mesh = meshes["Stone%d"%key.z]
+		batch.mesh = meshes[0]["Stone%d"%key.z]
 		batch.instance_count = cells[key].size()
 		for i in batch.instance_count:
 			batch.set_instance_transform(i,cells[key][i])

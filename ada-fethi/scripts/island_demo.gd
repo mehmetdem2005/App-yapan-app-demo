@@ -29,6 +29,7 @@ var forest_polygon := PackedVector2Array([
 	Vector2(-12, -19), Vector2(-27, -3), Vector2(-62, 0)
 ])
 
+@export var nature_seed: int = 18271
 @export var extra_groves := false
 @export var walk_speed := 3.2
 @export var run_speed := 5.7

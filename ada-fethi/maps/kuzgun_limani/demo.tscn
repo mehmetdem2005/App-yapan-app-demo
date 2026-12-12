@@ -13,6 +13,7 @@
 [node name="IslandDemo" type="Node3D"]
 script = ExtResource("2_demo")
 extra_groves = true
+nature_seed = 18271
 
 [node name="IslandView" parent="." instance=ExtResource("1_island")]
 

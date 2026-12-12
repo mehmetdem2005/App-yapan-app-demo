@@ -1,4 +1,5 @@
 extends Node3D
+const Seed := preload("../doga/seed.gd")
 
 const POINTS_PATH := "res://maps/kuzgun_limani/otlar/yerlesim.res"
 const GREEN := preload("../doga/ot_yesil.png")
@@ -7,7 +8,7 @@ const GRASS := preload("ot.gdshader")
 
 func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 715
+	rng.seed = get_parent().nature_seed
 	var tuft := _tuft(rng)
 	if not ResourceLoader.exists(POINTS_PATH):
 		return
@@ -21,6 +22,7 @@ func _ready() -> void:
 		batch.instance_count = points.size()
 		for i in points.size():
 			var p := points[i]
+			rng.seed = Seed.at(get_parent().nature_seed,"grass",Vector3(p.x,p.y,p.z))
 			var rotation := Basis(Vector3.UP, rng.randf()*TAU).scaled(Vector3.ONE*p.w)
 			batch.set_instance_transform(i, Transform3D(rotation,Vector3(p.x,p.y-0.031,p.z)))
 			var dry := rng.randf()

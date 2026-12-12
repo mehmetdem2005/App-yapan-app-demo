@@ -4,6 +4,13 @@
 
 **Kavram** — Dynamic Environment (dinamik çevre) ve Secondary Motion (ikincil hareket)
 
+## Kuzgun · 08 Sürgünler, ölçek ve tohum
+
+- [x] Sahne kökünde `nature_seed` doğal öğelerin görünümünü belirler. Varsayılan 18271. Santimetreye yuvarlanmış konum ve katman ayrı akışlar üretir. Çalı başına beş formdan biri, yön ve eksen ölçekleri seçilir. Taşların şekli, tonu, oranları ve çimenlerin rengi ile yönü değişir. Zemine önceden oturtulmuş noktalar ve çamların konumu korunur.
+- [x] Dal boğum aralıkları, uç yaprak büyüklüğü, sürgün yönü ve bükülme Blender üretiminde değişir. Her iki çalıda aynı kök boğazının içinden çıkan sürgünler ve alt dallar var. Bileşik yaprak ile tek yaprak ayrı ölçeklerde. Meyve çapı modelde yaklaşık 2 cm. [Kabuk ve yaprak kaynakları](../../ada-fethi/maps/kuzgun_limani/doga/KAYNAKLAR.md).
+- [x] Model üretmek için doga dizininde KUZGUN_VARIANT değerini 0 ile 4 arasında seç. KUZGUN_OUTPUT dizininde `blender -b -P model.py` çıktısını al. Beş GLB dosyasını yeniden içe aktar. Testler `test_seed.gd` ve `test.gd`. Aynı tohumla 88 seçim ve dönüşüm aynı çıktı. 96131 ile 68 form değişti.
+- [ ] Redmi Note 8 Pro üzerinde bellek ve kare süresini ölç.
+
 ## Kuzgun · 07 Bitki çeşitliliği ve toplama
 
 - [x] 124 çam, 44 Rubus, 44 Ageratina, 2.190 taş ve 6.079 çim kümesi. [Fotoğraf kaynakları ve lisanslar](../../ada-fethi/maps/kuzgun_limani/doga/KAYNAKLAR.md). Sarı ve yeşil iki PNG üç kesişen düzlemde gösterilir. Gölge ve fizik eklenmedi.

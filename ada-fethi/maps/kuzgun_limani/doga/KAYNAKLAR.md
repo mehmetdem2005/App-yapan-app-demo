@@ -14,3 +14,8 @@
 
 - [ambientCG Foliage001](https://ambientcg.com/view?id=Foliage001) · CC0. Yapraklar yeniden dizilip iki renkli kümeye dönüştürüldü.
 - [Dario Barresi ve Rico Cilliers, Rock Face 03](https://polyhaven.com/a/rock_face_03) · Poly Haven CC0, renk haritası 512 piksele indirildi.
+
+## Sürgün yüzeyi
+
+- [Charlotte Baglioni, Sakura Bark](https://polyhaven.com/a/sakura_bark) · Poly Haven CC0. İki çalı için de benzer kabuk görünümü sağlayan kiraz kabuğu taraması kullanıldı. Türlere özgü kabuk taraması değildir. Dal boyunca yönlendirildi ve genç uçlar yeşile yaklaştırıldı.
+- Yapraklar kaynaklardan yeniden ayrıldı. Rubus fotoğrafındaki beyaz kenar temizlendi. Ageratina atlasından sapı görünen yaprak seçildi.
