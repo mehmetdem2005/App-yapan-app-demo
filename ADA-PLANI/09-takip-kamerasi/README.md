@@ -19,3 +19,7 @@ Sonucu, sürümü ve ölçümü ana listeye bağla. İlgili kararlar için [müh
 
 - [x] Yüksüz yürüyüş ve taşıma sırasında daha alçak gözlem kadrajı, mevcut yakın çekime geçiş ve engel kontrolüyle çalışıyor.
 - [ ] Kamera arkası engeller ve dar geçitler için ayrı rotayı doğrula.
+
+## 12.12.2026 · [Hareket 03](../04-hareket/KOSU-03.md)
+
+Manuel koşu kadrajı 52° dikey açıyla çalışıyor. Kamera ile oyuncu arasındaki engel için bir ışın, engel geçince yumuşak geri açılma kullanıldı.

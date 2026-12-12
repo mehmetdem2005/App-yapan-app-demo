@@ -24,3 +24,7 @@ Sonucu, sürümü ve ölçümü ana listeye bağla. İlgili kararlar için [müh
 
 - [x] Yürüyüşte kalça ve omuz karşı dönüşü, serbest kol, eğimde kısalan adım ve orta çizgi denetimi eklendi. [Denetim betiği](denetle.sh)
 - [ ] Otonom turda sağ topuk 1286–1300 aralığında 17,34 cm kaydı. Dönüş kararı açık.
+
+## 12.12.2026 · [Hareket 03](../04-hareket/KOSU-03.md)
+
+Koşu için 36 karelik ayrı çevrim, bağımsız sol kol, hız ve adım geçişleri eklendi. Yürüme ritmi ve dirsek esnekliği açık.

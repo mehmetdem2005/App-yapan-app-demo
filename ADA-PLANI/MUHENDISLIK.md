@@ -11,7 +11,8 @@ Agentic Engineering (ajan destekli mühendislik) için her küçük değişiklik
 | Karar | Seçenekler ve etkisi | Durum |
 |---|---|---|
 | Hedef cihaz ve bütçe | Redmi Note 8 Pro, Çin sürümü, 8 GB RAM, 128 GB depolama. 1280×720, 60 FPS (saniyede kare), 16,67 ms. | Kullanıcı seçti · 12.12.2026 · [Cihaz ölçümü açık](14-performans/MOBIL.md) |
-| Hareket 02 | Kullanıcının istediği göz kamerası, el, diz ve yürüyüş düzeltmesini gözlem sahnesinde karşılaştır. [Deney ve geri alma](08-goz-kamerasi/HAREKET-02.md) | M ile açılır. Varsayılanı ve normal dalı değiştirme onayı açık |
+| Hareket 03 | Kullanıcının istediği koşu, kamera geçişi ve sol bilek düzeltmeleri [denendi](04-hareket/KOSU-03.md). | Denemeyi M açar. Normal dal ve varsayılan değişmedi. |
+| Hareket 02 | Kullanıcının istediği göz kamerası, el, diz ve yürüyüş düzeltmesini gözlem sahnesinde karşılaştır. [Deney ve geri alma](08-goz-kamerasi/HAREKET-02.md) | Karşılaştırmada `--adim02` ile açılır. Varsayılanı ve normal dalı değiştirme onayı açık |
 | Dönüş mimarisi | [A · Dönüş örneği veya B · Denetleyiciyi önce ayır](02-mimari/VERI-AKISI.md) | A önerildi · Onay bekliyor |
 | Kazı kapsamı | Kıyı yüksekliği, ada genelinde yükseklik veya hacimsel arazi. Mağara ve altı oyulan biçimler hacimsel çözümde bellek, ağ ve çarpışma maliyetini büyütür. | Kıyı önceki tasarım, genişletme açık |
 | Motor ve çizim | Çalışan sürüm Godot 4.7.2 GL Compatibility (uyumluluk çizicisi). Eski belgede 4.8 Mobile (mobil çizici) hedefi var. Geçiş için eş cihaz karşılaştırması gerekir. | Onay bekliyor |
@@ -19,6 +20,15 @@ Agentic Engineering (ajan destekli mühendislik) için her küçük değişiklik
 | Veri ve yayın | Ağ sahipliği, sunucu maliyeti, kayıt biçimi, harita geçişi, büyük klasör taşıması, yeni bağımlılık, normal dala birleştirme veya yayın. | Önceden sor |
 
 Karar kaydı alanları — tarih, problem, seçenekler, ölçüm, öneri, risk, geri alma, kullanıcının açık yanıtı, uygulanan sürüm. Sessizlik onay sayılmaz.
+
+## 12.12.2026 · Hareket 03 ve çalışma geçişi
+
+[Sonuçlar ve kod yolları](04-hareket/KOSU-03.md). Seçim, aynı hareket girdileriyle görsel katmanı değiştirmek oldu. Daha geniş denetleyici veya fizik motoru değişikliği gerektiren bir kanıt çıkmadı. 01 seçimi ve uygulamanın yeniden başlatılması geri dönüş yoludur. M veya dokunmatik düğme 01 ile 03 arasında geçer. 02 yalnız komut satırı karşılaştırmasında tutuldu.
+
+- Serbest kol, FK (ileri kinematik) ile üst kol ve ön kolun gerçek boylarını kullanır. İki elin bağlandığı iş pozlarında IK (ters kinematik) ve mevcut temas merkezi devralır. Düşey hareket için Hermite interpolation (uçlardaki hızları koruyan eğri geçişi) yalnız iki klibin 34–45 aralığında etkindir. İlk anahtarın öncesi, 45 ve sonrasıyla olay zamanları korunur.
+- Göz kamerasına göre kolların poz etkisi ayrı karışır. Elle yönetilen takip kamerasına arazi ve ağaçlar için tek ışın sorgusu eklenir. Serbest el evresinde önceki üç geçişli el çözücüsü atlanır. Telefon bütçesi için çıkarım yapma.
+- Bağımsız inceleme ilk bulguları verdi. Öncelik değişince yeni parmak, dirsek, bacak ve yürüyüş çalışması ertelendi. İleride aynı girdiyle çapraz yamaç, düz zemin, yan görünüm ve yakın plan parmak kıyaslaması gerekli. 03'teki hızlı koşu sayısını yürüme ritmi olarak kullanma. Otonom modda karakter yolculukta 2,17 m/sn, yükle 1,62 m/sn hedefliyor. Koşuyu sınamak için manuel deneme gerekir.
+- Android test uygulaması her derlemede yeni imza alıyor. Paketin üstüne kurulabilmesi için kalıcı imza kararı, saklama ve geri dönüş tasarımı ayrıca kullanıcı onayına tabi.
 
 ## 12.12.2026 · Hareket 02 denemesi
 

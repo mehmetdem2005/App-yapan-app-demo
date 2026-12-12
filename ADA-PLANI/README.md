@@ -6,7 +6,10 @@
 
 ## Yapılanlar
 
-- [x] 03, 04, 08, 09 ve 13. [Hareket 02 · Göz kamerası, bilekler, dizler ve testler](08-goz-kamerasi/HAREKET-02.md) gözlem sahnesinde isteğe bağlı açılıyor. Bilgisayarda **M**, telefonda **Hareket 01**. Yüksüz yürüyüşte ortalama diz açısı 53,42° → 34,98°. Kritik kararlar açık.
+- [x] 03, 04, 08, 09 ve 13. [Hareket 03 · Koşu, serbest kol ve bilek](04-hareket/KOSU-03.md). Gözlem sahnesinde M veya **Hareket 01** ile artık **03** açılır. 02 komut satırında korunuyor. [Koşu](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/38b8e6425efcfbcf97d569539b9cbd78e630e237) ve [çalışma geçişi](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/9b5d9a48d9de355b191818935ecbb3b561e35ea1). [Android test derlemesi](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/48991145741)
+- [x] Ayrı ajanla hareket kusurlarını inceleme [çalışma protokolüne](../AGENTS.md) eklendi. İlk bağımsız inceleme gerçekleşti.
+
+- [x] 03, 04, 08, 09 ve 13. [Hareket 02 · Göz kamerası, bilekler, dizler ve testler](08-goz-kamerasi/HAREKET-02.md) ilk tam gövde denemesiydi. Bugün karşılaştırma için `--adim02` kullanılır. Yüksüz yürüyüşte ortalama diz açısı 53,42° → 34,98°. Kritik kararlar açık.
 
 - [x] Kırılmış Burun sahnesinde manuel ve otonom kontrol, kamera geçişi, yarı hız, odun taşıma ve dört aşamalı barınak prototipi. [a82e601](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/a82e6013a4cc66caeeddff9f911b50c807a57fba)
 - [x] Blender ile dört kesim eğrisi, eğime göre iki ayak çözümü, gerçek gövde yüzeyine temas ve talaş. [Gözlem testi](../ada-fethi/tests/observer.gd)
@@ -18,9 +21,11 @@
 
 ## Sıradaki çalışma
 
+- [ ] **Kullanıcının sonraya bıraktığı hareket düzeltmeleri** · Sol başparmağın oluşturduğu halka, parmakların ayrı kapanması, dirsek ve diz bükülmesinin doğal dağılımı, eğimli yerde duruş ve yavaş yürüyüşten hızlı yürüyüşe geçiş. [Bağımsız inceleme ve ölçümler](04-hareket/KOSU-03.md#sonraki-aşama)
+
 - [ ] **Kullanıcı kararı · 02 ve 04.** A seçeneğinde yalnız dönüş ve destek ayağı küçük bir modülde denenir. B seçeneğinde önce denetleyici ve poz akışı ayrılır. [Maliyet, risk ve geri alma](02-mimari/VERI-AKISI.md)
 - [ ] 14. [Gerçek cihaz deneyini](14-performans/MOBIL.md) tamamla. Telefonda 60 FPS henüz doğrulanmadı.
-- [ ] 03 ve 04. Seçilen yolda sol ve sağ dönüşü karşılaştır. Otonom turdaki 17,34 cm topuk kaymasını, ön kolun kalan 33,61° sıçramasını ve parmak temasını yakın planda incele.
+- [ ] 03 ve 04. Seçilen yolda sol ve sağ dönüşü karşılaştır. 03 turunda topuk sapması ortanca 2,92 cm ve en çok 12,89 cm. Yürüyüş ve dönüşü ayırarak yeniden ölç. Parmak temasını yakın planda incele.
 - [ ] 13, 03 ve 04. Blender yürüyüş eğrilerini birlikte incele. Başlangıç, duruş ve iki yöne dönüş ekle. Ayak kayması ve geçişler kabul edilince genişlet.
 - [ ] 05, 06 ve 07. Ağaç, taş ve yük yerleştirmeyi ortak temas sistemine bağla.
 - [ ] 08, 09 ve 10. İki kamera ve imleçte aynı hedefi doğrula.

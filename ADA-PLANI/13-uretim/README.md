@@ -30,3 +30,7 @@ Depo kökünden Blender 4.3 ile yeniden üretmek için aşağıdaki komutu çal�
 ```sh
 ADA_CURVES=/tmp/adim.blend blender -b --python-exit-code 1 -P ada-fethi/moduller/13-uretim/yuruyus.py
 ```
+
+## 12.12.2026 · [Hareket 03](../04-hareket/KOSU-03.md)
+
+Koşu kontrol eğrileri Blender 4.3.2 ile üretildi. Depo kökünde `ADA_RUN_BLEND=/tmp/kosu03.blend blender -b --python-exit-code 1 -P ada-fethi/moduller/13-uretim/kosu.py` denetim eğrilerini kaydeder ve oyun örnek tablosunu yeniden üretir. Model Godot tarafındadır.

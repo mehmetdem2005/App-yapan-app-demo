@@ -19,3 +19,7 @@ Sonucu, sürümü ve ölçümü ana listeye bağla. İlgili kararlar için [müh
 
 - [x] 68° dikey açı, dengelenen bakış, gövdenin kademeli eğilmesi ve geri dönüş kontrolü eklendi. [Bakış deneyi](bakis.gd) · [Geçiş deneyi](gecis.gd)
 - [ ] Dar alanda köşe ve baş geometrisini, farklı ekran oranlarında bilek ve yük kadrajını kontrol et.
+
+## 12.12.2026 · [Hareket 03](../04-hareket/KOSU-03.md)
+
+Açı değişimi tutuşu sıfırlamıyor. Aşağı bakıştan çıkış ve dört kamera geçişi denetlendi. Elde nesne ve omuz konumu aynı iskeletten geliyor.

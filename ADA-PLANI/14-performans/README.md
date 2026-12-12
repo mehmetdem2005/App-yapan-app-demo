@@ -24,3 +24,7 @@ Sonucu, sürümü ve ölçümü ana listeye bağla. İlgili kararlar için [müh
 
 - [x] Kök konumu ve el, diz, kalça, omuz ölçümleri iki modda aynı girdiyle karşılaştırıldı.
 - [ ] Mobil kare bütçesi ve sıcaklık için Redmi Note 8 Pro cihaz deneyi bekliyor.
+
+## 12.12.2026 · [Hareket 03](../04-hareket/KOSU-03.md)
+
+Hareket 02 ile 03 girdi kıyaslaması, iki kamera, kamp ve geçiş testleri tamamlandı. Android cihazda kare süresi hâlâ açık.

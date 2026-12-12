@@ -24,3 +24,7 @@ Sonucu, sürümü ve ölçümü ana listeye bağla. İlgili kararlar için [müh
 
 - [x] Ön kolu izleyen el yönü, tutuş merkezini koruyan üç geçiş ve önceki pozdan sınırlanan dönüş eklendi.
 - [ ] Parmak yüzeylerini ve temas anındaki hızlı ön kol dönüşünü örnekle.
+
+## 12.12.2026 · [Hareket 03](../04-hareket/KOSU-03.md)
+
+İskeletin iki farklı el başlangıç yönüyle burulma ve bükülme ayrı çözüldü. Çalışma eğrisi düzenlendi. Parmak incelemesi açık.
