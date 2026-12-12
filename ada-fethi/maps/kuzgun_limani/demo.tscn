@@ -1,0 +1,39 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://maps/kuzgun_limani/preview.tscn" id="1_island"]
+[ext_resource type="Script" path="res://scripts/island_demo.gd" id="2_demo"]
+[ext_resource type="Script" path="res://scripts/touch_controls.gd" id="3_controls"]
+
+[ext_resource type="Script" path="res://moduller/04-hareket/dogrudan.gd" id="4_direct"]
+
+[node name="IslandDemo" type="Node3D"]
+script = ExtResource("2_demo")
+
+[node name="IslandView" parent="." instance=ExtResource("1_island")]
+
+[node name="Player" type="Node3D" parent="."]
+script = ExtResource("4_direct")
+
+[node name="Visual" type="Node3D" parent="Player"]
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="CameraPivot" type="Node3D" parent="Player"]
+position = Vector3(0, 1.55, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot"]
+position = Vector3(1.05, 0.55, 4.8)
+rotation = Vector3(-0.08, 0, 0)
+current = true
+fov = 66.0
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="TouchControls" type="Control" parent="Hud"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_controls")

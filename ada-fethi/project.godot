@@ -3,6 +3,7 @@ config_version=5
 [application]
 config/name="Ada Fethi"
 run/main_scene="res://maps/kirilmis_burun/demo.tscn"
+run/main_scene.android="res://maps/kuzgun_limani/demo.tscn"
 
 [display]
 window/size/viewport_width=1152

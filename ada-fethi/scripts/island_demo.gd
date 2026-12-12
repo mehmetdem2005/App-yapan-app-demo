@@ -71,10 +71,11 @@ func _ready() -> void:
 	camera_pivot.rotation.x = camera_pitch
 	_add_player_model()
 	_add_trees()
-	var grass_field := preload("res://scripts/grass_field.gd").new()
-	grass_field.name = "GrassField"
-	$IslandView.add_child(grass_field)
-	grass_field.initialize($IslandView.terrain_paint,$IslandView.paint_bounds,player,camera)
+	if $IslandView.terrain_paint != null:
+		var grass_field := preload("res://scripts/grass_field.gd").new()
+		grass_field.name = "GrassField"
+		$IslandView.add_child(grass_field)
+		grass_field.initialize($IslandView.terrain_paint,$IslandView.paint_bounds,player,camera)
 	player.rotation.y = yaw
 	visual.rotation.y = PI
 	if touch_controls.has_method("initialize"):
