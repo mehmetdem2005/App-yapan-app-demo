@@ -21,6 +21,10 @@ Agentic Engineering (ajan destekli mühendislik) için her küçük değişiklik
 
 Karar kaydı alanları — tarih, problem, seçenekler, ölçüm, öneri, risk, geri alma, kullanıcının açık yanıtı, uygulanan sürüm. Sessizlik onay sayılmaz.
 
+## 12.12.2026 · Kuzgun 10
+
+[Kaynak ve ölçümler](11-dunya/README.md). İlk çift dokulu deneme fazla parlak ve farklı taneliydi. Kullanıcı düzeltmesinden sonra tek tarama kullanıldı. Nem rengi değiştirir, tanelerin konumu korunur. Kıyı mesafesi Blender üretiminde hesaplanır. Android testinde son geçerli kaynak ab8761b. Önceki 09 uygulaması ayrı kimlikle yeniden açılabilir.
+
 ## 12.12.2026 · Kuzgun Limanı 09
 
 [Ölçüm ve kararlar](11-dunya/README.md). Android test paketinde platforma özel açılış sahnesi Kuzgun Limanı. Masaüstü Kırılmış Burun varsayılanını kullanır. Android özelliği verilen yerel test paketinde açılış yolu doğrulandı. Ayrı uygulama kimliği manuel09. 09 arazi taslağı tek renk malzemeli, boyama haritası olmayan sahnede çim üretimi atlanır. 08'e dönmek için 633cfc7 değişikliğini geri al. Android cihaz ölçümü ve doku seçimleri bekliyor.

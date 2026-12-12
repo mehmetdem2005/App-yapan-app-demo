@@ -6,6 +6,8 @@
 
 ## Yapılanlar
 
+- [x] 11. [Kuzgun 10 · İç koyun kumu](11-dunya/README.md). Tek plaj taraması ve suya uzaklığa göre nem. [Son düzeltme](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/ab8761b4c64b587ffea262fc1a510a71d7282611) · [Android testi](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/49004333603)
+
 - [x] 11. [Kuzgun Limanı 09](11-dunya/README.md) ayrı ada, alçak sırt ve geniş yapı terası. [Oyun kodu](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/633cfc742e71da9735ea291d530ecc53817d9329) · [Android arazi denemesi](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/49002566203)
 
 - [x] 04, 08, 09 ve 11. [Manuel 08](11-dunya/README.md) oyuncu gövdesi için doğrudan hareket, kapalı güneş gölgeleri, iki kamerada ±89° dikey bakış. [Hareket](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/1ca04e83ce4db556ba81ad65f33c9aa942d3a28b) · [Kamera](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/d6d1f86c110c1a63f199a4dd962e8f92215e5e34) · [Android testi](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/49001483729)
@@ -35,7 +37,7 @@
 
 ## Sıradaki çalışma
 
-- [ ] 11. Önce Kuzgun Limanı biçimini, sonra yalnız kıyı kumunu seç. Gerçek yüzey dokularını birer birer değerlendir.
+- [ ] 11. İç koyun nem geçişini ve tekrarları telefonda değerlendir. Kıyı onaylanınca sıradaki tek karar ana toprak.
 - [ ] 04, 08 ve 14. Yamaçta ayak basışını, yukarı bakarken omuz kadrajını ve Redmi Note 8 Pro kare sürelerini doğrula. Diğer fizik kararlarını kullanıcıyla al.
 
 - [ ] **Manuel oynanış, karaçam görünümü ve cihaz ölçümü** · Telefonda çubuğu bırakınca durmayı ve kamera geçişini doğrula. İki biçimi yakın, orta ve uzakta değerlendir. Redmi Note 8 Pro üzerinde 720p, 60 kare/sn hedefini ölç. Normal dala geçiş onay bekliyor.
