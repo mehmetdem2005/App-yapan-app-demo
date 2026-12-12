@@ -96,7 +96,8 @@ func _ready() -> void:
 	$IslandView/Sun.directional_shadow_max_distance = 13.0
 	$IslandView/Sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	follow_angle = yaw
-	if "--manual" in OS.get_cmdline_user_args(): autonomous = false
+	if OS.has_feature("android") or "--manual" in OS.get_cmdline_user_args():
+		autonomous = false
 	if autonomous: _start_brain()
 	started = true
 	set_physics_process(true)
@@ -345,6 +346,7 @@ func _toggle_observer() -> void:
 	if not started or chop_tree!=null: return
 	Engine.time_scale = 1.0
 	AudioServer.playback_speed_scale = 1.0
+	touch_controls.reset_touches()
 	autonomous = not autonomous
 	if autonomous:
 		_start_brain()

@@ -1,8 +1,9 @@
 # Ada Fethi • Otonom kamp denemesi
 
 Bu dal, Kırılmış Burun açılış sahnesi ile çalışır. Android uygulama kimliği
-`com.mehmetdemirel.adafethi.otonom`. Üretim dalı `game/ada-fethi` değişmez.
+`com.mehmetdemirel.adafethi.manuel`. Üretim dalı `game/ada-fethi` değişmez.
 
+- Android paketi **Ada Fethi Manuel** doğrudan oyuncu kontrolünde açılır. Gözlem düğmesi yapay zekâyı isteğe bağlı başlatır. Masaüstünde gözlemle açılır.
 - P veya Manuel/Gözlem ile kontrolü değiştir. Devam eden hareketin bitmesini bekle.
 - V veya Kamera ile göz hizasına geç. Üçüncü şahısta sürükleyerek etrafında dön.
 - T veya hız düğmesi ile gözlem sırasında yarı hız ve tam hız arasında geçiş yap.

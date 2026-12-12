@@ -50,7 +50,8 @@ func _draw() -> void:
 	_observer_buttons(size)
 	if _show_hint:
 		_draw_pill(Vector2(20, 18), Vector2(274, 52), Color(0.055,0.09,0.075,0.83))
-		draw_string(ThemeDB.fallback_font, Vector2(36, 39), "WASD / SHIFT  •  SPACE: VUR", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.94,0.91,0.78))
+		var keys := "Sol çubukla hareket et" if OS.has_feature("mobile") else "WASD / SHIFT  •  SPACE: VUR"
+		draw_string(ThemeDB.fallback_font, Vector2(36, 39), keys, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.94,0.91,0.78))
 		draw_string(ThemeDB.fallback_font, Vector2(36, 58), "Sağ tarafı sürükle: kamerayı çevir", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.75,0.81,0.72))
 	_draw_joystick(joy_center, joy_knob, joy_touch >= 0)
 	_draw_action_button(run_center, "KOŞ", sprint_pressed)
@@ -61,8 +62,6 @@ func _draw() -> void:
 		_draw_pill(aim + Vector2(-66, 13), Vector2(132, 25), Color(0.055, 0.09, 0.075, 0.83))
 		draw_string(ThemeDB.fallback_font, aim + Vector2(-66, 30), "Karaçam %d / %d" % [tree_health, tree_max_health],
 			HORIZONTAL_ALIGNMENT_CENTER, 132, 13, Color(0.96, 0.94, 0.82))
-	if OS.has_feature("mobile"):
-		draw_string(ThemeDB.fallback_font, Vector2(size.x - 34, 36), "CAMERA", HORIZONTAL_ALIGNMENT_RIGHT, -1, 11, Color(0.9,0.91,0.81,0.7))
 
 
 func _draw_focus(center: Vector2) -> void:
@@ -98,6 +97,9 @@ func _observer_buttons(size: Vector2) -> void:
 		draw_string(ThemeDB.fallback_font,rect.position+Vector2(0,29),title,HORIZONTAL_ALIGNMENT_CENTER,131,15,Color.WHITE)
 	var titles := ["V   Kamera","P   Manuel" if demo.autonomous else "P   Gözlem"]
 	if demo.autonomous: titles.append("T    ×1" if Engine.time_scale==1.0 else "T    ×0.5")
+	if OS.has_feature("mobile"):
+		titles[0] = "Kamera"
+		titles[1] = "Manuel" if demo.autonomous else "Gözlem"
 	for i in titles.size():
 		var x := size.x-156-i*138
 		_draw_pill(Vector2(x,20),Vector2(131,46),Color("142623dc"))
@@ -132,7 +134,24 @@ func _draw_pill(position: Vector2, size: Vector2, color: Color) -> void:
 	draw_circle(position + Vector2(size.x - 16, size.y * 0.5), size.y * 0.5, color)
 
 
+func reset_touches() -> void:
+	joy_touch = -1
+	run_touch = -1
+	look_touch = -1
+	move_vector = Vector2.ZERO
+	sprint_pressed = false
+	queue_redraw()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		reset_touches()
+
+
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
+		get_viewport().set_input_as_handled()
+		return
 	var size := get_viewport_rect().size
 	if demo==null: return
 	if OS.has_feature("mobile") and event is InputEventScreenTouch and event.pressed and _motion_rect(size).has_point(event.position):
@@ -140,12 +159,17 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT):
-		if event.pressed and event.position.y<83 and event.position.x>size.x-(432 if demo.autonomous else 294):
-			if event.position.x>size.x-160: demo._toggle_view()
-			elif event.position.x>size.x-294: demo._toggle_observer()
-			else: demo._toggle_slow()
-			get_viewport().set_input_as_handled()
-			return
+		if event.pressed:
+			for i in (3 if demo.autonomous else 2):
+				var button := Rect2(size.x-156-i*138,20,131,46)
+				if not button.has_point(event.position):
+					continue
+				match i:
+					0: demo._toggle_view()
+					1: demo._toggle_observer()
+					2: demo._toggle_slow()
+				get_viewport().set_input_as_handled()
+				return
 	if demo.autonomous:
 		if event is InputEventScreenDrag: demo.apply_camera_drag(event.relative)
 		return
