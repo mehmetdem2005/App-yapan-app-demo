@@ -10,6 +10,8 @@ const MODEL := preload("res://assets/karacam/karacam.glb")
 const LOD_DISTANCES := [0.0, 20.0, 45.0]
 const COLLISION_LAYER := 4
 static var _library: Dictionary = {}
+static var _broad: Dictionary = {}
+@export var broad_crown := false
 
 @export_range(1.0, 1000.0, 1.0) var max_health := 100.0
 @export_flags_3d_physics var ground_mask := 2
@@ -27,7 +29,7 @@ var landing_reach := 0.0
 var cut_height := 0.0
 
 
-static func get_models() -> Dictionary:
+static func get_models(broad := false) -> Dictionary:
 	if _library.is_empty():
 		var asset := MODEL.instantiate()
 		for child in asset.get_children():
@@ -37,12 +39,17 @@ static func get_models() -> Dictionary:
 					_library[&"pivot_height"] = child.position.y
 		var support_mesh: ArrayMesh = _library[&"TrunkLOD2"]
 		_library[&"support_points"] = support_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		_library[&"trunk_length"] = _library[&"TrunkLOD0"].get_aabb().end.y
+		_broad = _library.duplicate()
+		var modeler := preload("res://moduller/05-agac/karacam.gd").new()
+		modeler.build(_library, false)
+		modeler.build(_broad, true)
 		asset.free()
-	return _library
+	return _broad if broad else _library
 
 
 func _ready() -> void:
-	var library := get_models()
+	var library := get_models(broad_crown)
 	health = max_health
 	add_model(self, library[&"Stump"])
 	cut_height = library[&"pivot_height"]
@@ -50,7 +57,7 @@ func _ready() -> void:
 	var trunk: Mesh = library[&"TrunkLOD0"]
 	var crown: Mesh = library[&"CrownLOD0"]
 	var bounds := trunk.get_aabb().merge(crown.get_aabb())
-	var trunk_length := trunk.get_aabb().end.y
+	var trunk_length: float = library[&"trunk_length"]
 	landing_reach = trunk_length * 0.77
 	configure_cylinder(stump_shape, pivot.position.y, trunk_radius)
 	configure_cylinder(standing_shape, trunk_length * 0.74, trunk_radius)

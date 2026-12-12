@@ -28,9 +28,12 @@ func initialize(positions: Array[Transform3D], player: Node3D, camera: Camera3D)
 	var models := Pine.get_models()
 	_pivot_offset = Transform3D(Basis.IDENTITY, Vector3.UP * float(models[&"pivot_height"]))
 	_stumps = _create_batch("StandingStumps", models[&"Stump"])
-	for lod in [1, 2]:
-		_trunks.append(_create_batch("StandingTrunks%d" % lod, models["TrunkLOD%d" % lod]))
-		_crowns.append(_create_batch("StandingCrowns%d" % lod, models["CrownLOD%d" % lod]))
+	for broad in [false, true]:
+		var form := Pine.get_models(broad)
+		var suffix := "Broad" if broad else ""
+		for lod in [1, 2]:
+			_trunks.append(_create_batch("StandingTrunks%d" % lod + suffix, form["TrunkLOD%d" % lod]))
+			_crowns.append(_create_batch("StandingCrowns%d" % lod + suffix, form["CrownLOD%d" % lod]))
 	_update_buckets()
 
 
@@ -61,6 +64,7 @@ func _update_buckets() -> void:
 		if distance_squared <= ACTIVE_RADIUS * ACTIVE_RADIUS:
 			tree = PINE_SCENE.instantiate() as Pine
 			tree.name = "Pine%d" % i
+			tree.broad_crown = _is_broad(i)
 			tree.transform = _positions[i]
 			add_child(tree)
 			_active[i] = tree
@@ -72,20 +76,23 @@ func _update_buckets() -> void:
 		return
 	_buckets = regions
 	var bases: Array[Transform3D] = []
-	var middle: Array[Transform3D] = []
-	var far: Array[Transform3D] = []
+	var groups := [[], [], [], []]
 	for i in regions.size():
 		if regions[i] == Bucket.ACTIVE:
 			continue
 		var tree := _positions[i]
 		bases.append(tree)
-		var tops := far if regions[i] == Bucket.FAR else middle
-		tops.append(tree * _pivot_offset)
+		var group := (2 if _is_broad(i) else 0) + (1 if regions[i] == Bucket.FAR else 0)
+		groups[group].append(tree * _pivot_offset)
 	_apply_batch(_stumps, bases)
-	for lod in _trunks.size():
-		var transforms := middle if lod == 0 else far
-		_apply_batch(_trunks[lod], transforms)
-		_apply_batch(_crowns[lod], transforms)
+	for group in _trunks.size():
+		_apply_batch(_trunks[group], groups[group])
+		_apply_batch(_crowns[group], groups[group])
+
+
+func _is_broad(index: int) -> bool:
+	# Aynı örnek yakın ve toplu gösterimde biçimini korur.
+	return _positions[index].basis.x.length_squared() > 0.88 * 0.88
 
 
 func _create_batch(label: String, mesh: Mesh) -> MultiMesh:
@@ -102,7 +109,7 @@ func _create_batch(label: String, mesh: Mesh) -> MultiMesh:
 	return batch
 
 
-func _apply_batch(batch: MultiMesh, transforms: Array[Transform3D]) -> void:
+func _apply_batch(batch: MultiMesh, transforms: Array) -> void:
 	for i in transforms.size():
 		batch.set_instance_transform(i, transforms[i])
 	batch.visible_instance_count = transforms.size()
