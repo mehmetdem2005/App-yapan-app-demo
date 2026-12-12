@@ -6,6 +6,19 @@ const PineForest := preload("res://scripts/pine_forest.gd")
 const TERRAIN_LAYER := 2
 const TREE_REACH := 3.3
 const TREE_DAMAGE := 25.0
+const Brain := preload("res://scripts/observer_brain.gd")
+const STANDOFF := 1.18
+@export var autonomous := true
+var brain := Brain.new()
+var observed := false
+var follow_angle := 0.0
+var orbit := 0.0
+var zoom := 0.0
+var last_take := -1
+var contact_error := 0.0
+var strikes := 0
+var recording_seed := 0
+var started := false
 const START := Vector2(-58, -28)
 var forest_polygon := PackedVector2Array([
 	Vector2(-89, -9), Vector2(-73, -33), Vector2(-39, -48), Vector2(-16, -39),
@@ -60,11 +73,29 @@ func _ready() -> void:
 	camera_pivot.rotation.x = camera_pitch
 	_add_player_model()
 	_add_trees()
+	var grass_field := preload("res://scripts/grass_field.gd").new()
+	grass_field.name = "GrassField"
+	$IslandView.add_child(grass_field)
+	grass_field.initialize($IslandView.terrain_paint,$IslandView.paint_bounds,player,camera)
 	player.floor_snap_length = 0.35
 	player.rotation.y = yaw
 	visual.rotation.y = PI
 	if touch_controls.has_method("initialize"):
 		touch_controls.initialize(self)
+	var atmosphere: Environment = $IslandView/Environment.environment
+	atmosphere.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	atmosphere.tonemap_exposure = 0.94
+	atmosphere.fog_enabled = true
+	atmosphere.fog_density = 0.0019
+	atmosphere.fog_light_color = Color("a8ced2")
+	$IslandView/Sun.light_energy = 1.12
+	$IslandView/Sun.shadow_enabled = true
+	$IslandView/Sun.directional_shadow_max_distance = 13.0
+	$IslandView/Sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	follow_angle = yaw
+	if "--manual" in OS.get_cmdline_user_args(): autonomous = false
+	if autonomous: _start_brain()
+	started = true
 	set_physics_process(true)
 
 
@@ -143,74 +174,159 @@ func _terrain_surface(p: Vector2) -> Dictionary:
 	return get_world_3d().direct_space_state.intersect_ray(ray)
 
 
+func _start_brain() -> void:
+	if not observed:
+		brain.start(self,recording_seed)
+		observed = true
+	else:
+		brain._enter(Brain.Mode.CHOOSE)
+	brain.facing = -player.global_basis.z
+
+
+func begin_chop(tree: Pine) -> void:
+	if tree == null or chop_tree!=null or not player.is_on_floor(): return
+	chop_tree = tree
+	approach_left = 2.1
+
+
+func _chop(delta: float,moving: bool) -> Vector3:
+	var offset := chop_tree.global_position-player.global_position
+	offset.y = 0.0
+	var gap := offset.length()-STANDOFF
+	var heading := atan2(offset.x,offset.z)-player.rotation.y
+	if chop_time<0:
+		approach_left -= delta
+		if moving or approach_left<=0 or chop_tree.state!=Pine.State.STANDING:
+			chop_tree = null
+			return Vector3.ZERO
+		visual.rotation.y = rotate_toward(visual.rotation.y,heading,delta*7)
+		if absf(gap)>0.016 or absf(angle_difference(visual.rotation.y,heading))>0.014 or not player.is_on_floor():
+			return offset.normalized()*clampf(gap/delta,-2.1,2.1)
+		visual.rotation.y = heading
+		actor.take = (last_take+1)%4
+		if last_take==3 and autonomous: actor.take = brain.rng.randi_range(0,2)
+		last_take = actor.take
+		chop_time = 0.0
+		chop_audio.pitch_scale = Woodcutter.RATES[actor.take]
+		if DisplayServer.get_name()!="headless": chop_audio.play()
+	var angle: float = Woodcutter.CUT_ANGLES[actor.take]
+	var point := chop_tree.bark_point(player.global_position,angle)
+	actor.contact = actor.to_local(point)
+	var before := chop_time
+	chop_time += delta*Woodcutter.RATES[actor.take]
+	if before<Woodcutter.CONTACT and chop_time>=Woodcutter.CONTACT:
+		# Evaluate the actual event frame even when rendering at low frame rates.
+		actor.pose(Woodcutter.CONTACT)
+		contact_error = (actor.tool.global_transform*Woodcutter.EDGE).distance_to(point)
+		if contact_error<0.015 and absf(gap)<0.065 and actor.grip_error<0.035 and chop_tree.hit(TREE_DAMAGE,player.global_position):
+			chop_tree.scar(player.global_position,angle)
+			actor.impact()
+			strikes += 1
+	if chop_time>=Woodcutter.LENGTH:
+		chop_time = -1.0
+		chop_tree = null
+		if first_person and not autonomous:
+			camera.position = Vector3(0,0.11,-0.08)
+			camera.rotation = Vector3(-0.08,0,0)
+	return Vector3.ZERO
+
+
 func _physics_process(delta: float) -> void:
-	var moving := Vector2.ZERO
-	var joystick: Vector2 = touch_controls.get("move_vector")
-	moving = joystick
-	var keyboard := Vector2(
-		float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
-		float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))
-	)
-	if keyboard.length() > 1.0:
-		keyboard = keyboard.normalized()
-	if keyboard.length() > 0.05:
-		moving = keyboard
-	var local := Vector3(moving.x, 0, moving.y)
-	var direction := (player.global_basis * local).normalized()
-	var wants_run := Input.is_key_pressed(KEY_SHIFT) or bool(touch_controls.get("sprint_pressed"))
-	var top_speed := run_speed if wants_run else walk_speed
-	var target := direction * top_speed * minf(moving.length(), 1.0)
-	var tree := _aimed_tree()
-	if _tree_hit_requested and tree != null and chop_tree == null and player.is_on_floor():
-		chop_tree = tree
-		approach_left = 1.8
+	var moving: Vector2 = touch_controls.move_vector
+	var keyboard := Input.get_vector("ui_left","ui_right","ui_up","ui_down")
+	var keys := Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
+	if keys.length_squared()>0: keyboard = keys.normalized()
+	if keyboard.length()>0.05: moving = keyboard
+	var local := Vector3(moving.x,0,moving.y)
+	var speed := run_speed if Input.is_key_pressed(KEY_SHIFT) or touch_controls.sprint_pressed else walk_speed
+	var target := player.global_basis*local*speed
+	var tree: Pine
+	if autonomous:
+		target = brain.tick(delta)
+		moving = Vector2.ZERO
+		if brain.facing.length_squared()>0.1:
+			yaw = rotate_toward(yaw,atan2(-brain.facing.x,-brain.facing.z),delta*4.4)
+			player.rotation.y = yaw
+			visual.rotation.y = PI
+	else:
+		tree = _aimed_tree()
+		if _tree_hit_requested: begin_chop(tree)
 	_tree_hit_requested = false
 	if not is_instance_valid(chop_tree):
 		chop_tree = null
 		chop_time = -1.0
-	if chop_tree != null and chop_time < 0.0:
-		var offset := chop_tree.global_position - player.global_position
-		offset.y = 0.0
-		var gap := offset.length() - (0.925 + chop_tree.trunk_radius * chop_tree.scale.x)
-		approach_left -= delta
-		if moving.length() > 0.1 or approach_left <= 0 or chop_tree.state != Pine.State.STANDING:
-			chop_tree = null
-		else:
-			visual.rotation.y = atan2(offset.x,offset.z)-player.rotation.y
-			target = offset.normalized()*clampf(gap/delta,-walk_speed,walk_speed)
-			if absf(gap) < 0.035 and player.is_on_floor():
-				chop_time = 0.0
-				chop_audio.play()
-	if chop_time >= 0:
-		target = Vector3.ZERO
-		var before := chop_time
-		chop_time += delta
-		if before < Woodcutter.CONTACT and chop_time >= Woodcutter.CONTACT:
-			if chop_tree.state == Pine.State.STANDING:
-				chop_tree.hit(TREE_DAMAGE, player.global_position)
-		if chop_time >= Woodcutter.LENGTH:
-			chop_time = -1.0
-			chop_tree = null
-	var step := acceleration*delta if chop_tree == null else INF
-	player.velocity.x = move_toward(player.velocity.x, target.x, step)
-	player.velocity.z = move_toward(player.velocity.z, target.z, step)
-	if not player.is_on_floor():
-		player.velocity.y -= gravity * delta
-	else:
-		player.velocity.y = -0.1
-	player.move_and_slide()
-	if chop_tree != null:
+	if chop_tree!=null:
 		tree = chop_tree
-	touch_controls.show_tree_health(ceili(tree.health) if tree != null else 0,
-		ceili(tree.max_health) if tree != null else 0)
-	var speed := Vector2(player.velocity.x,player.velocity.z).length()
-	if chop_tree == null:
-		var heading := PI if speed < 0.25 or first_person else atan2(local.x,local.z)
-		visual.rotation.y = lerp_angle(visual.rotation.y,heading,minf(delta*10,1))
-	actor.pose(maxf(0,chop_time),speed,delta)
+		target = _chop(delta,moving.length()>0.1)
+	elif not autonomous:
+		var heading := PI if local.length()<0.1 or first_person else atan2(local.x,local.z)
+		visual.rotation.y = rotate_toward(visual.rotation.y,heading,delta*8)
+	var step := acceleration*delta if chop_tree==null else INF
+	player.velocity.x = move_toward(player.velocity.x,target.x,step)
+	player.velocity.z = move_toward(player.velocity.z,target.z,step)
+	player.velocity.y = player.velocity.y-gravity*delta if not player.is_on_floor() else -0.1
+	var previous := player.position
+	player.move_and_slide()
+	var distance := Vector2(player.position.x-previous.x,player.position.z-previous.z).length()
+	actor.braced = chop_tree!=null or (autonomous and brain.state==Brain.Mode.HARVEST)
+	actor.pose(maxf(0,chop_time),distance/delta,delta)
+	_update_view(delta)
+	if autonomous: touch_controls.queue_redraw()
+	touch_controls.show_tree_health(ceili(tree.health) if tree else 0,ceili(tree.max_health) if tree else 0)
+
+
+func _update_view(delta: float) -> void:
+	var head := actor.rig.find_bone("Head")
 	if first_person:
-		var head := actor.rig.find_bone("Head")
 		actor.rig.set_bone_pose_scale(head,Vector3.ONE*0.001)
+	if not autonomous and not (first_person and chop_time>=0): return
+	var cutting := (autonomous and brain.state==Brain.Mode.HARVEST) or chop_time>=0
+	var concentration := smoothstep(0.47,0.84,chop_time)*(1-smoothstep(1.0,1.57,chop_time))
+	if first_person:
+		var eye := actor.rig.get_bone_global_pose(head).origin
+		camera.global_position = actor.to_global(eye+Vector3(0,0.075,0.085))
+		var focus := Vector3(-0.06,1.24,1.6)
+		if cutting:
+			focus = Vector3(-0.13,0.93+0.42*smoothstep(0.0,0.45,chop_time),1.29).lerp(actor.contact,concentration)
+		elif brain.state==Brain.Mode.ASSEMBLE or brain.state==Brain.Mode.PICKUP:
+			focus.y = 0.55
+		camera.look_at(actor.to_global(focus))
+		return
+	follow_angle = lerp_angle(follow_angle,yaw,minf(1,delta*4))
+	var close := cutting and is_instance_valid(brain.target) and brain.target.state==Pine.State.STANDING
+	zoom = move_toward(zoom,1.0 if close else 0.0,delta*1.15)
+	var basis_view := Basis(Vector3.UP,follow_angle+orbit+zoom*(1.20+0.63*smoothstep(0.7,5.1,brain.clock)))
+	var look := player.global_position+Vector3.UP*lerpf(1.17,1.01,zoom)-player.global_basis.z*lerpf(0.85,0.46,zoom)
+	var desired := look+basis_view*Vector3(0,lerpf(1.85,0.50,zoom),lerpf(4.41,3.26,zoom))
+	var ray := PhysicsRayQueryParameters3D.create(look,desired,TERRAIN_LAYER|Pine.COLLISION_LAYER)
+	var obstruction := get_world_3d().direct_space_state.intersect_ray(ray)
+	if not obstruction.is_empty():
+		desired = obstruction.position+desired.direction_to(look)*0.20
+	camera.global_position = desired
+	camera.fov = lerpf(56,46,zoom)
+	camera.look_at(look)
+
+
+func _toggle_observer() -> void:
+	if not started or chop_tree!=null: return
+	Engine.time_scale = 1.0
+	AudioServer.playback_speed_scale = 1.0
+	autonomous = not autonomous
+	if autonomous:
+		_start_brain()
+	else:
+		actor.work = 0
+		actor.carrying = false
+		actor.building = false
+		camera.rotation = Vector3(-0.08,0,0)
+		camera.position = Vector3(0,0.11,-0.08) if first_person else Vector3(1.05,0.55,4.8)
+		camera.fov = 80 if first_person else 66
+	touch_controls.queue_redraw()
+
+
+func _toggle_slow() -> void:
+	Engine.time_scale = 0.5 if Engine.time_scale==1.0 else 1.0
+	AudioServer.playback_speed_scale = Engine.time_scale
 
 
 func _toggle_view() -> void:
@@ -221,6 +337,9 @@ func _toggle_view() -> void:
 
 
 func apply_camera_drag(delta: Vector2) -> void:
+	if autonomous:
+		orbit -= delta.x*0.006
+		return
 	if chop_tree != null:
 		return
 	yaw -= delta.x * 0.0048
@@ -230,7 +349,11 @@ func apply_camera_drag(delta: Vector2) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+	if event is InputEventKey and event.keycode==KEY_T and event.pressed and not event.echo and autonomous:
+		_toggle_slow()
+	elif event is InputEventKey and event.keycode==KEY_P and event.pressed and not event.echo:
+		_toggle_observer()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventKey and event.keycode == KEY_V and event.pressed and not event.echo:
 		_toggle_view()

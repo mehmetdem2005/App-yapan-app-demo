@@ -163,3 +163,55 @@ func set_fall_angle(angle: float, axis: Vector3, hinge: Vector3) -> void:
 	var rotation := Quaternion(axis, angle)
 	pivot.quaternion = rotation
 	pivot.position = Vector3.UP * cut_height + hinge - rotation * hinge
+
+
+# Use the real bark contour at the break, not the larger gameplay collider.
+func bark_point(from: Vector3, angle: float) -> Vector3:
+	var ray := to_local(from)
+	var radial := Vector2(ray.x,ray.z).normalized().rotated(angle)
+	var ring: Array[Vector2] = []
+	if not _library.has("seam"):
+		var trunk: Mesh = _library[&"TrunkLOD0"]
+		var verts: PackedVector3Array = trunk.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for v in verts:
+			if absf(v.y)<0.002:
+				var p := Vector2(v.x,v.z)
+				if not ring.has(p):
+					ring.append(p)
+		ring.sort_custom(func(a: Vector2,b: Vector2): return a.angle()<b.angle())
+		_library["seam"] = ring
+	ring = _library["seam"]
+	var radius := 0.266
+	for i in ring.size():
+		var cross_point = Geometry2D.segment_intersects_segment(Vector2.ZERO,radial,ring[i-1],ring[i])
+		if cross_point != null:
+			radius = cross_point.length()
+			break
+	return to_global(Vector3(radial.x*radius,cut_height,radial.y*radius))
+
+
+func scar(from: Vector3, angle: float) -> void:
+	var depth := 1.0 - health/max_health
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 18:
+		var section: Array[Vector3] = []
+		for k in [i,i+1]:
+			var u: float = k / 9.0 - 1.0
+			var p := to_local(bark_point(from,angle+u*(0.31+0.55*depth)))
+			var normal := Vector3(p.x,0,p.z).normalized()
+			var width := (0.023+depth*0.047)*(1.0-u*u)*(1.0+0.12*sin(8.0*k))
+			for y in [-width,0.0,width]:
+				section.append(p+normal*(0.003+0.004*depth)+Vector3.UP*y)
+		for j in [0,1,3,1,4,3,1,2,4,2,5,4]:
+			surface.set_color(Color("603419") if j%3==1 else Color("ffc981"))
+			surface.add_vertex(section[j])
+	surface.generate_normals()
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	surface.set_material(mat)
+	var wound := add_model(self,surface.commit())
+	wound.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fell.connect(wound.queue_free,CONNECT_ONE_SHOT)

@@ -8,6 +8,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	var demo = Demo.instantiate()
+	demo.autonomous = false
 	root.add_child(demo)
 	for frame in 40:
 		await physics_frame
@@ -40,7 +41,7 @@ func run() -> void:
 			var actor = demo.actor
 			var hand = actor.rig.get_bone_global_pose(actor.rig.find_bone("LeftHand" if side==1 else "RightHand"))
 			var center = hand.origin + hand.basis.y*0.094 + hand.basis.z*0.049
-			var target = actor.tool.position-actor.tool.basis.y*side*0.079
+			var target = actor.tool.position+actor.tool.basis.y*(actor.slide if side<0 else -0.081)
 			if center.distance_to(target)>0.001:
 				push_error("Grip error at %s" % demo.chop_time)
 				quit(1)

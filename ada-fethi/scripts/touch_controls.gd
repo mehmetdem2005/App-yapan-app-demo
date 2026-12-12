@@ -35,6 +35,18 @@ func _draw() -> void:
 		joy_knob = joy_center
 	run_center = Vector2(size.x - 108, size.y - 126)
 	hit_center = run_center - Vector2(0, 108)
+	if demo!=null and demo.started and demo.autonomous:
+		var b = demo.brain
+		_draw_pill(Vector2(22,20),Vector2(273,67),Color("142623eb"))
+		draw_string(ThemeDB.fallback_font,Vector2(48,46),"ADA FETHİ    /    GÖZLEM",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("eec58f"))
+		draw_string(ThemeDB.fallback_font,Vector2(48,71),b.NAMES[b.state],HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color.WHITE)
+		_draw_pill(Vector2(22,size.y-70),Vector2(322,44),Color("142623dc"))
+		draw_string(ThemeDB.fallback_font,Vector2(44,size.y-42),"Odun  %d    ·    Barınak  %d / 4" % [b.wood,b.camp.completed],HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color.WHITE)
+		for i in 4:
+			draw_rect(Rect2(249+i*17,size.y-53,12,11),Color("eec58f") if i<b.camp.completed else Color("67746a"))
+		_observer_buttons(size)
+		return
+	_observer_buttons(size)
 	if _show_hint:
 		_draw_pill(Vector2(20, 18), Vector2(274, 52), Color(0.055,0.09,0.075,0.83))
 		draw_string(ThemeDB.fallback_font, Vector2(36, 39), "WASD / SHIFT  •  SPACE: VUR", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.94,0.91,0.78))
@@ -51,6 +63,16 @@ func _draw() -> void:
 			HORIZONTAL_ALIGNMENT_CENTER, 132, 13, Color(0.96, 0.94, 0.82))
 	if OS.has_feature("mobile"):
 		draw_string(ThemeDB.fallback_font, Vector2(size.x - 34, 36), "CAMERA", HORIZONTAL_ALIGNMENT_RIGHT, -1, 11, Color(0.9,0.91,0.81,0.7))
+
+
+func _observer_buttons(size: Vector2) -> void:
+	if demo==null: return
+	var titles := ["V   Kamera","P   Manuel" if demo.autonomous else "P   Gözlem"]
+	if demo.autonomous: titles.append("T    ×1" if Engine.time_scale==1.0 else "T    ×0.5")
+	for i in titles.size():
+		var x := size.x-156-i*138
+		_draw_pill(Vector2(x,20),Vector2(131,46),Color("142623dc"))
+		draw_string(ThemeDB.fallback_font,Vector2(x,49),titles[i],HORIZONTAL_ALIGNMENT_CENTER,131,15,Color.WHITE)
 
 
 func _draw_joystick(center: Vector2, knob: Vector2, active: bool) -> void:
@@ -83,6 +105,17 @@ func _draw_pill(position: Vector2, size: Vector2, color: Color) -> void:
 
 func _input(event: InputEvent) -> void:
 	var size := get_viewport_rect().size
+	if demo==null: return
+	if event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT):
+		if event.pressed and event.position.y<83 and event.position.x>size.x-(432 if demo.autonomous else 294):
+			if event.position.x>size.x-160: demo._toggle_view()
+			elif event.position.x>size.x-294: demo._toggle_observer()
+			else: demo._toggle_slow()
+			get_viewport().set_input_as_handled()
+			return
+	if demo.autonomous:
+		if event is InputEventScreenDrag: demo.apply_camera_drag(event.relative)
+		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			if event.position.distance_to(hit_center) < 51:
