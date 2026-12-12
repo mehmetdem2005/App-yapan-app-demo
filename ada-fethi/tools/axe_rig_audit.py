@@ -24,7 +24,11 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(SOURCE))
 
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE_NEXT"
+# Headless GitHub runners use Blender 4.0 without a display.
+scene.render.engine = "CYCLES"
+scene.cycles.samples = 2
+scene.cycles.max_bounces = 2
+scene.cycles.use_denoising = False
 scene.render.resolution_x = 640
 scene.render.resolution_y = 640
 scene.render.resolution_percentage = 100
@@ -123,7 +127,7 @@ scene.render.image_settings.file_format = "PNG"
 def frame_samples(start, end):
     if end <= start:
         return [start]
-    return sorted(set([start, round(start + (end-start)*i/11) for i in range(12)] + [end]))
+    return sorted({round(start + (end-start)*i/11) for i in range(12)})
 
 rendered = []
 for action in actions:
