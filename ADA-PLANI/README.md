@@ -6,6 +6,8 @@
 
 ## Yapılanlar
 
+- [x] 04, 08, 09 ve 11. [Manuel 08](11-dunya/README.md) oyuncu gövdesi için doğrudan hareket, kapalı güneş gölgeleri, iki kamerada ±89° dikey bakış. [Hareket](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/1ca04e83ce4db556ba81ad65f33c9aa942d3a28b) · [Kamera](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/d6d1f86c110c1a63f199a4dd962e8f92215e5e34) · [Android testi](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/49001483729)
+
 - [x] 12. [Manuel 07](12-yapay-zeka/README.md) sağ üstteki dokunma alanlarını büyütür. Üç ekran boyutunda kamera, gözlem ve hareket seçimi geçti. [Android test derlemesi](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/48999849564)
 
 - [x] 12. [Karaçam 06 · Android manuel başlangıç](12-yapay-zeka/README.md) oyuncu kontrolünde açılır. Gözlem isteğe bağlıdır. [Oyun kodu](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/5c419668edddbd9be431c8423e3a4b839d1bd0ac) · [Android test derlemesi](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/48998739707)
@@ -30,6 +32,9 @@
 - [x] 02 ve 17. [Hareket veri akışı ve seçenekler](02-mimari/VERI-AKISI.md) ile [iki oyuncu ve işlem tekrarları](17-ag/IKI-OYUNCU.md) tasarlandı. Manuel ve otonom rota 30/60/120 zamanlamalarında eşleşti.
 
 ## Sıradaki çalışma
+
+- [ ] 11. Blender önizlemesindeki kıyı kumu, orman toprağı, çayır ve kireçtaşı için kullanıcı değerlendirmesini al. Kabul edilen malzemeleri arazi kurallarıyla yerleştir. 08 içinde mevcut dokular kullanılıyor.
+- [ ] 04, 08 ve 14. Yamaçta ayak basışını, yukarı bakarken omuz kadrajını ve Redmi Note 8 Pro kare sürelerini doğrula. Diğer fizik kararlarını kullanıcıyla al.
 
 - [ ] **Manuel oynanış, karaçam görünümü ve cihaz ölçümü** · Telefonda çubuğu bırakınca durmayı ve kamera geçişini doğrula. İki biçimi yakın, orta ve uzakta değerlendir. Redmi Note 8 Pro üzerinde 720p, 60 kare/sn hedefini ölç. Normal dala geçiş onay bekliyor.
 - [ ] **Ertelendi · Dizde yük alma ve dirsek** · Kullanıcı Hareket 05 görsel sonucunu beğenmedi. Yürüyüş çalışması sonraya bırakıldı. [05 ölçümünde](14-performans/yuruyus05/README.md) düz 2,2 m/sn basışın ilk anı ve çok yavaş adımda sertlik sürüyor. Sonra eğimli yerde ayak ucu, hızlı adımda dik gövde ve düz koşuda tipik kayma. 32 fren denemesi ve iki kameranın kayıtlarını koru.
