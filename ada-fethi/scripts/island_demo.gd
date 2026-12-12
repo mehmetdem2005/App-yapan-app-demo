@@ -279,6 +279,7 @@ func _physics_process(delta: float) -> void:
 		actor.walk.ground_motion(travel,slope,delta)
 		if actor.runner:
 			actor.runner.anticipating = tree!=null and not autonomous and actor.pace<1.0 and moving.length()<0.1
+			actor.runner.planned_approach = autonomous and brain.state==Brain.Mode.HARVEST
 		var down := smoothstep(0.32,1.30,-camera_pitch) if first_person and not autonomous and chop_tree==null else 0.0
 		actor.walk.look_down = lerpf(actor.walk.look_down,down,1.0-exp(-delta*18.0))
 	actor.pose(maxf(0,chop_time),distance/delta,delta)

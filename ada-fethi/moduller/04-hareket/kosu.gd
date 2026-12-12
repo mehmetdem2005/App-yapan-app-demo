@@ -13,6 +13,7 @@ var breathing := 0.0
 var arm_drive := 0.0
 var lag := 0.0
 var anticipating := false
+var planned_approach := false
 var wrist := [Transform3D.IDENTITY,Transform3D.IDENTITY]
 var elbow := [Vector3.ZERO,Vector3.ZERO]
 var curve := PackedFloat32Array([0,0,0,0,0,0,0])
@@ -52,7 +53,9 @@ func sample(phase: float, gait: float, free: float, load_amount: float) -> void:
 func update_hold(dt: float, _phase: float, braced: bool, occupied: bool) -> void:
 	# Working and load pickup own the two-handed pose. A camera switch never does.
 	var gather := braced or occupied or anticipating
-	relaxed = move_toward(relaxed,0.0 if gather else 1.0,dt*(5.0 if gather else 3.5))
+	# The observer pauses for 0.38 s before starting work. Manual input keeps its response.
+	var reach_rate := 3.25 if planned_approach else 5.0
+	relaxed = move_toward(relaxed,0.0 if gather else 1.0,dt*(reach_rate if gather else 3.5))
 	swing = arm_drive
 
 func step_position(t: float, length: float) -> float:
