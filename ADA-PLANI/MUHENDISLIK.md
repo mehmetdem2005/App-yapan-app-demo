@@ -82,3 +82,9 @@ Dosya yolları ada-fethi dizinine göredir. Uygulama önerisi, onaydan sonra oyu
 - Kapsül 15.940 kontrollü ve 360 ada örneğinde aynı rotada. 18° çapraz zeminde ayak eğimi hedefini çıkarınca diz asimetrisi büyük ölçüde kayboldu. Öncelik animasyon katmanı. Hız, fizik motoru, ışıklar, model ve yayın için karar alınmadı.
 - 04 yalnız harici kayıt aracında. Adada topuk ortanca 2,51 → 2,21 cm ve en yüksek 5,62 → 2,69 cm. 13 ve 11 basış. Düz koşu ortancası 2,26 → 2,42 cm. 284–299 arası frende dört taban noktası da 2 cm üzerinde kalan örnek sayısı 3 → 12. Bu nedenle oyun entegrasyonu bekliyor. 03 otonom testi 16 temas, 4 teslimat ile yeniden geçti.
 - Ayrı ajan sol el halkası, yokuşta bekleme, kısa destek ve fren risklerini bildirdi. Sonraki denemede önce destek süresi ve farklı fren evreleri, sonra kalça ve serbest el. Kayıt dizinleri oyun dışındadır. Dış betiği çalıştırmadan 03 davranışına dönülür.
+
+## Deney günlüğü · 12.12.2026 · Hareket 05
+
+- [Ölçüm, kod, kabul sınırları ve tekrar](14-performans/yuruyus05/README.md). Oyun değişiklikleri 6a266da ve 6780af0. Android test derlemesi 48996181574. Kırılmış Burun, 191827, 60 Hz fizik adımı, dört hızda ada yürüyüşü ve 32 farklı fren. Kullanıcının isteğiyle çözüm animasyon katmanında kaldı. Fizik ve ışıklar korunuyor.
+- 03 ve 05 aynı girdilerle aynı oyuncu rotasını üretti. Bağımsız ajan diz, dirsek, parmak, el, ayak yüzeyi ve görüntüleri inceledi. En derin batma gerçek yürüyüşte 41,04 → 16,14 mm. Yüzey incelemesi ayrı araçta, oyun maliyetine dahil edilmez. Duruşta 21,9 mm açık. 2,2 m/sn düz basışta tepe açı farkı 11,8 → 12,9° geriledi. Gelecek denemede arka diz uzama sınırını yük taşıyan ayağa göre ayarla.
+- Geri dönüş için M veya Hareket 05 ile 01’e dön. 03 komut satırında duruyor. Dış görünümde ve aşağı bakışta ayrı kayıt yapıldı. Android test imzası önceki 03 Son paketinden farklı. Telefonda gerçek kare hızı ölçülmedi.

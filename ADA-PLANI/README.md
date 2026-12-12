@@ -6,6 +6,8 @@
 
 ## Yapılanlar
 
+- [x] 03, 04, 13 ve 14. [Hareket 05 · Adım, diz ve dirsek](14-performans/yuruyus05/README.md) gözlem dalında oynanabilir. Telefonda **Hareket 01** veya masaüstünde **M** ile açılır. [Son oyun kodu](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/6780af04ee545ff592363517c9d09c3ce34243da) · [Android test derlemesi](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/48996181574)
+
 - [x] 02, 03, 04, 08 ve 14. [Hareket 04 · Fizik ve animasyon teşhisi](14-performans/teshis04/README.md). Beş hız, dört zemin, gerçek ada ve bağımsız görüntü incelemesi tamamlandı. Yeni ritim ve sol dirsek yalnız kayıt aracında denendi. 03 oynanabilir sürüm olarak korunuyor.
 
 - [x] 03, 04, 08, 09 ve 13. [Hareket 03 · Koşu, serbest kol ve bilek](04-hareket/KOSU-03.md). Gözlem sahnesinde M veya **Hareket 01** ile artık **03** açılır. 02 komut satırında korunuyor. [Koşu](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/38b8e6425efcfbcf97d569539b9cbd78e630e237) ve [çalışma geçişi](https://github.com/mehmetdem2005/App-yapan-app-demo/commit/9b5d9a48d9de355b191818935ecbb3b561e35ea1). [Android test derlemesi](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/48991145741)
@@ -23,7 +25,7 @@
 
 ## Sıradaki çalışma
 
-- [ ] **Önce destek ve fren** · [04 deneyinde](14-performans/teshis04/README.md) yürüyüşte ayaklar fazla erken kalktı. Farklı adım evrelerinde frenle. 1,4 ve 2,2 m/sn hızda destek süresini, düz koşuda tipik kaymayı denetle. Oyuncu hızını koru.
+- [ ] **Önce dizde yük alma** · [05 ölçümünde](14-performans/yuruyus05/README.md) düz 2,2 m/sn basışın ilk anı ve çok yavaş adımda sertlik sürüyor. Sonra eğimli yerde ayak ucu, hızlı adımda dik gövde ve düz koşuda tipik kayma. 32 fren denemesi ve iki kameranın kayıtlarını koru.
 - [ ] 03, 04, 08 ve 13. Çapraz yamaçta duruş, sol başparmak halkası, parmakların ayrı kapanması ve sağ kolun taşıma pozunu incele. Blender yakın planı ve iki oyun kamerasıyla yeniden karşılaştır.
 
 - [ ] **Kullanıcı kararı · 02 ve 04.** A seçeneğinde yalnız dönüş ve destek ayağı küçük bir modülde denenir. B seçeneğinde önce denetleyici ve poz akışı ayrılır. [Maliyet, risk ve geri alma](02-mimari/VERI-AKISI.md)

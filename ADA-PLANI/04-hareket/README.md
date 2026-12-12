@@ -33,3 +33,8 @@ Koşu için 36 karelik ayrı çevrim, bağımsız sol kol, hız ve adım geçiş
 
 - [x] 03 hızlı yürüyüşte 233, koşuda 200 adım/dk ölçüldü. Oyun dışındaki ritim denemesinde 161 ve 194 adım/dk. Sol dirsek koşuda daha çok açılıyor.
 - [ ] Yürüyüşte destek süresini ve frenlemede havada kalmayı düzelt. Düz koşuda tipik topuk sapmasını azalt. Deneme oyuna alınmadı.
+
+## 12.12.2026 · [Hareket 05](../14-performans/yuruyus05/README.md)
+
+- [x] Adım mesafesi, topuktan parmağa geçiş, ağırlık aktarımı, iki aşamalı duruş, diz açılması ve dirsek salınımı gözlem dalına eklendi. M veya Hareket 01 ile 05 açılır.
+- [ ] Özellikle 2,2 m/sn yük alma titremesi, 0,85 m/sn sert kare ve yamaçta parmak batması açık.
