@@ -28,3 +28,8 @@ Sonucu, sürümü ve ölçümü ana listeye bağla. İlgili kararlar için [müh
 ## 12.12.2026 · [Hareket 03](../04-hareket/KOSU-03.md)
 
 Koşu için 36 karelik ayrı çevrim, bağımsız sol kol, hız ve adım geçişleri eklendi. Yürüme ritmi ve dirsek esnekliği açık.
+
+## 12.12.2026 · [Hareket 04 teşhisi](../14-performans/teshis04/README.md)
+
+- [x] 03 hızlı yürüyüşte 233, koşuda 200 adım/dk ölçüldü. Oyun dışındaki ritim denemesinde 161 ve 194 adım/dk. Sol dirsek koşuda daha çok açılıyor.
+- [ ] Yürüyüşte destek süresini ve frenlemede havada kalmayı düzelt. Düz koşuda tipik topuk sapmasını azalt. Deneme oyuna alınmadı.

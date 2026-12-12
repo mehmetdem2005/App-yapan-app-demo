@@ -75,3 +75,10 @@ Dosya yolları ada-fethi dizinine göredir. Uygulama önerisi, onaydan sonra oyu
 - **Öncelik** · Yerinde dönüşte 166–204, yükle dönüşte 781–800, eğimde 1288–1306. İkinci deneyde kesim 5191–5196 arası ön kol yönü ve inşa 1088. adımda sol el hedefi. Bunlar yeni sürümde olay zamanıyla tekrar eşleştirilmeli.
 - **Öneri** · [A seçeneği](02-mimari/VERI-AKISI.md) ile tek bir düzeltmeyi karşılaştır. Büyük dosya taşıması, denetleyicinin değiştirilmesi, ağ ve kayıt biçimi onaysız uygulanmayacak. [İki oyuncu örneği](17-ag/IKI-OYUNCU.md) tasarım düzeyinde.
 - **Geri dönüş** · Araçlar oyun dizini dışında. Oyunda çalışmıyor. Önceki dosyalar Git geçmişinde. Başlangıç ham verisini ayrı sakla. Yeni ölçümü farklı klasöre yaz. Donanım ölçümü, hareketli platformlar ve gerçek iki istemci açık iş.
+
+## Deney günlüğü · 12.12.2026 · Hareket 04
+
+- [Teşhis ve yeniden çalıştırma](14-performans/teshis04/README.md) · Gözlem dalı 3b079ac, 03 oyun kodu 1b5d20f. Kırılmış Burun, 191827, Godot 4.7.2, Linux işlemci çizimi, 60 Hz sabit simülasyon. Beş hız, dört yüzey, yedi kontrollü varyant ve adada altı varyant. İki bağımsız çalıştırmanın sayısal özeti eşleşti. Bunlar telefon performansı verisi değildir.
+- Kapsül 15.940 kontrollü ve 360 ada örneğinde aynı rotada. 18° çapraz zeminde ayak eğimi hedefini çıkarınca diz asimetrisi büyük ölçüde kayboldu. Öncelik animasyon katmanı. Hız, fizik motoru, ışıklar, model ve yayın için karar alınmadı.
+- 04 yalnız harici kayıt aracında. Adada topuk ortanca 2,51 → 2,21 cm ve en yüksek 5,62 → 2,69 cm. 13 ve 11 basış. Düz koşu ortancası 2,26 → 2,42 cm. 284–299 arası frende dört taban noktası da 2 cm üzerinde kalan örnek sayısı 3 → 12. Bu nedenle oyun entegrasyonu bekliyor. 03 otonom testi 16 temas, 4 teslimat ile yeniden geçti.
+- Ayrı ajan sol el halkası, yokuşta bekleme, kısa destek ve fren risklerini bildirdi. Sonraki denemede önce destek süresi ve farklı fren evreleri, sonra kalça ve serbest el. Kayıt dizinleri oyun dışındadır. Dış betiği çalıştırmadan 03 davranışına dönülür.
