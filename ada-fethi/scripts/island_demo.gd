@@ -367,6 +367,7 @@ func _toggle_slow() -> void:
 func _toggle_motion_sample() -> void:
 	if not started or chop_tree!=null or actor.work>0.0:
 		return
+	actor.foot_contacts.clear()
 	if actor.walk:
 		actor.walk = null
 		if not first_person and not autonomous:
@@ -381,7 +382,7 @@ func _toggle_motion_sample() -> void:
 			camera.near = 0.15
 			camera.fov = 80
 	else:
-		actor.walk = Woodcutter.Run.new()
+		actor.walk = Woodcutter.Step05.new()
 		if first_person: camera.fov = Eye.VERTICAL_FOV
 		actor.walk.first_person = first_person
 		actor.walk.relaxed = 0.0 if actor.carrying else 1.0

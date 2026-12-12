@@ -3,6 +3,9 @@ extends Node3D
 const Joints = preload("res://moduller/03-anatomi/eklem.gd")
 const Walk = preload("res://moduller/04-hareket/yuruyus.gd")
 const Run = preload("res://moduller/04-hareket/kosu.gd")
+const Step05 = preload("res://moduller/04-hareket/yuruyus05.gd")
+var steps: Step05:
+	get: return walk as Step05
 const Wrist = preload("res://moduller/03-anatomi/bilek.gd")
 const Approach = preload("res://moduller/03-anatomi/gecis.gd")
 var walk: Walk
@@ -46,7 +49,9 @@ var slide := 0.08
 var hand_targets := {}
 
 func _ready() -> void:
-	if "--adim03" in OS.get_cmdline_user_args():
+	if "--adim05" in OS.get_cmdline_user_args():
+		walk = Step05.new()
+	elif "--adim03" in OS.get_cmdline_user_args():
 		walk = Run.new()
 	elif "--adim02" in OS.get_cmdline_user_args():
 		walk = Walk.new()
@@ -233,19 +238,25 @@ func _foot(s: float, stance: float, stride_length: float) -> Transform3D:
 		var step := runner.step_position(phase,stride_length) if runner else step_z*stride_length
 		landing = walk.step_target(s,step)
 		standing.x -= s*0.035*walk.weight
-	var sole := standing.lerp(landing,gait)
+	var amount := gait
+	if steps:
+		standing = standing.lerp(Vector3(s*0.098,0,-0.024),steps.blend)
+		amount = lerpf(gait,steps.stride_amount,steps.blend)
+	var sole := standing.lerp(landing,amount)
 	# Anchor the support foot in world space, releasing it through toe-off.
-	if gait > 0.3 and phase < support and plant < 0.1:
+	if amount > 0.3 and phase < support and plant < 0.1 and not (steps and steps.closing()):
 		if not foot_contacts.has(s):
 			foot_contacts[s] = to_global(sole)
 		var fixed := to_local(foot_contacts[s])
 		var correction := Vector3(fixed.x-sole.x,0,fixed.z-sole.z)
-		var hold := smoothstep(0.3,0.85,gait)*(1.0-smoothstep(0.8*support if runner else 0.43,support,phase))
+		var hold := smoothstep(0.3,0.85,amount)*(1.0-smoothstep(0.8*support if runner else 0.43,support,phase))
 		sole += correction.limit_length(0.14)*hold
 	else:
 		foot_contacts.erase(s)
 	if walk and plant<0.1:
 		sole = walk.keep_foot_on_side(sole,s)
+	if steps:
+		sole = steps.placement(self,s,phase,sole,standing)
 	var up := Vector3.UP
 	if is_inside_tree():
 		var point := to_global(sole)
@@ -256,6 +267,8 @@ func _foot(s: float, stance: float, stride_length: float) -> Transform3D:
 			up = (global_basis.inverse()*ground.normal).normalized()
 	var tilt := Basis(Quaternion(Vector3.UP,up))
 	var face := Basis(Vector3.UP,s*(0.10+step_in*0.21))
+	if steps and steps.blend>=1.0:
+		return steps.foot_pose(s,phase,sole,tilt*face,Transform3D.IDENTITY)
 	var roll := Basis(Vector3.RIGHT,lift*(0.8-1.11*swing))
 	var toe_off := walk.trailing_heel(phase) if walk else 0.0
 	var extra_height := 0.0
@@ -268,7 +281,10 @@ func _foot(s: float, stance: float, stride_length: float) -> Transform3D:
 	if walk:
 		lift *= 1.0-0.45*walk.weight
 	var ankle := sole+tilt.y*0.108+Vector3.UP*(lift*lerpf(0.093,0.17,smoothstep(2.0,5.5,pace))+0.05*sin(step_in*PI)+heel*0.13+toe_off*0.05+extra_height)
-	return Transform3D(tilt*face*roll,ankle)
+	var original := Transform3D(tilt*face*roll,ankle)
+	if steps:
+		return steps.foot_pose(s,phase,sole,tilt*face,original)
+	return original
 
 
 func _leg(side: String, s: float, target: Transform3D) -> void:
@@ -281,6 +297,13 @@ func _leg(side: String, s: float, target: Transform3D) -> void:
 	var ankle := rig.get_bone_global_pose(foot)
 	ankle.basis = target.basis*rig.get_bone_global_rest(foot).basis
 	rig.set_bone_global_pose(foot,ankle)
+	if steps and steps.blend>0.0:
+		var angle := steps.roll_toes[0 if s>0 else 1]
+		var tip := rig.find_bone(side+"ToeBase")
+		var toe := rig.get_bone_global_pose(tip)
+		var axis := target.basis.x
+		toe.basis = Basis(axis,-angle)*toe.basis
+		rig.set_bone_global_pose(tip,toe)
 
 
 func _sample(time: float) -> Array:
@@ -347,6 +370,8 @@ func pose(time: float, speed := 0.0, delta := 0.0) -> void:
 	var crouch := work
 	lean += 43*crouch+3*gait+breath
 	if walk:
+		if steps:
+			stride = steps.animate_step(advance,delta,stride,rotation_step)
 		walk.sample(stride,gait,free,load_weight)
 		walk.update_hold(delta,stride,braced or time>0,carrying or building or work>0.0)
 		if runner:
@@ -374,26 +399,31 @@ func pose(time: float, speed := 0.0, delta := 0.0) -> void:
 	plant = move_toward(plant,1.0 if braced or time>0.0 else 0.0,delta*2.25)
 	var left := _foot(1,lock,step_length)
 	var right := _foot(-1,lock,step_length)
-	var ground_bias := (left.origin.y+right.origin.y)*0.5-0.108
-	pelvis.y += ground_bias*(1.0-gait)
-	# Lower the pelvis instead of stretching a planted leg on slopes.
-	for s in [-1.0,1.0]:
-		var foot := left if s>0 else right
-		var offset := Vector3(0.098*s,0,0)
-		if walk:
-			offset = Basis(Vector3.UP,deg_to_rad(turn*0.31+walk.pelvis))*offset
-		var horizontal := Vector2(foot.origin.x-pelvis.x-offset.x,foot.origin.z-pelvis.z-offset.z)
-		var limit := foot.origin.y+0.052+sqrt(maxf(0.01,0.837*0.837-horizontal.length_squared()))
-		if runner:
-			# Ease into the leg reach boundary to avoid a hard straight-knee snap.
-			var margin := 0.055*runner.intensity
-			if margin>0.001 and absf(pelvis.y-limit)<margin:
-				var edge := margin-absf(pelvis.y-limit)
-				pelvis.y = minf(pelvis.y,limit)-edge*edge/(4.0*margin)
+	var base_height := pelvis
+	if not steps or steps.blend<1.0:
+		var ground_bias := (left.origin.y+right.origin.y)*0.5-0.108
+		pelvis.y += ground_bias*(1.0-gait)
+		# Lower the pelvis instead of stretching a planted leg on slopes.
+		for s in [-1.0,1.0]:
+			var foot := left if s>0 else right
+			var offset := Vector3(0.098*s,0,0)
+			if walk:
+				offset = Basis(Vector3.UP,deg_to_rad(turn*0.31+walk.pelvis))*offset
+			var horizontal := Vector2(foot.origin.x-pelvis.x-offset.x,foot.origin.z-pelvis.z-offset.z)
+			var limit := foot.origin.y+0.052+sqrt(maxf(0.01,0.837*0.837-horizontal.length_squared()))
+			if runner:
+				# Ease into the leg reach boundary to avoid a hard straight-knee snap.
+				var margin := 0.055*runner.intensity
+				if margin>0.001 and absf(pelvis.y-limit)<margin:
+					var edge := margin-absf(pelvis.y-limit)
+					pelvis.y = minf(pelvis.y,limit)-edge*edge/(4.0*margin)
+				else:
+					pelvis.y = minf(pelvis.y,limit)
 			else:
 				pelvis.y = minf(pelvis.y,limit)
-		else:
-			pelvis.y = minf(pelvis.y,limit)
+	if steps and steps.blend>0.0:
+		var balanced := steps.set_height(base_height,left.origin,right.origin,turn,lean,lateral,delta)
+		pelvis = pelvis.lerp(balanced,steps.blend)
 	var height_adjust := clampf(contact.y-0.34,-0.25,0.27)*lock
 	pelvis.y += height_adjust*0.44
 	lean -= height_adjust*39.0
