@@ -7,6 +7,9 @@ void vertex() {
 	VERTEX.y += sin(TIME*1.54 + VERTEX.x*.91)*.082*bend;
 }
 void fragment() {
-	ALBEDO = texture(atlas,UV).rgb * COLOR.rgb;
+	vec4 leaf = texture(atlas,UV);
+	ALBEDO = leaf.rgb * COLOR.rgb * vec3(1.21,1.26,.86);
+	ALPHA = leaf.a;
+	ALPHA_SCISSOR_THRESHOLD = .38;
 	ROUGHNESS = .88;
 }

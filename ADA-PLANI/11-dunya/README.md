@@ -4,6 +4,13 @@
 
 **Kavram** — Dynamic Environment (dinamik çevre) ve Secondary Motion (ikincil hareket)
 
+## Kuzgun · 11 Fotoğraf atlası ve meyve sapı
+
+- [x] Üç kademeli taçta 4 dik, 7–9 yatay ve 4–5 sarkık yaprak kullanılır.
+- [x] [BerlinRussel, Coconut leaf](https://commons.wikimedia.org/wiki/File:Coconut_leaf.jpg) silueti ve [Srichakra Pranav, Coconut Leaves at Madhurawada](https://commons.wikimedia.org/wiki/File:Coconut_Leaves_at_Madhurawada.JPG) renkleri perspektif düzeltmesiyle birleştirildi. Fotoğraflar ve türetilmiş kanat.png [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) kapsamındadır. Blender Cycles ortam kararması iki kıvrımlı yüzeyde hesaplandı. Son görselde saydamlık fotoğraftan eklendi.
+- [x] Kıyı eğimi ince kökleri yönlendirir. Ceviz sapının uç merkezi meyve merkezinden 7,6 cm uzakta. Meyve sayısı bağımsız tohum akışına geçti. Godot ilk yüklemede 18 ağaç ve 32 meyve kontrol edildi.
+- [ ] Mobilde saydam yaprakların çizim maliyetini ölç.
+
 ## Kuzgun · 10 Palmiye dokuları
 - [x] Kök uçları arazi yüksekliğine oturtuldu. Gövde 16 kenarlı, tepede üst üste yaprak tabanları ve hacimli meyve sapları var. Yaprakçıklar orta damar boyunca birleşiyor. Beş açıdan kontrol edildi.
 
