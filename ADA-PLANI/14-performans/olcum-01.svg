@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 414" width="1120" height="414" role="img" aria-labelledby="title desc">
+<title id="title">Kırılmış Burun · Basış ve ön kol dönüşü</title>
+<desc id="desc">Sol topuk sabit gövdede 25,93 cm ilerliyor. Ayrı kesim örneğinde sağ ön kol 95,57 derece değişirken el 6,06 derece dönüyor.</desc>
+<rect width="1120" height="414" rx="18" fill="#10272f"/>
+<path stroke="#35505b" d="M559 32V384"/>
+<g font-family="DejaVu Sans,sans-serif">
+<text x="32" y="47" font-size="23" fill="#f1f8fb" font-weight="700" text-anchor="start">Yerinde dönüş  /  Sol ayak</text>
+<text x="32" y="76" font-size="16" fill="#b2cbd0" font-weight="400" text-anchor="start">Basışın ilk konumuna yatay uzaklık · cm</text>
+<path stroke="#62e2bd" stroke-width="4" d="M35 110 L60 110"/>
+<text x="70" y="116" font-size="16" fill="#62e2bd" font-weight="700" text-anchor="start">Topuk</text>
+<path stroke="#ffaf6d" stroke-width="4" d="M265 110 L290 110"/>
+<text x="300" y="116" font-size="16" fill="#ffaf6d" font-weight="700" text-anchor="start">Ön taban</text>
+<text x="62" y="330.0" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="end">0</text>
+<path stroke="#35505b" stroke-width="1" d="M75 325.0 L524 325.0"/>
+<text x="62" y="290.0" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="end">10</text>
+<path stroke="#35505b" stroke-width="1" d="M75 285.0 L524 285.0"/>
+<text x="62" y="250.0" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="end">20</text>
+<path stroke="#35505b" stroke-width="1" d="M75 245.0 L524 245.0"/>
+<text x="62" y="210.0" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="end">30</text>
+<path stroke="#35505b" stroke-width="1" d="M75 205.0 L524 205.0"/>
+<text x="62" y="170.0" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="end">40</text>
+<path stroke="#35505b" stroke-width="1" d="M75 165.0 L524 165.0"/>
+<text x="75.0" y="351" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="middle">166</text>
+<path stroke="#b2cbd0" stroke-width="1" d="M75.0 325 L75.0 331"/>
+<text x="193.1578947368421" y="351" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="middle">176</text>
+<path stroke="#b2cbd0" stroke-width="1" d="M193.1578947368421 325 L193.1578947368421 331"/>
+<text x="311.3157894736842" y="351" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="middle">186</text>
+<path stroke="#b2cbd0" stroke-width="1" d="M311.3157894736842 325 L311.3157894736842 331"/>
+<text x="429.4736842105263" y="351" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="middle">196</text>
+<path stroke="#b2cbd0" stroke-width="1" d="M429.4736842105263 325 L429.4736842105263 331"/>
+<text x="524.0" y="351" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="middle">204</text>
+<path stroke="#b2cbd0" stroke-width="1" d="M524.0 325 L524.0 331"/>
+<polyline points="75.00,325.00 86.82,322.81 98.63,320.66 110.45,318.62 122.26,316.70 134.08,314.89 145.89,313.17 157.71,311.52 169.53,309.92 181.34,308.36 193.16,306.40 204.97,301.56 216.79,296.64 228.61,291.70 240.42,286.80 252.24,281.96 264.05,277.22 275.87,271.61 287.68,267.14 299.50,262.84 311.32,258.69 323.13,254.74 334.95,250.97 346.76,247.41 358.58,244.06 370.39,240.92 382.21,238.00 394.03,235.31 405.84,232.84 417.66,230.62 429.47,228.63 441.29,226.87 453.11,225.36 464.92,224.09 476.74,223.05 488.55,222.26 500.37,221.69 512.18,221.36 524.00,221.26" stroke="#62e2bd" stroke-width="3.6" stroke-linejoin="round" fill="none"/>
+<circle cx="524.0" cy="221.26037276701925" r="5" stroke="#10272f" stroke-width="2" fill="#62e2bd"/>
+<polyline points="75.00,325.00 86.82,318.86 98.63,312.93 110.45,307.23 122.26,301.77 134.08,296.53 145.89,291.49 157.71,286.63 169.53,281.92 181.34,277.35 193.16,272.48 204.97,264.86 216.79,257.34 228.61,249.96 240.42,242.76 252.24,235.77 264.05,229.01 275.87,222.68 287.68,216.44 299.50,210.47 311.32,204.82 323.13,199.47 334.95,194.45 346.76,189.77 358.58,185.44 370.39,181.46 382.21,177.84 394.03,174.58 405.84,171.70 417.66,169.19 429.47,167.06 441.29,165.31 453.11,163.94 464.92,162.96 476.74,162.36 488.55,162.14 500.37,162.31 512.18,162.85 524.00,163.77" stroke="#ffaf6d" stroke-width="3.6" stroke-linejoin="round" fill="none"/>
+<circle cx="524.0" cy="163.7658429145201" r="5" stroke="#10272f" stroke-width="2" fill="#ffaf6d"/>
+<text x="32" y="391" font-size="16" fill="#f1f8fb" font-weight="700" text-anchor="start">166–204. fizik adımları · Gövde konumu sabit</text>
+<text x="592" y="47" font-size="23" fill="#f1f8fb" font-weight="700" text-anchor="start">Kesim  /  Sağ kol</text>
+<text x="592" y="76" font-size="16" fill="#b2cbd0" font-weight="400" text-anchor="start">Bir fizik adımındaki mutlak dönüş · derece</text>
+<path stroke="#62e2bd" stroke-width="4" d="M595 110 L620 110"/>
+<text x="630" y="116" font-size="16" fill="#62e2bd" font-weight="700" text-anchor="start">El</text>
+<path stroke="#ffaf6d" stroke-width="4" d="M825 110 L850 110"/>
+<text x="860" y="116" font-size="16" fill="#ffaf6d" font-weight="700" text-anchor="start">Ön kol</text>
+<text x="622" y="330.0" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="end">0</text>
+<path stroke="#35505b" stroke-width="1" d="M635 325.0 L1084 325.0"/>
+<text x="622" y="285.0" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="end">25</text>
+<path stroke="#35505b" stroke-width="1" d="M635 280.0 L1084 280.0"/>
+<text x="622" y="240.0" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="end">50</text>
+<path stroke="#35505b" stroke-width="1" d="M635 235.0 L1084 235.0"/>
+<text x="622" y="195.0" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="end">75</text>
+<path stroke="#35505b" stroke-width="1" d="M635 190.0 L1084 190.0"/>
+<text x="622" y="150.0" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="end">100</text>
+<path stroke="#35505b" stroke-width="1" d="M635 145.0 L1084 145.0"/>
+<text x="635.0" y="351" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="middle">5186</text>
+<path stroke="#b2cbd0" stroke-width="1" d="M635.0 325 L635.0 331"/>
+<text x="754.7333333333333" y="351" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="middle">5190</text>
+<path stroke="#b2cbd0" stroke-width="1" d="M754.7333333333333 325 L754.7333333333333 331"/>
+<text x="874.4666666666667" y="351" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="middle">5194</text>
+<path stroke="#b2cbd0" stroke-width="1" d="M874.4666666666667 325 L874.4666666666667 331"/>
+<text x="994.2" y="351" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="middle">5198</text>
+<path stroke="#b2cbd0" stroke-width="1" d="M994.2 325 L994.2 331"/>
+<text x="1084.0" y="351" font-size="14" fill="#b2cbd0" font-weight="400" text-anchor="middle">5201</text>
+<path stroke="#b2cbd0" stroke-width="1" d="M1084.0 325 L1084.0 331"/>
+<polyline points="635.00,323.79 664.93,324.35 694.87,324.48 724.80,322.57 754.73,320.48 784.67,318.88 814.60,317.49 844.53,315.99 874.47,314.09 904.40,312.21 934.33,310.88 964.27,309.99 994.20,310.36 1024.13,308.52 1054.07,305.68 1084.00,303.35" stroke="#62e2bd" stroke-width="3.6" stroke-linejoin="round" fill="none"/>
+<circle cx="874.4666666666667" cy="314.0875149361916" r="5" stroke="#10272f" stroke-width="2" fill="#62e2bd"/>
+<polyline points="635.00,322.04 664.93,323.14 694.87,323.64 724.80,323.08 754.73,321.96 784.67,173.41 814.60,320.77 844.53,322.44 874.47,152.97 904.40,253.49 934.33,240.65 964.27,277.04 994.20,302.79 1024.13,308.38 1054.07,310.29 1084.00,311.53" stroke="#ffaf6d" stroke-width="3.6" stroke-linejoin="round" fill="none"/>
+<circle cx="874.4666666666667" cy="152.96939960894994" r="5" stroke="#10272f" stroke-width="2" fill="#ffaf6d"/>
+<text x="592" y="391" font-size="16" fill="#f1f8fb" font-weight="700" text-anchor="start">5194. adım · El 6,06° / Ön kol 95,57°</text>
+</g></svg>

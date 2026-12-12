@@ -10,11 +10,15 @@
 - [x] Blender ile dört kesim eğrisi, eğime göre iki ayak çözümü, gerçek gövde yüzeyine temas ve talaş. [Gözlem testi](../ada-fethi/tests/observer.gd)
 - [x] Basışta sınırlı ayak sabitleme, hız geçişleri, merkez imleci ve omuz kadrajı. Son kod denetimi 4e694ef. [Başarılı derleme ve testler](https://github.com/mehmetdem2005/App-yapan-app-demo/actions/runs/48980274151)
 - [x] 21 modülün kapsamı, onay kararları ve kabul deneyleri yazıldı.
+- [x] 14 ve 03. [İlk hareket ölçümü ve iki kamera kaydı](14-performans/ILK-OLCUM.md) tamamlandı. Yerinde dönüşte 25,93 cm topuk sapması ve kesimde 95,57° ön kol sıçraması açık. [Test araçları](14-performans/olcum/README.md)
+- [x] 14. **Redmi Note 8 Pro Çin sürümü · 8 GB RAM · 128 GB depolama · 1280×720 · 60 FPS (saniyede kare)** hedefi seçildi. Bulut ölçümü ayrı tutuldu.
+- [x] 02 ve 17. [Hareket veri akışı ve seçenekler](02-mimari/VERI-AKISI.md) ile [iki oyuncu ve işlem tekrarları](17-ag/IKI-OYUNCU.md) tasarlandı. Manuel ve otonom rota 30/60/120 zamanlamalarında eşleşti.
 
 ## Sıradaki çalışma
 
-- [ ] **İlk iş** — 14 ve 03. Mevcut sürümde düz yürüyüş, eğim, dönüş ve yük taşımanın ölçümünü al. Aynı rota için iki kamerayı kaydet. Cihaz, çözünürlük ve hedef kare hızını kullanıcıyla belirle.
-- [ ] 02 ve 17. Girdi, karakter denetleyicisi ve görsel poz arasındaki veri akışını çiz. İki oyuncu için işlem sahipliğini ve tekrar kurallarını örnekle. Kod taşıma kararını sun.
+- [ ] **Kullanıcı kararı · 02 ve 04.** A seçeneğinde yalnız dönüş ve destek ayağı küçük bir modülde denenir. B seçeneğinde önce denetleyici ve poz akışı ayrılır. [Maliyet, risk ve geri alma](02-mimari/VERI-AKISI.md)
+- [ ] 14. [Gerçek cihaz deneyini](14-performans/MOBIL.md) tamamla. Telefonda 60 FPS henüz doğrulanmadı.
+- [ ] 03 ve 04. Seçilen yolda sol ve sağ dönüşü karşılaştır. Ön kol sıçramasını ve inşada 7,26 cm el hedefi sapmasını ayrı incele.
 - [ ] 13, 03 ve 04. Blender’da küçük hareket setini yap. Birlikte incele. Ayak kayması ve geçişler kabul edilince genişlet.
 - [ ] 05, 06 ve 07. Ağaç, taş ve yük yerleştirmeyi ortak temas sistemine bağla.
 - [ ] 08, 09 ve 10. İki kamera ve imleçte aynı hedefi doğrula.
@@ -42,7 +46,7 @@ Numaralar önceki planla eşleşir. Uygulama sırası yukarıdadır. **Kısmi** 
 | [11 · Yaşayan dünya](11-dunya/README.md) | Kısmi |
 | [12 · Yapay zekâ ve gözlem](12-yapay-zeka/README.md) | Kısmi |
 | [13 · Blender ve Godot üretimi](13-uretim/README.md) | Kısmi |
-| [14 · Performans ve kalite](14-performans/README.md) | Plan |
+| [14 · Performans ve kalite](14-performans/README.md) | Kısmi |
 | [15 · Teslim ve doğrulama](15-yol-haritasi/README.md) | Plan |
 | [16 · Parçalı arazi ve kazı](16-arazi/README.md) | Tasarım |
 | [17 · Çok oyunculu ve kayıt](17-ag/README.md) | Kısmi |

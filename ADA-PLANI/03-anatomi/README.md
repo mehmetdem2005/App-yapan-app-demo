@@ -14,3 +14,8 @@
 - [ ] Yandan, önden, arkadan ve göz hizasından yükleme, temas ve toparlanma. Ayak sürüklenmesi, ters diz, gövdeye giren kol ve bilek burulmasını ölç.
 
 Sonucu, sürümü ve ölçümü ana listeye bağla. İlgili kararlar için [mühendislik kaydını](../MUHENDISLIK.md) oku.
+
+## 12.12.2026 · İlk ölçüm
+
+- [x] [Model ve kemik kontrolü](../14-performans/ILK-OLCUM.md) ile topuk, ön taban, diz, bilek, el ve ön kol ölçüldü.
+- [ ] Ön kolun 95,57° sıçramasını ve inşada elin 7,26 cm sapmasını ayrı düzelt. Yüzeydeki parmak temasını ayrıca denetle.

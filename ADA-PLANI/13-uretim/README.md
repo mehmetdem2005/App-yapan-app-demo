@@ -14,3 +14,8 @@
 - [ ] Blender ve Godot’ta aynı karede kök, el ve taban konumlarını karşılaştır. Kaynak dosyayı, lisansı, örnekleme hızını ve çıktı boyutunu kaydet.
 
 Sonucu, sürümü ve ölçümü ana listeye bağla. İlgili kararlar için [mühendislik kaydını](../MUHENDISLIK.md) oku.
+
+## 12.12.2026 · İlk ölçüm
+
+- [x] [Blender denetimi](../14-performans/olcum/agirlik.py) ile gerçek karakterde dört yüzey noktasının kemik ağırlıkları doğrulandı. Kaynak dosya korunuyor.
+- [ ] Hareket klipleri üretilince aynı zamanlarda Blender ve Godot konumlarını karşılaştır.

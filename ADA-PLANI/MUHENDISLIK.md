@@ -10,7 +10,8 @@ Agentic Engineering (ajan destekli mühendislik) için her küçük değişiklik
 
 | Karar | Seçenekler ve etkisi | Durum |
 |---|---|---|
-| Hedef cihaz ve bütçe | 60 FPS (saniyede kare) için 16,67 ms, 30 için 33,33 ms. Cihaz, çözünürlük, pil ve oyuncu sayısı birlikte seçilir. | Onay bekliyor |
+| Hedef cihaz ve bütçe | Redmi Note 8 Pro, Çin sürümü, 8 GB RAM, 128 GB depolama. 1280×720, 60 FPS (saniyede kare), 16,67 ms. | Kullanıcı seçti · 12.12.2026 · [Cihaz ölçümü açık](14-performans/MOBIL.md) |
+| İlk hareket düzeltmesi | [A · Dönüş örneği veya B · Denetleyiciyi önce ayır](02-mimari/VERI-AKISI.md) | A önerildi · Onay bekliyor |
 | Kazı kapsamı | Kıyı yüksekliği, ada genelinde yükseklik veya hacimsel arazi. Mağara ve altı oyulan biçimler hacimsel çözümde bellek, ağ ve çarpışma maliyetini büyütür. | Kıyı önceki tasarım, genişletme açık |
 | Motor ve çizim | Çalışan sürüm Godot 4.7.2 GL Compatibility (uyumluluk çizicisi). Eski belgede 4.8 Mobile (mobil çizici) hedefi var. Geçiş için eş cihaz karşılaştırması gerekir. | Onay bekliyor |
 | Görsellik | Parıltı, yansıma, aydınlatma, gölge, sis, su, son görüntü işlemleri ve pahalı efektler. Maliyet, kapatma yolu ve örnek kare sun. | Her kritik değişiklikten önce sor |
@@ -20,7 +21,7 @@ Karar kaydı alanları — tarih, problem, seçenekler, ölçüm, öneri, risk, 
 
 ## Çalışan kod ve önerilen sınırlar
 
-- 02–05 · `scripts/island_demo.gd` hareket ve kamerayı yönetiyor. `scripts/woodcutter.gd` iskeleti çözüyor. `tools/forest_motion.py` Blender eğrilerini üretiyor. Eksik alanlar gerçek yürüyüş klipleri, dönüş geçişleri, bilek sınırları, kayma ölçümü ve temas dışı vücut çakışması.
+- 02–05 · `scripts/island_demo.gd` hareket ve kamerayı yönetiyor. `scripts/woodcutter.gd` iskeleti çözüyor. `tools/forest_motion.py` Blender eğrilerini üretiyor. Eksik alanlar gerçek yürüyüş klipleri, dönüş geçişleri, bilek sınırları, kayma düzeltmesi ve temas dışı vücut çakışması.
 - 06–10 · `scripts/touch_controls.gd` arayüzü çiziyor. Yeni ortak hedef sorgusu nesne kimliği, nokta, yüzey normali, erişim ve eylem döndürmeli. İmleç, kamera ve animasyon aynı sonucu okumalı.
 - 11–12 · `scripts/pine_forest.gd`, `scripts/grass_field.gd`, `scripts/observer_brain.gd`. Gözlem zekâsı hareket isteği üretir. Oyun kurallarını tek başına değiştirmemeli.
 - 16–20 · `scripts/camp.gd` gözlem prototipi. `scripts/game.gd`, `scripts/match.gd`, `scripts/world_view.gd` ayrı maç akışı. Gözlem sahnesindeki kazı, gemi ve çok oyunculu bütünleşmesi açık iş.
@@ -46,3 +47,11 @@ Dosya yolları ada-fethi dizinine göredir. Uygulama önerisi, onaydan sonra oyu
 - Sunucuda kazı miktarı, envanter, kargo ve dolgu tek işlem zinciridir. İstemcide geçici görsel geri bildirim üret. Tekrarlanan işlem kimliği ikinci kez kaynak kazandırmamalı. Aynı sürümden yeniden bağlanan oyuncuya yalnız eksik değişiklikleri gönder. Kalıcı veri biçimini seçmeden kullanıcıya sor.
 - Önerilen deneme hızları ana karakterde 60 Hz, uzaktaki görsel pozlarda 10–20 Hz, yüksek kalite denemesinde 30 Hz. Oyun kuralı ve sunucu sıklığını bu değerlerden bağımsız ölç. Gerçek cihazda ısınmış üç tekrar için ortanca, yüzde 95 ve 99 kare süresi, bellek zirvesi, ağ trafiği ve pil eğilimini yaz. Gündüz kıyısı, orman, inşaat ve kalabalık iskele rotalarını karşılaştır.
 - Her değişikliğin kaydına giriş verisi, cihaz, çalışma süresi, önceki ve yeni sonuç, görsel dosya, kalan kusur ve geri dönüş sürümünü ekle. Hedefler ölçüm yapılana kadar öneridir.
+
+## Deney günlüğü · 12.12.2026 · Hareket 01
+
+- **Başlangıç** · `bbff897`, son oyun kodu `4e694ef`, Kırılmış Burun, başlangıç değeri 191827, 60 Hz fizik. Karakter `woodcutter.glb`. [Ölçüm raporu](14-performans/ILK-OLCUM.md) ve [yeniden çalıştırma](14-performans/olcum/README.md).
+- **Kanıt** · 30/60/120 zamanlamaları, manuel 359 ve otonom 6.163 adımda ayrı ayrı eşleşti. 16 temas, 4 teslimat, kamera başına 240 kare. Dönüşte topuk 25,93 cm, yalnız ayak kemiğiyle hesaplanan kontrol noktası 25,72 cm yer değiştirdi. Bu iki en yüksek değer aynı örnekten çıkarılarak hata paylaştırılamaz.
+- **Öncelik** · Yerinde dönüşte 166–204, yükle dönüşte 781–800, eğimde 1288–1306. İkinci deneyde kesim 5191–5196 arası ön kol yönü ve inşa 1088. adımda sol el hedefi. Bunlar yeni sürümde olay zamanıyla tekrar eşleştirilmeli.
+- **Öneri** · [A seçeneği](02-mimari/VERI-AKISI.md) ile tek bir düzeltmeyi karşılaştır. Büyük dosya taşıması, denetleyicinin değiştirilmesi, ağ ve kayıt biçimi onaysız uygulanmayacak. [İki oyuncu örneği](17-ag/IKI-OYUNCU.md) tasarım düzeyinde.
+- **Geri dönüş** · Araçlar oyun dizini dışında. Oyunda çalışmıyor. Önceki dosyalar Git geçmişinde. Başlangıç ham verisini ayrı sakla. Yeni ölçümü farklı klasöre yaz. Donanım ölçümü, hareketli platformlar ve gerçek iki istemci açık iş.

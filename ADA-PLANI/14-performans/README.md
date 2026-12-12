@@ -14,3 +14,8 @@
 - [ ] Aynı cihaz ve çözünürlükte önce ve sonra ölç. En pahalı yüzde birlik kareleri, sıcaklıkla düşüşü ve kazı sıçramalarını raporla.
 
 Sonucu, sürümü ve ölçümü ana listeye bağla. İlgili kararlar için [mühendislik kaydını](../MUHENDISLIK.md) oku.
+
+## 12.12.2026 · İlk ölçüm
+
+- [x] [Bulut raporu](ILK-OLCUM.md) ve [tekrarlanabilir deney](olcum/README.md). İşlemci aralığı ve yazılımsal çizim ayrı kaydedildi.
+- [ ] [Mobil form](MOBIL.md) · Redmi Note 8 Pro Çin sürümü, 8 GB RAM, 128 GB, 1280×720 ve 60 FPS. Ölçüm bekliyor.

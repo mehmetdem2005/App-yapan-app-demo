@@ -14,3 +14,8 @@
 - [ ] Düz zemin, sekiz çizme, ani duruş, 180° dönüş, çapraz yamaç ve yükle dönüşte adım mesafesini gerçek hızla karşılaştır.
 
 Sonucu, sürümü ve ölçümü ana listeye bağla. İlgili kararlar için [mühendislik kaydını](../MUHENDISLIK.md) oku.
+
+## 12.12.2026 · İlk ölçüm
+
+- [x] [Başlangıç verisi](../14-performans/ILK-OLCUM.md) alındı. Ada dönüşü 25,93 cm, düz kontrol 25,79 cm. Bunlar birer sol basış.
+- [ ] [Karardan sonra](../02-mimari/VERI-AKISI.md) sağ ve sol destekle ayrı deneme. Girdileri ve ölçüm tanımını koru.
