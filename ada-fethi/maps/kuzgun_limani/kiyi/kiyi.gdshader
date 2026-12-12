@@ -1,4 +1,5 @@
 shader_type spatial;
+uniform sampler2D meadow : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D soil : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D canopy : filter_linear, repeat_disable;
 uniform sampler2D coast_distance : filter_linear, repeat_disable;
@@ -39,6 +40,19 @@ void fragment() {
 	vec3 ground = vec3(0.34,0.285,0.19);
 	if (point.y > 1.45) {
 		float density = texture(canopy, (point.xz + vec2(99.0,60.0)) / vec2(100.0,72.0)).r;
+		// Koyun arkasındaki açık seki. Çam örtüsü ve dik yamaçlarda söner.
+		float terrace = 1.0 - smoothstep(0.32, 1.0, length((point.xz - vec2(-32.0,-1.0)) / vec2(36.0,25.0)));
+		float grass = terrace * smoothstep(1.45, 1.85, point.y)
+			* (1.0 - smoothstep(3.2, 5.8, point.y))
+			* (1.0 - smoothstep(0.12, 0.31, grade))
+			* (1.0 - smoothstep(0.0, 0.5, density));
+		if (grass > 0.0) {
+			vec3 turf = texture(meadow, sand_uv / 2.51).rgb;
+			vec3 patch = texture(meadow, rotated / 12.0).rgb;
+			vec3 field = mix(turf, patch, 0.34) * vec3(0.85,1.05,0.80);
+			float growth = smoothstep(0.18, 0.55, patch.g);
+			ground = mix(ground, field, grass * mix(0.70, 1.0, growth));
+		}
 		if (density > 0.0) {
 			vec3 earth = texture(soil, rotated * 0.5).rgb;
 			float blend = smoothstep(0.0, 0.85, density + grain * density * (1.0-density));
