@@ -1,6 +1,12 @@
 extends Node3D
 const Seed := preload("../doga/seed.gd")
 
+var grass_material: ShaderMaterial
+
+func _process(_delta: float) -> void:
+	if grass_material and get_parent().started:
+		grass_material.set_shader_parameter("walker",get_parent().player.global_position)
+
 const POINTS_PATH := "res://maps/kuzgun_limani/otlar/yerlesim.res"
 const GREEN := preload("../doga/ot_yesil.png")
 const DRY := preload("../doga/ot_sari.png")
@@ -45,6 +51,7 @@ func _tuft(rng: RandomNumberGenerator) -> ArrayMesh:
 			surface.add_vertex(width*(uv.x*2.0-1.0)+top*(1.0-uv.y))
 	var material := ShaderMaterial.new()
 	material.shader = GRASS
+	grass_material = material
 	material.set_shader_parameter("green",GREEN)
 	material.set_shader_parameter("dry",DRY)
 	surface.set_material(material)

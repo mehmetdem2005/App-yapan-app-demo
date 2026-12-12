@@ -5,6 +5,7 @@
 **Güncelleme 12.12.2026** · Gözlem dalı `test/ada-otonom-kamp` · Normal oyun `game/ada-fethi`. [Teknik kayıt ve onaylar](MUHENDISLIK.md) · [Önceki arazi kararı](../ada-fethi/docs/MIMARI-KARARLARI.md)
 
 ## Yapılanlar
+- [x] [09 · Kıyı palmiyeleri ve çevre hareketi](11-dunya/README.md).
 
 - [x] Çayır dağılımı kıyı uzaklığı, eğim ve çam örtüsüne göre genişletildi.
 - [x] [124 çam, iğne örtüsü ve dış sahiller](11-dunya/README.md) gözlem dalında denendi.

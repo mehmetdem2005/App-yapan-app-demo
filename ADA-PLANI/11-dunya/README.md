@@ -4,6 +4,12 @@
 
 **Kavram** — Dynamic Environment (dinamik çevre) ve Secondary Motion (ikincil hareket)
 
+## Kuzgun · 09 Kıyı palmiyesi
+
+- [x] *Cocos nucifera* (Hindistan cevizi palmiyesi) kıyıdan 3,7–9,2 m uzaklıkta, su üstünde ve hafif eğimde yerleşir. Dünya tohumu yer, gövde eğimi, boy, yaprak yönü ve sayısını belirler.
+- [x] Palmiye başına 0–3 ceviz ve en çok görünen meyve sayısı kadar düşüş. Tohum 38–154 saniye taban gecikmesi üretir. Ek meyvelerin gecikmesi artar. Çarpışma gövdesi yalnız kopunca yaratılır.
+- [x] Hafif rüzgâr ve yakın oyuncunun çim tepkisi GPU üzerinde hesaplanır. Kaya tekrarı ve çayırın kuruluk tonu ayarlandı.
+- [ ] Telefonda hareket ve doğrudan zemin çarpışması gözlemi.
 ## Kuzgun · 08 Sürgünler, ölçek ve tohum
 
 - [x] Sahne kökünde `nature_seed` doğal öğelerin görünümünü belirler. Varsayılan 18271. Santimetreye yuvarlanmış konum ve katman ayrı akışlar üretir. Çalı başına beş formdan biri, yön ve eksen ölçekleri seçilir. Taşların şekli, tonu, oranları ve çimenlerin rengi ile yönü değişir. Zemine önceden oturtulmuş noktalar ve çamların konumu korunur.

@@ -64,7 +64,8 @@ void fragment() {
 				* smoothstep(4.0, 10.5, meters + 3.0 * vigor)
 				* (1.0 - smoothstep(0.12, 0.39, grade - 0.09 * vigor));
 			vec3 turf = texture(meadow, sand_uv / 2.51).rgb;
-			vec3 field = mix(turf, patch, 0.34) * vec3(0.85,1.05,0.80);
+			float dry = smoothstep(.12,.80,grade*1.25 + .24*sin(point.x*.085+sin(point.z*.15)) + .37*(1.0-vigor));
+			vec3 field = mix(turf, patch, 0.34) * mix(vec3(.85,1.05,.80),vec3(1.07,1.02,.76),dry);
 			ground = mix(ground, field, grass * mix(0.56, 1.0, vigor));
 		}
 		if (density > 0.0 && point.y > 1.45) {
@@ -81,7 +82,7 @@ void fragment() {
 	float exposed = max(shore, max(outcrop, smoothstep(0.22, 0.46, grade)));
 	if (exposed > 0.0) {
 		float far_mix = smoothstep(4.0, 26.0, length(VERTEX));
-		vec3 detail = texture(rock, sand_uv / 2.7, far_mix * 3.0).rgb;
+		vec3 detail = texture(rock, (sand_uv + 0.55*sin(point.zx*.16)) / 2.7, far_mix * 3.0).rgb;
 		vec3 strata = texture(rock, (rotated + 2.5 * (sand_uv - point.xz)) / 11.7).rgb;
 		vec3 stone = mix(detail, strata, 0.27 + 0.25 * far_mix);
 		float fissure = clamp((stone.g - 0.35) * 0.85, -0.18, 0.18);
