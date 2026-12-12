@@ -12,6 +12,7 @@ var crossfall := 0.0
 var jog := 0.0
 var pace05 := 0.0
 var blend := 1.0
+var leg_length := Vector2.ZERO
 var stride_amount := 0.0
 var stance_height := Vector2.ZERO
 var side_slope := Vector2.ZERO
@@ -48,7 +49,7 @@ func sample(phase: float, gait: float, free: float, load_amount: float) -> void:
 	var walk_mix := blend*free*(1.0-intensity)
 	var stride_scale := smoothstep(0.3,1.55,pace05)
 	var settle := 0.5+0.5*cos((phase-0.034)*TAU*2)
-	var drop := lerpf(0.024,0.045,stride_scale)+0.002*jog
+	var drop := lerpf(0.017,0.041,stride_scale)+0.006*jog
 	hip.y = lerpf(hip.y,0.060-drop*settle*stride_amount,walk_mix)
 	hip.x = lerpf(hip.x,sin((phase-0.012)*TAU)*lerpf(0.033,0.018,jog)*stride_amount,walk_mix)
 	pelvis *= 1.0+walk_mix*0.28
@@ -117,13 +118,36 @@ func set_height(p: Vector3, left: Vector3, right: Vector3, turn: float, lean: fl
 	var floor_offset := (stance_height.x+stance_height.y)*0.5
 	p.y += lerpf(floor_offset,0.014-0.017*incline,stride_amount)
 	var axes := Basis.from_euler(Vector3(deg_to_rad(lean*0.31),deg_to_rad(turn*0.31+pelvis),deg_to_rad(bank_deg*0.31+hip_bank)))
+	# Limit a rapid snap into extension using the distance of each knee chain.
+	# Adjust only pelvis height. Planted heels and toes stay on their pivots.
+	var ceiling := INF
+	var floor_y := -INF
+	var support_delta := Vector2.ZERO
+	var lateral_sq := Vector2.ZERO
 	for s in [-1.0,1.0]:
 		var ankle := left if s>0 else right
 		var offset := axes*Vector3(s*0.098236,-HIP_DROP,-0.00879)
 		var relative := ankle-p-offset
-		var cap := ankle.y-offset.y+sqrt(maxf(0.01,REACH*REACH-relative.x*relative.x-relative.z*relative.z))
-		var edge := maxf(0.0,0.032-absf(p.y-cap))
-		p.y = minf(p.y,cap)-edge*edge/0.128
+		var index := 0 if s>0 else 1
+		var horizontal := relative.x*relative.x+relative.z*relative.z
+		var top := ankle.y-offset.y
+		lateral_sq[index] = horizontal
+		support_delta[index] = top
+		var cap := top+sqrt(maxf(0.01,REACH*REACH-horizontal))
+		ceiling = minf(ceiling,cap)
+		var last := leg_length[index]
+		if last>0.0 and dt>0.0 and blend>0.999:
+			var margin := sqrt(maxf(0.0,REACH-last))
+			var rate := (0.225+0.172*pace05)*(0.35+2.65*margin)*dt
+			ceiling = minf(ceiling,top+sqrt(maxf(0.01,(last+rate)*(last+rate)-horizontal)))
+			floor_y = maxf(floor_y,top+sqrt(maxf(0.01,(last-rate)*(last-rate)-horizontal)))
+		var edge := maxf(0.0,0.026-absf(p.y-cap))
+		p.y = minf(p.y,cap)-edge*edge/0.104
+	var goal := minf(maxf(p.y,floor_y),minf(ceiling,p.y+0.009))
+	p.y = lerpf(p.y,maxf(p.y-0.020,goal),0.84*stride_amount*blend)
+	for i in 2:
+		var h := p.y-support_delta[i]
+		leg_length[i] = sqrt(h*h+lateral_sq[i])
 	return p
 
 # A stopped root cannot finish a stride by distance. Close the unloaded foot
@@ -172,3 +196,24 @@ func placement(actor: Node3D, side: float, phase: float, target: Vector3, rest: 
 	last_phase[index] = phase
 	last_weight = stride_amount
 	return target
+
+func prepare_arm(index: int, start: Vector3, a: float, b: float) -> void:
+	super.prepare_arm(index,start,a,b)
+	var amount := blend*stepping*(1.0-intensity)
+	if amount<=0.0: return
+	# Swing the forearm around the elbow. Rotate the palm with it, preserving
+	# the wrist angle and the distance from the elbow to the grip.
+	var free := index==0
+	var drive := arm_drive if free else -arm_drive
+	var delta := lerpf(-10.0+7.0*drive,4.0+8.0*drive,jog) if free else (-8.0+5.0*drive)*(1.0-framing)
+	var arm: Transform3D = wrist[index]
+	var bend := Basis(Vector3.RIGHT,-deg_to_rad(delta*amount))
+	wrist[index] = Transform3D(bend*arm.basis,elbow[index]+bend*(arm.origin-elbow[index]))
+
+func update_hold(dt: float, phase: float, braced: bool, occupied: bool) -> void:
+	# Ease into a nearby tree's ready pose. Actual work retains its exact timing.
+	if anticipating and not braced and not occupied and not planned_approach:
+		relaxed = move_toward(relaxed,0.0,dt*2.5)
+		swing = arm_drive
+	else:
+		super.update_hold(dt,phase,braced,occupied)
