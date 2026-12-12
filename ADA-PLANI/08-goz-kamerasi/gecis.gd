@@ -10,6 +10,7 @@ func run() -> void:
 	for step in 20: await physics_frame
 	assert(demo.actor.walk==null)
 	demo._toggle_motion_sample()
+	assert(demo.actor.runner!=null)
 	demo._toggle_view()
 	for cycle in 3:
 		demo.apply_camera_drag(Vector2(0,500))
@@ -25,9 +26,15 @@ func run() -> void:
 		for step in 25: await physics_frame
 		assert(demo.actor.walk.look_down<0.02)
 		assert(demo.camera.global_transform.is_finite())
+	demo.apply_camera_drag(Vector2(0,500))
+	for step in 25: await physics_frame
+	var look: float = demo.actor.runner.look_down
+	var grip: float = demo.actor.runner.relaxed
 	demo._toggle_view()
+	assert(demo.actor.runner.look_down == look and demo.actor.runner.relaxed == grip)
 	await physics_frame
 	await process_frame
+	assert(demo.actor.runner.look_down>0.25 and demo.actor.runner.look_down<look)
 	assert(not demo.first_person)
 	var rig: Skeleton3D = demo.actor.rig
 	assert(rig.get_bone_pose_scale(rig.find_bone("Head")).x>0.99)

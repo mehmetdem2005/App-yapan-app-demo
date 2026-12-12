@@ -14,6 +14,7 @@ const STANDOFF := 1.18
 var brain := Brain.new()
 var observed := false
 var follow_angle := 0.0
+var shoulder_view := Follow.new()
 var orbit := 0.0
 var zoom := 0.0
 var last_take := -1
@@ -276,6 +277,8 @@ func _physics_process(delta: float) -> void:
 		var travel := actor.global_basis.inverse()*(player.position-previous)
 		var slope := player.get_floor_angle() if player.is_on_floor() else 0.0
 		actor.walk.ground_motion(travel,slope,delta)
+		if actor.runner:
+			actor.runner.anticipating = tree!=null and not autonomous and actor.pace<1.0 and moving.length()<0.1
 		var down := smoothstep(0.32,1.30,-camera_pitch) if first_person and not autonomous and chop_tree==null else 0.0
 		actor.walk.look_down = lerpf(actor.walk.look_down,down,1.0-exp(-delta*18.0))
 	actor.pose(maxf(0,chop_time),distance/delta,delta)
@@ -289,6 +292,8 @@ func _update_view(delta: float) -> void:
 	if first_person:
 		actor.rig.set_bone_pose_scale(head,Vector3.ONE*0.001)
 	if not autonomous and not (first_person and chop_time>=0):
+		if actor.runner and not first_person:
+			shoulder_view.follow(camera_pivot,camera,TERRAIN_LAYER|Pine.COLLISION_LAYER,delta)
 		if first_person and actor.walk:
 			# Keep manual pitch/yaw under joystick or mouse control.
 			var head_point := actor.rig.get_bone_global_pose(head).origin
@@ -363,6 +368,10 @@ func _toggle_motion_sample() -> void:
 		return
 	if actor.walk:
 		actor.walk = null
+		if not first_person and not autonomous:
+			camera.position = Vector3(1.05,0.55,4.8)
+			camera.rotation.x = -0.08
+			camera.fov = 66
 		camera_pitch = maxf(camera_pitch,-0.68)
 		camera_pivot.rotation.x = camera_pitch
 		if first_person:
@@ -371,10 +380,10 @@ func _toggle_motion_sample() -> void:
 			camera.near = 0.15
 			camera.fov = 80
 	else:
-		actor.walk = Woodcutter.Walk.new()
+		actor.walk = Woodcutter.Run.new()
 		if first_person: camera.fov = Eye.VERTICAL_FOV
 		actor.walk.first_person = first_person
-		actor.walk.relaxed = 0.0 if first_person or actor.carrying else 1.0
+		actor.walk.relaxed = 0.0 if actor.carrying else 1.0
 	touch_controls.queue_redraw()
 
 
@@ -382,14 +391,16 @@ func _toggle_view() -> void:
 	first_person = not first_person
 	if actor.walk:
 		actor.walk.first_person = first_person
-		actor.walk.relaxed = 0.0
+		if not actor.runner: actor.walk.relaxed = 0.0
 		if not first_person:
-			actor.walk.look_down = 0.0
+			if not actor.runner: actor.walk.look_down = 0.0
 			camera_pitch = maxf(-0.68,camera_pitch)
 			camera_pivot.rotation.x = camera_pitch
 	camera.position = Vector3(0,0.11,-0.08) if first_person else Vector3(1.05,0.55,4.8)
 	camera.near = 0.15 if first_person else 0.05
 	camera.fov = (Eye.VERTICAL_FOV if actor.walk else 80) if first_person else 66
+	if actor.runner and not autonomous:
+		camera.rotation = Vector3(-0.08,0,0)
 
 
 func apply_camera_drag(delta: Vector2) -> void:

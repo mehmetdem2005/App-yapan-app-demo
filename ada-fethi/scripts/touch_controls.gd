@@ -91,7 +91,7 @@ func _observer_buttons(size: Vector2) -> void:
 	if OS.has_feature("mobile"):
 		var rect := _motion_rect(size)
 		var active: bool = demo.actor.walk!=null
-		var title := "Hareket 02" if active else "Hareket 01"
+		var title := ("Hareket 03" if demo.actor.runner else "Hareket 02") if active else "Hareket 01"
 		_draw_pill(rect.position,rect.size,Color("185849ed") if active else Color("142623dc"))
 		draw_string(ThemeDB.fallback_font,rect.position+Vector2(0,29),title,HORIZONTAL_ALIGNMENT_CENTER,131,15,Color.WHITE)
 	var titles := ["V   Kamera","P   Manuel" if demo.autonomous else "P   Gözlem"]
