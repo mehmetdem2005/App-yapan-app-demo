@@ -7,6 +7,8 @@ uniform sampler2D canopy : filter_linear, repeat_disable;
 uniform sampler2D coast_distance : filter_linear, repeat_disable;
 uniform sampler2D beach_sand : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec4 bounds;
+uniform float tide_level = 0.0;
+uniform float wave_reach = 0.0;
 varying vec3 point;
 varying float grade;
 varying vec2 sand_uv;
@@ -46,7 +48,7 @@ void fragment() {
 		* (1.0 - smoothstep(0.85, 1.4, point.y + grain * 0.09))
 		* (1.0 - smoothstep(0.19, 0.34, grade))
 		* mix(1.0 - smoothstep(0.13, 0.33, grade), 1.0, shelter);
-	float moisture = 1.0 - smoothstep(0.38, 2.55, meters + grain * 0.75 + point.y * 1.3);
+	float moisture = 1.0 - smoothstep(0.38, 2.55, meters + grain * 0.75 + (point.y-tide_level)*1.3-wave_reach);
 	// Aynı kıyı taneleri nem sınırında da kesintisiz devam eder.
 	vec3 beach = mix(fine, coarse, 0.24);
 	vec3 sand = beach * mix(vec3(1.28,1.30,1.29), vec3(0.82,0.85,0.88), moisture);
