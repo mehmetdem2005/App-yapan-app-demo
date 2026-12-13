@@ -80,7 +80,26 @@ func _choice(box: VBoxContainer, title: String, key: String, values: Array, fall
 	row.add_child(opt)
 	for value in values:
 		opt.add_item(value)
-	opt.select(clampi(int(cfg.get_value("graphics", key, fallback)), 0, values.size()-1))
+	var device := RenderingServer.get_rendering_device()
+	if key == "msaa" and device != null:
+		for i in range(1, values.size()):
+			if not device.texture_is_format_supported_for_usage(RenderingDevice.DATA_FORMAT_R8G8B8A8_UNORM, RenderingDevice.TEXTURE_USAGE_COLOR_ATTACHMENT_BIT) or not device.texture_is_format_supported_for_usage(RenderingDevice.DATA_FORMAT_D32_SFLOAT, RenderingDevice.TEXTURE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT):
+				opt.set_item_disabled(i, true)
+				opt.set_item_text(i, values[i] + " · Desteklenmiyor")
+	if key == "shadow":
+		var max_size := 0
+		if device != null:
+			max_size = device.limit_get(RenderingDevice.LIMIT_MAX_TEXTURE_SIZE_2D)
+		if max_size > 0:
+			for i in range(1, values.size()):
+				if [512, 512, 1024, 2048, 4096][i] > max_size:
+					opt.set_item_disabled(i, true)
+					opt.set_item_text(i, values[i] + " · Desteklenmiyor")
+	var selected := clampi(int(cfg.get_value("graphics", key, fallback)), 0, values.size()-1)
+	while selected > 0 and opt.is_item_disabled(selected):
+		selected -= 1
+	cfg.set_value("graphics", key, selected)
+	opt.select(selected)
 	opt.item_selected.connect(func(index: int):
 		cfg.set_value("graphics", key, index)
 		cfg.save(SAVE)
