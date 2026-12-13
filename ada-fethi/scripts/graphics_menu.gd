@@ -1,0 +1,131 @@
+extends CanvasLayer
+
+const SAVE := "user://graphics.cfg"
+var cfg := ConfigFile.new()
+var panel: PanelContainer
+var fps_label: Label
+var menu_button: Button
+var status: Label
+var old_mouse := Input.MOUSE_MODE_VISIBLE
+var elapsed := 0.0
+
+func _ready() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	layer = 100
+	cfg.load(SAVE)
+	var root := Control.new()
+	add_child(root)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu_button = Button.new()
+	menu_button.text = "☰ Menü"
+	root.add_child(menu_button)
+	menu_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	menu_button.offset_left = -75
+	menu_button.offset_right = 75
+	menu_button.offset_top = -60
+	menu_button.offset_bottom = -12
+	menu_button.pressed.connect(_toggle)
+	fps_label = Label.new()
+	root.add_child(fps_label)
+	fps_label.position = Vector2(24, 100)
+	panel = PanelContainer.new()
+	root.add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.offset_left = -240
+	panel.offset_right = 240
+	panel.offset_top = -270
+	panel.offset_bottom = 270
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 18)
+	panel.add_child(margin)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	margin.add_child(box)
+	var heading := Label.new()
+	heading.text = "ADA FETHİ  /  Grafik ayarları"
+	heading.add_theme_font_size_override("font_size", 24)
+	box.add_child(heading)
+	_choice(box, "MSAA", "msaa", ["Kapalı", "2x", "4x", "8x"], 1)
+	_choice(box, "Gölge", "shadow", ["Kapalı", "1024", "2048"], 2)
+	_choice(box, "FPS sınırı", "fps", ["30", "60", "90", "Sınırsız"], 1)
+	_choice(box, "3D çözünürlük", "scale", ["%60", "%75", "%85", "%100"], 3)
+	var renderer := Label.new()
+	renderer.text = "Renderer: " + RenderingServer.get_current_rendering_method()
+	box.add_child(renderer)
+	status = Label.new()
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.text = "Renderer başlangıçta belirlenir. Android için ayrı APK gerekir."
+	box.add_child(status)
+	var resume := Button.new()
+	resume.text = "Oyuna dön"
+	resume.custom_minimum_size.y = 48
+	box.add_child(resume)
+	resume.pressed.connect(_toggle)
+	panel.hide()
+	_apply()
+
+func _choice(box: VBoxContainer, title: String, key: String, values: Array, fallback: int) -> void:
+	var row := HBoxContainer.new()
+	box.add_child(row)
+	var label := Label.new()
+	label.text = title
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	var opt := OptionButton.new()
+	opt.custom_minimum_size = Vector2(180, 44)
+	row.add_child(opt)
+	for value in values:
+		opt.add_item(value)
+	opt.select(clampi(int(cfg.get_value("graphics", key, fallback)), 0, values.size()-1))
+	opt.item_selected.connect(func(index: int):
+		cfg.set_value("graphics", key, index)
+		cfg.save(SAVE)
+		_apply()
+	)
+
+func _apply() -> void:
+	var vp := get_viewport()
+	vp.msaa_3d = clampi(int(cfg.get_value("graphics", "msaa", 1)), 0, 3)
+	Engine.max_fps = [30, 60, 90, 0][clampi(int(cfg.get_value("graphics", "fps", 1)), 0, 3)]
+	vp.scaling_3d_scale = [0.6, 0.75, 0.85, 1.0][clampi(int(cfg.get_value("graphics", "scale", 3)), 0, 3)]
+	var shadow := clampi(int(cfg.get_value("graphics", "shadow", 2)), 0, 2)
+	RenderingServer.directional_shadow_atlas_set_size(1024 if shadow == 1 else 2048, true)
+	var scene := get_tree().current_scene
+	if scene != null:
+		var sun := scene.get_node_or_null("IslandView/Sun") as DirectionalLight3D
+		if sun != null:
+			sun.shadow_enabled = shadow != 0
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(fps_label):
+		return
+	elapsed += delta
+	if elapsed >= 0.5:
+		elapsed = 0.0
+		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
+
+func _toggle() -> void:
+	if panel.visible:
+		panel.hide()
+		get_tree().paused = false
+		Input.mouse_mode = old_mouse
+	else:
+		old_mouse = Input.mouse_mode
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		var scene := get_tree().current_scene
+		if scene != null:
+			var touch := scene.get_node_or_null("Hud/TouchControls")
+			if touch != null and touch.has_method("reset_touches"):
+				touch.reset_touches()
+		get_tree().paused = true
+		panel.show()
+		_apply()
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if is_instance_valid(panel) and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		_toggle()
+		get_viewport().set_input_as_handled()
