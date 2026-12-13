@@ -5,7 +5,8 @@ const PINE_SCENE := preload("res://assets/karacam/devrilebilir_cam.tscn")
 const ACTIVE_RADIUS := 16.0
 const RELEASE_RADIUS := 19.0
 const UPDATE_INTERVAL := 0.22
-const FAR_DISTANCE := 45.0
+const FAR_DISTANCE := 80.0
+const FAR_MARGIN := 5.0
 
 enum Bucket { ACTIVE, MID, FAR }
 
@@ -31,7 +32,7 @@ func initialize(positions: Array[Transform3D], player: Node3D, camera: Camera3D)
 	for broad in [false, true]:
 		var form := Pine.get_models(broad)
 		var suffix := "Broad" if broad else ""
-		for lod in [1, 2]:
+		for lod in [0, 1]:
 			_trunks.append(_create_batch("StandingTrunks%d" % lod + suffix, form["TrunkLOD%d" % lod]))
 			_crowns.append(_create_batch("StandingCrowns%d" % lod + suffix, form["CrownLOD%d" % lod]))
 	_update_buckets()
@@ -70,7 +71,9 @@ func _update_buckets() -> void:
 			_active[i] = tree
 			regions[i] = Bucket.ACTIVE
 		else:
-			regions[i] = Bucket.FAR if camera_position.distance_squared_to(location) >= FAR_DISTANCE * FAR_DISTANCE else Bucket.MID
+			var was_far := i < _buckets.size() and _buckets[i] == Bucket.FAR
+			var threshold := FAR_DISTANCE - FAR_MARGIN if was_far else FAR_DISTANCE + FAR_MARGIN
+			regions[i] = Bucket.FAR if camera_position.distance_squared_to(location) >= threshold * threshold else Bucket.MID
 
 	if regions == _buckets:
 		return
