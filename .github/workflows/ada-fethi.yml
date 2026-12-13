@@ -58,9 +58,9 @@ jobs:
           timeout 150 xvfb-run -a godot --path ada-fethi --audio-driver Dummy --quit-after 90 -- --solo 2>&1 | tee "$RUNNER_TEMP/render.log"
           if grep -Eq 'SCRIPT ERROR:|SHADER ERROR:|ERROR:' "$RUNNER_TEMP/render.log"; then exit 1; fi
           mkdir -p dist/preview
-          timeout 150 xvfb-run -a godot --path ada-fethi --audio-driver Dummy --fixed-fps 30 --write-movie "$RUNNER_TEMP/demo.png" --quit-after 60 2>&1 | tee "$RUNNER_TEMP/demo.log"
+          timeout 150 xvfb-run -a godot --path ada-fethi --audio-driver Dummy --fixed-fps 30 --write-movie "$RUNNER_TEMP/demo.png" --quit-after 60 res://maps/kuzgun_limani/demo.tscn -- --graphics-preview 2>&1 | tee "$RUNNER_TEMP/demo.log"
           if grep -Eq 'SCRIPT ERROR:|SHADER ERROR:|ERROR:' "$RUNNER_TEMP/demo.log"; then exit 1; fi
-          cp "$RUNNER_TEMP/demo00000030.png" dist/preview/ada-fethi-mobile-demo.png
+          cp "$RUNNER_TEMP/demo00000055.png" dist/preview/ada-fethi-mobile-demo.png
           test -s dist/preview/ada-fethi-mobile-demo.png
           timeout 150 xvfb-run -a godot --path ada-fethi --audio-driver Dummy --quit-after 45 res://maps/kirilmis_burun/preview.tscn 2>&1 | tee "$RUNNER_TEMP/island-render.log"
           if grep -Eq 'SCRIPT ERROR:|SHADER ERROR:|ERROR:' "$RUNNER_TEMP/island-render.log"; then exit 1; fi
