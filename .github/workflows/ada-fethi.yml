@@ -2,7 +2,7 @@ name: Ada Fethi • Otonom Kamp Testi
 
 on:
   push:
-    branches: [test/mobile-renderer, test/ocean-gerstner]
+    branches: [test/mobile-renderer, test/ocean-gerstner, test/ocean-gerstner-v4]
     paths:
       - 'ada-fethi/**'
       - '.github/workflows/ada-fethi.yml'
