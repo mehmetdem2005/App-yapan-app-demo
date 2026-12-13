@@ -12,7 +12,7 @@ varying float crest;
 float height_at(vec2 p,float shore){
  float t=TIME;
  float a=0.12+wind_strength*0.85;
- return tide_height+a*(0.48*sin(dot(p,vec2(0.21,0.12))-t*1.4)+0.28*sin(dot(p,vec2(-0.17,0.31))-t*1.91)+0.15*sin(dot(p,vec2(0.39,-0.23))-t*2.37)+0.09*sin(dot(p,vec2(0.53,0.31))-t*2.83))*(0.85+0.15*sin(t*0.17+p.x*0.025))+shore*a*0.35*sin(t*1.7+p.z*0.13);
+ return tide_height+a*(0.48*sin(dot(p,vec2(0.21,0.12))-t*1.4)+0.28*sin(dot(p,vec2(-0.17,0.31))-t*1.91)+0.15*sin(dot(p,vec2(0.39,-0.23))-t*2.37)+0.09*sin(dot(p,vec2(0.53,0.31))-t*2.83))*(0.85+0.15*sin(t*0.17+p.x*0.025))+shore*a*0.35*sin(t*1.7+p.y*0.13);
 }
 void vertex(){
  vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
