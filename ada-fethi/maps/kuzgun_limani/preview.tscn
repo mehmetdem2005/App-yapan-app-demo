@@ -1,37 +1,39 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="PackedScene" path="res://maps/kuzgun_limani/island.glb" id="1_island"]
 [ext_resource type="Script" path="res://scripts/island_surface.gd" id="2_surface"]
 
 [ext_resource type="ShaderMaterial" path="res://maps/kuzgun_limani/kiyi/kiyi.tres" id="3_coast"]
 
+[ext_resource type="Texture2D" path="res://assets/sky/day_sky.exr" id="4_sky"]
+
 [sub_resource type="StandardMaterial3D" id="Material_water"]
 albedo_color = Color(0.095, 0.33, 0.38, 1)
-roughness = 0.9
+roughness = 0.38
+metallic_specular = 0.35
 
 [sub_resource type="PlaneMesh" id="Mesh_water"]
 material = SubResource("Material_water")
 size = Vector2(640, 640)
 
-[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_island"]
-sky_top_color = Color(0.16, 0.39, 0.68, 1)
-sky_horizon_color = Color(0.73, 0.83, 0.88, 1)
-sky_curve = 0.22
-ground_bottom_color = Color(0.18, 0.30, 0.35, 1)
-ground_horizon_color = Color(0.73, 0.83, 0.88, 1)
-ground_curve = 0.12
-sun_angle_max = 12.0
+[sub_resource type="PanoramaSkyMaterial" id="SkyMaterial_island"]
+panorama = ExtResource("4_sky")
 
 [sub_resource type="Sky" id="Sky_island"]
 sky_material = SubResource("SkyMaterial_island")
-radiance_size = 1
+radiance_size = 0
+process_mode = 1
 
 [sub_resource type="Environment" id="Environment_island"]
 background_mode = 2
 sky = SubResource("Sky_island")
-ambient_light_source = 3
+ambient_light_source = 2
 ambient_light_color = Color(0.75, 0.81, 0.87, 1)
 ambient_light_energy = 0.7
+fog_enabled = true
+fog_density = 0.0019
+fog_light_color = Color(0.66, 0.81, 0.82, 1)
+fog_sky_affect = 0.0
 
 [node name="KuzgunLimani" type="Node3D"]
 script = ExtResource("2_surface")
@@ -48,8 +50,9 @@ mesh = SubResource("Mesh_water")
 cast_shadow = 0
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-48, -32, 0)
-light_energy = 1.35
+rotation_degrees = Vector3(-35, -32, 0)
+light_energy = 1.12
+shadow_enabled = false
 
 [node name="Camera" type="Camera3D" parent="."]
 position = Vector3(145, 170, 325)
