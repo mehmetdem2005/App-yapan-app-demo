@@ -5,11 +5,18 @@ config/name="Ada Fethi"
 run/main_scene="res://maps/kirilmis_burun/demo.tscn"
 run/main_scene.android="res://maps/kuzgun_limani/demo.tscn"
 
+[autoload]
+GraphicsMenu="*res://scripts/graphics_menu.gd"
+
 [display]
 window/size/viewport_width=1152
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=0
+
+[input_devices]
+pointing/emulate_mouse_from_touch=true
 
 [rendering]
 anti_aliasing/quality/msaa_3d=1
