@@ -4,8 +4,8 @@ var wind: float = 0.34
 var wind_target: float = 0.34
 var direction: float = 0.0
 var direction_target: float = 0.0
-var height: float = 0.6
-var height_target: float = 0.6
+var height: float = 0.16
+var height_target: float = 0.16
 var elapsed: float = 0.0
 var phase_time: float = 0.0
 var next_change: float = 45.0
@@ -54,7 +54,7 @@ func _find_sand() -> void:
 			break
 func set_weather(strength: float) -> void:
 	wind_target = clampf(strength,0.0,1.0)
-	height_target = lerpf(0.3,2.5,wind_target)
+	height_target = lerpf(0.06,0.38,wind_target)
 func _process(delta: float) -> void:
 	elapsed += delta
 	if auto_change and elapsed >= next_change:
@@ -65,8 +65,8 @@ func _process(delta: float) -> void:
 	wind = lerpf(wind,wind_target,blend)
 	height = lerpf(height,height_target,blend)
 	direction = lerp_angle(direction,direction_target,blend)
-	phase_time += delta*lerpf(0.8,1.8,wind)
-	var tide := sin(elapsed*TAU/900.0)*0.35
+	phase_time += delta*lerpf(0.55,1.0,wind)
+	var tide := sin(elapsed*TAU/900.0)*0.045
 	ocean.set_shader_parameter("u_time",phase_time)
 	ocean.set_shader_parameter("wind_strength",wind)
 	ocean.set_shader_parameter("wind_direction",direction)
