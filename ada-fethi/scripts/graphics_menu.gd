@@ -30,7 +30,13 @@ func _ready() -> void:
 	menu_button.pressed.connect(_toggle)
 	fps_label = Label.new()
 	root.add_child(fps_label)
-	fps_label.position = Vector2(24, 100)
+	fps_label.position = Vector2(16, 12)
+	fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fps_label.add_theme_font_size_override("font_size", 18)
+	fps_label.add_theme_color_override("font_color", Color.WHITE)
+	fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	fps_label.add_theme_constant_override("outline_size", 5)
+	fps_label.text = "FPS: --"
 	panel = PanelContainer.new()
 	root.add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -128,7 +134,7 @@ func _process(delta: float) -> void:
 	elapsed += delta
 	if elapsed >= 0.5:
 		elapsed = 0.0
-		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
+		fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
 
 func _toggle() -> void:
 	if panel.visible:
