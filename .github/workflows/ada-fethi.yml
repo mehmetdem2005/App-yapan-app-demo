@@ -2,7 +2,7 @@ name: Ada Fethi • Otonom Kamp Testi
 
 on:
   push:
-    branches: [test/ada-otonom-kamp]
+    branches: [test/mobile-renderer]
     paths:
       - 'ada-fethi/**'
       - '.github/workflows/ada-fethi.yml'
@@ -26,7 +26,7 @@ jobs:
       - name: Install Blender and Godot
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y blender python3-numpy xvfb xauth libgl1-mesa-dri
+          sudo apt-get install -y blender python3-numpy xvfb xauth libgl1-mesa-dri mesa-vulkan-drivers libvulkan1
           release="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
           curl --fail --location --retry 4 -o "$RUNNER_TEMP/godot.zip" "$release/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
           unzip -j "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
