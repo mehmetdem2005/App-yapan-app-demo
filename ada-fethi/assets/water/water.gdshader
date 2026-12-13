@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
+render_mode blend_mix, depth_draw_never, cull_disabled, specular_schlick_ggx;
 uniform sampler2D water_normal_tex : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform sampler2D foam_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D coast_distance : repeat_disable, filter_linear;
@@ -12,14 +12,14 @@ varying float crest;
 varying float coast_mask;
 varying float breaker;
 uniform float u_time = 0.0;
-uniform float wave_height = 0.6;
+uniform float wave_height = 0.16;
 uniform float wind_direction = 0.0;
 uniform float foam_density = 0.4;
 vec3 wave(vec2 p, vec2 dir, float a, float k, float speed, inout vec3 tx, inout vec3 tz){
  float phase=dot(p,dir)*k-u_time*speed+0.28*sin(dot(p,vec2(-dir.y,dir.x))*0.045+u_time*0.11);
  float sn=sin(phase);
  float cs=cos(phase);
- float q=0.35;
+ float q=0.12;
  tx+=vec3(-q*a*k*dir.x*dir.x*sn,a*k*dir.x*cs,-q*a*k*dir.x*dir.y*sn);
  tz+=vec3(-q*a*k*dir.x*dir.y*sn,a*k*dir.y*cs,-q*a*k*dir.y*dir.y*sn);
  return vec3(q*a*dir.x*cs,a*sn,q*a*dir.y*cs);
@@ -43,7 +43,8 @@ void vertex(){
  float phase=dist*0.85+u_time*1.45+0.9*sin(p.x*0.07+p.y*0.04);
  float pulse=pow(max(sin(phase),0.0),5.0);
  breaker=pulse*coast_mask;
- offset.y+=wave_height*0.22*sin(phase)*coast_mask;
+ offset.y+=wave_height*0.08*sin(phase)*coast_mask;
+ offset *= 1.0-0.85*coast_mask;
  }
  VERTEX+=offset;
  VERTEX.y+=tide_height;
@@ -62,14 +63,16 @@ void fragment(){
  #endif
  vec4 v=INV_PROJECTION_MATRIX*vec4(ndc,1.0);
  vec3 scene_world=(INV_VIEW_MATRIX*vec4(v.xyz/max(v.w,0.00001),1.0)).xyz;
- float depth=max(world_pos.y-scene_world.y,0.0);
+ float signed_depth=world_pos.y-scene_world.y;
+ if(signed_depth < 0.035 && raw > 0.00001){ discard; }
+ float depth=max(signed_depth,0.0);
  float d=1.0-exp(-depth*0.32);
  vec2 a=texture(water_normal_tex,world_pos.xz*0.038+u_time*vec2(0.018,0.012)).rg*2.0-1.0;
  vec2 b=texture(water_normal_tex,world_pos.xz*0.05016+u_time*vec2(-0.015,0.020)).rg*2.0-1.0;
  vec2 xy=(a+b*0.8)/1.8;
  vec3 n=normalize(vec3(xy,sqrt(max(1.0-dot(xy,xy),0.001))));
  NORMAL_MAP=n*0.5+0.5;
- NORMAL_MAP_DEPTH=mix(0.25,0.55,wind_strength);
+ NORMAL_MAP_DEPTH=mix(0.12,0.32,wind_strength);
  float proximity=(1.0-smoothstep(0.08,0.65,depth))*coast_mask;
  float f1=texture(foam_tex,world_pos.xz*0.37+u_time*vec2(0.015,-0.02)).r;
  float f2=texture(foam_tex,vec2(world_pos.z,-world_pos.x)*0.61-u_time*0.023).r;
