@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="PackedScene" path="res://maps/kuzgun_limani/island.glb" id="1_island"]
 [ext_resource type="Script" path="res://scripts/island_surface.gd" id="2_surface"]
@@ -12,6 +12,8 @@
 [ext_resource type="Texture2D" path="res://assets/water/foam.jpg" id="7_foam"]
 [ext_resource type="Texture2D" path="res://maps/kuzgun_limani/kiyi/mesafe.png" id="8_distance"]
 
+[ext_resource type="Script" path="res://assets/water/ocean_weather.gd" id="9_weather"]
+
 [sub_resource type="ShaderMaterial" id="Material_water"]
 shader = ExtResource("5_water")
 shader_parameter/water_normal_tex = ExtResource("6_normal")
@@ -21,8 +23,8 @@ shader_parameter/coast_distance = ExtResource("8_distance")
 [sub_resource type="PlaneMesh" id="Mesh_water"]
 material = SubResource("Material_water")
 size = Vector2(640, 640)
-subdivide_width = 32
-subdivide_depth = 32
+subdivide_width = 255
+subdivide_depth = 255
 
 [sub_resource type="PanoramaSkyMaterial" id="SkyMaterial_island"]
 panorama = ExtResource("4_sky")
@@ -55,6 +57,8 @@ environment = SubResource("Environment_island")
 
 [node name="WaterLevel" type="MeshInstance3D" parent="."]
 mesh = SubResource("Mesh_water")
+script = ExtResource("9_weather")
+extra_cull_margin = 2.0
 cast_shadow = 0
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
