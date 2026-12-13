@@ -51,7 +51,7 @@ func _ready() -> void:
 	box.add_child(heading)
 	_choice(box, "MSAA", "msaa", ["Kapalı", "2x", "4x", "8x"], 1)
 	_choice(box, "Gölge", "shadow", ["Kapalı", "Düşük · 512", "Orta · 1024", "Yüksek · 2048", "Ultra · 4096"], 3)
-	_choice(box, "FPS sınırı", "fps", ["30", "60", "90", "Sınırsız"], 1)
+	_choice(box, "FPS sınırı", "fps", ["30", "60", "90", "Sınırsız"], 0)
 	_choice(box, "3D çözünürlük", "scale", ["%60", "%75", "%85", "%100"], 3)
 	var renderer := Label.new()
 	renderer.text = "Renderer: " + RenderingServer.get_current_rendering_method()
@@ -112,7 +112,7 @@ func _choice(box: VBoxContainer, title: String, key: String, values: Array, fall
 func _apply() -> void:
 	var vp := get_viewport()
 	vp.msaa_3d = clampi(int(cfg.get_value("graphics", "msaa", 1)), 0, 3)
-	Engine.max_fps = [30, 60, 90, 0][clampi(int(cfg.get_value("graphics", "fps", 1)), 0, 3)]
+	Engine.max_fps = [30, 60, 90, 0][clampi(int(cfg.get_value("graphics", "fps", 0)), 0, 3)]
 	vp.scaling_3d_scale = [0.6, 0.75, 0.85, 1.0][clampi(int(cfg.get_value("graphics", "scale", 3)), 0, 3)]
 	var shadow := clampi(int(cfg.get_value("graphics", "shadow", 3)), 0, 4)
 	RenderingServer.directional_shadow_atlas_set_size([512, 512, 1024, 2048, 4096][shadow], true)
