@@ -67,6 +67,9 @@ func _ready() -> void:
 	resume.pressed.connect(_toggle)
 	panel.hide()
 	_apply()
+	if "--graphics-preview" in OS.get_cmdline_user_args():
+		await get_tree().create_timer(0.8).timeout
+		_toggle()
 
 func _choice(box: VBoxContainer, title: String, key: String, values: Array, fallback: int) -> void:
 	var row := HBoxContainer.new()
